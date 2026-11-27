@@ -5,6 +5,7 @@ interface RuntimeEnv {
   googleClientId?: string
   demo?: boolean
   demoAllowSignIn?: boolean
+  demoButton?: boolean
   contactEmail?: string
   operatorName?: string
   appUrl?: string
@@ -39,6 +40,8 @@ export const googleClientId = env(rt.googleClientId) ?? env(import.meta.env.VITE
 // A public demo: guests sign in anonymously and can only look around.
 export const demoMode = rt.demo ?? flag(import.meta.env.VITE_DEMO_MODE)
 export const demoAllowSignIn = rt.demoAllowSignIn ?? false
+// A normal copy that also offers "Try the demo" next to sign-up (needs Anonymous sign-in and seeded demo trips).
+export const demoButton = !demoMode && (rt.demoButton ?? flag(import.meta.env.VITE_DEMO_BUTTON))
 
 // Shown on the privacy and terms pages of your own copy.
 export const contactEmail = env(rt.contactEmail) ?? env(import.meta.env.VITE_CONTACT_EMAIL) ?? ''

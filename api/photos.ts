@@ -3,6 +3,7 @@ import * as r2 from './_lib/r2.js'
 import { contentTypeFor, isMedia } from './_lib/formats.js'
 import { isMember, passIsGood, signPass } from './_lib/members.js'
 import { limited, tooMany } from './_lib/limit.js'
+import { withinMonthlyLimit } from './_lib/settings.js'
 
 // Signs and supervises photo uploads to R2. The bytes themselves go from the browser straight to R2.
 //
@@ -68,6 +69,7 @@ export async function POST(request: Request) {
       case 'start': {
         // a generous cap on new uploads per person per hour, so one account cannot fill the bucket unattended
         if (limited(`photos:${who.uid}`, 3000)) return tooMany()
+        if (!(await withinMonthlyLimit(who.uid, 'photos'))) return bad('You have reached this month\'s upload limit on this copy of Tabi.', 429)
         if (!r2.isPhotoId(b.photoId)) return bad('Bad photo')
         const size = sizeOf(b.size)
         if (!size) return bad('Empty file')

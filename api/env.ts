@@ -16,6 +16,7 @@ export function publicEnv() {
     googleClientId: pick('GOOGLE_CLIENT_ID', 'VITE_GOOGLE_CLIENT_ID'),
     demo: /^(1|true|yes)$/i.test(pick('DEMO_MODE', 'VITE_DEMO_MODE')),
     demoAllowSignIn: /^(1|true|yes)$/i.test(pick('DEMO_ALLOW_SIGNIN')),
+    demoButton: /^(1|true|yes)$/i.test(pick('DEMO_BUTTON')),
     contactEmail: pick('CONTACT_EMAIL', 'VITE_CONTACT_EMAIL'),
     operatorName: pick('OPERATOR_NAME', 'VITE_OPERATOR_NAME'),
     appUrl: pick('APP_URL', 'VITE_APP_URL'),

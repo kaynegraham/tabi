@@ -105,3 +105,17 @@ export async function patchAdminDoc(path: string, changes: Record<string, unknow
   const res = await fetch(`${base()}/${path}?${mask}`, { method: 'PATCH', headers: await headers(), body: JSON.stringify({ fields: (encode(set).mapValue?.fields) ?? {} }) })
   if (!res.ok) throw new Error(`Firestore answered ${res.status}`)
 }
+
+// Adds one to a counter field and returns the new value, atomically on the server.
+export async function incrementAdminField(path: string, field: string): Promise<number> {
+  const docs = base()
+  const name = `${docs.replace(/^https?:\/\/[^/]+\/v1\//, '')}/${path}`
+  const res = await fetch(`${docs}:commit`, {
+    method: 'POST',
+    headers: await headers(),
+    body: JSON.stringify({ writes: [{ transform: { document: name, fieldTransforms: [{ fieldPath: field, increment: { integerValue: '1' } }] } }] }),
+  })
+  if (!res.ok) throw new Error(`Firestore answered ${res.status}`)
+  const body = (await res.json()) as { writeResults?: { transformResults?: { integerValue?: string }[] }[] }
+  return Number(body.writeResults?.[0]?.transformResults?.[0]?.integerValue ?? 0)
+}

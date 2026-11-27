@@ -1,5 +1,5 @@
 import { authenticate } from './_lib/auth.js'
-import { plugin } from './_lib/settings.js'
+import { isOn, plugin, withinMonthlyLimit } from './_lib/settings.js'
 import { limited, tooMany } from './_lib/limit.js'
 // Flight status lookup through AeroDataBox (RapidAPI). Free "Basic" plan: 400 API units a month, and this
 // endpoint costs 2 units, so answers are cached at the edge and the app only re-checks when it matters.
@@ -64,8 +64,9 @@ export async function GET(request: Request) {
   if (who instanceof Response) return who
   if (limited('flight:' + who.uid, 60)) return tooMany()
 
+  if (!(await isOn('flights'))) return Response.json({ error: 'not configured' }, { status: 501 })
   const key = (await plugin('flights')).apiKey
-  if (!key) return Response.json({ error: 'not configured' }, { status: 501 })
+  if (!(await withinMonthlyLimit(who.uid, 'flights'))) return Response.json({ error: 'monthly limit', detail: 'You have used this month\'s share of this feature on this copy of Tabi.' }, { status: 429 })
 
   const params = new URL(request.url).searchParams
   const number = (params.get('number') ?? '').replace(/\s+/g, '').toUpperCase()

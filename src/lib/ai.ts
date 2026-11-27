@@ -37,7 +37,10 @@ export async function ai(body: { kind: AiKind; image?: string; text?: string; co
   }
   if (res.status === 501 || res.status === 404 || !(res.headers.get('content-type') ?? '').includes('json')) throw new AiError('The AI helper is not switched on for this copy of Tabi yet.', 'not-configured')
   if (res.status === 403) throw new AiError('The AI helper is not available in the demo.', 'not-configured')
-  if (res.status === 429) throw new AiError('That is a lot of requests. Try again in a little while.', 'slow')
+  if (res.status === 429) {
+    const monthly = ((await res.json().catch(() => ({}))) as { error?: string }).error === 'monthly limit'
+    throw new AiError(monthly ? 'You have used this month\'s AI requests on this copy of Tabi.' : 'That is a lot of requests. Try again in a little while.', 'slow')
+  }
   if (res.status === 503) {
     const detail = ((await res.json().catch(() => ({}))) as { detail?: string }).detail
     throw new AiError(`The AI is busy or out of free quota right now.${detail ? ` (${detail})` : ''} Try again in a minute.`, 'busy')
