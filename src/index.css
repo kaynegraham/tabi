@@ -278,3 +278,7 @@ summary,
 html[data-guest] .guest-hide {
   display: none !important;
 }
+
+html[data-guest] .guest-inert {
+  pointer-events: none;
+}

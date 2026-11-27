@@ -573,7 +573,7 @@ export default function MapPage() {
                       <a className="btn btn-sm" href={mapsLink(idea)} target="_blank" rel="noreferrer">
                         <Icon name="pin" className="h-4 w-4" /> Maps
                       </a>
-                      <button className="btn btn-sm" onClick={() => setScheduling(idea)}>
+                      <button className="guest-hide btn btn-sm" onClick={() => setScheduling(idea)}>
                         <Icon name="calendar" className="h-4 w-4" /> {idea.scheduledDay ? 'Move' : 'Add to day'}
                       </button>
                       <button className="btn btn-sm" onClick={() => setEditing(idea)}>

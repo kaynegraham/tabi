@@ -18,7 +18,7 @@ export default function Votes({ idea }: { idea: Idea }) {
 
   const btn = (v: 1 | -1, n: number, icon: string) => (
     <button
-      className={`inline-flex min-h-9 items-center gap-1 rounded-full border px-3 text-sm font-medium transition active:scale-90 ${
+      className={`guest-inert inline-flex min-h-9 items-center gap-1 rounded-full border px-3 text-sm font-medium transition active:scale-90 ${
         mine === v ? 'border-accent/60 bg-accent/15 text-fg' : 'border-line bg-surface2 text-muted'
       }`}
       onClick={() => cast(v)}
