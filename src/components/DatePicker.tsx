@@ -80,6 +80,8 @@ export default function DatePicker({
             <button
               key={i}
               type="button"
+              aria-label={fmtLong(date)}
+              aria-pressed={on}
               disabled={off}
               className={`aspect-square rounded-2xl text-base font-medium transition active:scale-90 disabled:opacity-25 ${
                 on ? 'text-accent-fg' : date === today ? 'border border-accent/60' : 'lg:hover:bg-surface2'

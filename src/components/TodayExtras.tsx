@@ -20,7 +20,7 @@ export function LastTrain({ city, hotel }: { city: string; hotel?: string }) {
   }
   if (!set) {
     return (
-      <button className="btn btn-sm self-start" onClick={ask}>
+      <button className="guest-hide btn btn-sm self-start" onClick={ask}>
         🚃 Set the last train home
       </button>
     )

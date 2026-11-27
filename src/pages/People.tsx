@@ -102,7 +102,7 @@ export default function People() {
         ))}
       </div>
 
-      <section className="card flex items-center gap-3 p-4">
+      <section className="guest-hide card flex items-center gap-3 p-4">
         <span className="text-2xl">📍</span>
         <div className="min-w-0 flex-1">
           <div className="font-semibold">Share my location</div>
@@ -148,7 +148,7 @@ export default function People() {
 
       {waiting > 0 && <p className="rounded-2xl border border-dashed border-line p-4 text-sm text-muted">{waiting === 1 ? 'One person' : `${waiting} people`} will show by name once they open this trip.</p>}
 
-      <button className="btn btn-primary min-h-13 text-base" onClick={() => setInviting(true)}>
+      <button className="guest-hide btn btn-primary min-h-13 text-base" onClick={() => setInviting(true)}>
         <Icon name="userPlus" /> Invite someone
       </button>
       <p className="text-sm text-muted">Everyone in the trip can add ideas, plan days, log spending and share photos.</p>

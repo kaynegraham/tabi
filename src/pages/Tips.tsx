@@ -39,7 +39,7 @@ export default function Tips() {
     <div className="mx-auto flex max-w-2xl flex-col gap-4 lg:mx-0">
       <div className="flex gap-2">
         <input className="input" placeholder="Search tips" value={q} onChange={(e) => setQ(e.target.value)} />
-        <button className="btn btn-primary shrink-0" onClick={() => setEditing('new')}>
+        <button className="guest-hide btn btn-primary shrink-0" onClick={() => setEditing('new')}>
           <Icon name="plus" className="h-4 w-4" /> Add
         </button>
       </div>
@@ -106,7 +106,7 @@ export default function Tips() {
                         </a>
                       )}
                     </div>
-                    <button className="btn btn-icon btn-ghost btn-sm shrink-0" onClick={() => setEditing(t)} aria-label={`Edit ${t.title}`}>
+                    <button className="guest-hide btn btn-icon btn-ghost btn-sm shrink-0" onClick={() => setEditing(t)} aria-label={`Edit ${t.title}`}>
                       <Icon name="edit" className="h-4 w-4" />
                     </button>
                   </div>

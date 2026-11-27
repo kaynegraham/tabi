@@ -51,9 +51,15 @@ export default function Money() {
           </div>
         </div>
 
-        <button className="btn btn-primary min-h-14 text-base" onClick={() => setEditing('new')}>
+        <button className="guest-hide btn btn-primary min-h-14 text-base" onClick={() => setEditing('new')}>
           <Icon name="plus" /> Add spend
         </button>
+
+        {!same && !fx.known && (
+          <p className="rounded-2xl border border-dashed border-line p-3 text-sm text-muted">
+            No exchange rate for {m.pair.local} yet, so new spends count one for one in {m.pair.home}. Go online to fetch it, or set your own rate in the converter.
+          </p>
+        )}
 
         <Budget total={totalHome} budget={trip.budgetAud} left={Math.max(1, days.filter((d) => d >= today).length)} onSet={(v) => setBudget(trip.id, v)} />
 
@@ -172,7 +178,7 @@ function Budget({ total, budget, left, onSet }: { total: number; budget?: number
   }
   if (!budget) {
     return (
-      <button className="btn btn-sm self-start" onClick={ask}>
+      <button className="guest-hide btn btn-sm self-start" onClick={ask}>
         Set a trip budget
       </button>
     )
@@ -213,7 +219,7 @@ function Currencies() {
   const [home, setHome] = useState(m.pair.home)
   if (!open) {
     return (
-      <button className="btn btn-sm self-start" onClick={() => setOpen(true)}>
+      <button className="guest-hide btn btn-sm self-start" onClick={() => setOpen(true)}>
         {m.pair.local === m.pair.home ? `Money in ${m.pair.home}` : `Spending in ${m.pair.local}, home in ${m.pair.home}`} · Change
       </button>
     )
