@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useTrip } from '../trip'
 import { diffDays } from '../lib/dates'
 import { itemsOn, nextOrder } from '../lib/schedule'
@@ -10,7 +10,7 @@ import IdeaForm from '../components/IdeaForm'
 import Icon from '../components/Icon'
 import WeatherChip from '../components/WeatherChip'
 import FlightRow, { flightsOn } from '../components/FlightRow'
-import { LastTrain, QuakeAlert } from '../components/TodayExtras'
+import { LastTrain } from '../components/TodayExtras'
 import HereSheet from '../components/HereSheet'
 import TrainSheet, { TrainRow, trainsOn } from '../components/TrainSheet'
 import { directionsUrl, epochIn, untilText } from '../lib/transport'
@@ -21,8 +21,6 @@ import StayLink from '../components/StayLink'
 import { SpendSheet } from './Money'
 import TravellingWith from '../components/TravellingWith'
 import NowNext from '../components/NowNext'
-import { Omikuji } from '../components/FunLayer'
-import { greeting } from '../lib/omikuji'
 import { useAuth } from '../auth'
 import { useRate } from '../lib/fx'
 import { distanceKm, fmtDistance, type Coords } from '../lib/geo'
@@ -31,7 +29,7 @@ import type { Idea, Train } from '../types'
 const hero = { background: 'linear-gradient(135deg, var(--accent), var(--accent-2))', boxShadow: '0 24px 50px -24px color-mix(in srgb, var(--accent) 80%, transparent)' }
 
 export default function Today() {
-  const { trip, ideas, days, today, cityOn, staysOn, weatherOn, flights, trains } = useTrip()
+  const { trip, ideas, days, today, cityOn, staysOn, weatherOn, flights, trains, pack, money } = useTrip()
   const [booking, setBooking] = useState<Train | null>(null)
   const [dropping, setDropping] = useState(false)
   const [editing, setEditing] = useState<Idea | null>(null)
@@ -40,7 +38,9 @@ export default function Today() {
   const [spending, setSpending] = useState(false)
   const [slip, setSlip] = useState(false)
   const { user } = useAuth()
-  const fx = useRate()
+  const fx = useRate(money.pair)
+  const TodaySheet = pack?.todayButton?.Sheet
+  const Alert = pack?.todayAlert
 
   const locate = () => {
     setLocating(true)
@@ -68,7 +68,7 @@ export default function Today() {
   const plan = itemsOn(ideas, today)
   const doneCount = plan.filter((i) => i.done).length
   const w = weatherOn(today)
-  const hello = greeting(Number(new Intl.DateTimeFormat('en-GB', { timeZone: trip.timezone, hour: '2-digit', hour12: false }).format(new Date())) % 24)
+  const hello = pack?.greeting?.(Number(new Intl.DateTimeFormat('en-GB', { timeZone: trip.timezone, hour: '2-digit', hour12: false }).format(new Date())) % 24)
   const nearby = unscheduled
     .filter((i) => !city || i.city === city)
     .sort((a, b) => {
@@ -95,12 +95,16 @@ export default function Today() {
             {city && <span className="rounded-full bg-black/25 px-4 py-1.5 text-sm font-semibold backdrop-blur">{city}</span>}
           </div>
           <div className="mt-3 flex items-center gap-3 text-sm">
-            <span title={`${hello.romaji}, ${hello.en}`}>
-              <b className="text-base">{hello.jp}</b> <span className="opacity-80">{hello.romaji}</span>
-            </span>
-            <button className="rounded-full bg-black/25 px-3 py-1 text-xs font-semibold backdrop-blur" onClick={() => setSlip(true)}>
-              🎴 Omikuji
-            </button>
+            {hello && (
+              <span title={`${hello.reading}, ${hello.meaning}`}>
+                <b className="text-base">{hello.text}</b> <span className="opacity-80">{hello.reading}</span>
+              </span>
+            )}
+            {TodaySheet && (
+              <button className="rounded-full bg-black/25 px-3 py-1 text-xs font-semibold backdrop-blur" onClick={() => setSlip(true)}>
+                {pack!.todayButton!.label}
+              </button>
+            )}
           </div>
           {plan.length > 0 && doneCount === plan.length && (
             <span className="absolute right-5 bottom-5 flex h-16 w-16 rotate-[-12deg] items-center justify-center rounded-lg border-4 border-white/90 text-3xl font-bold text-white/95 [text-shadow:0_0_1px_#fff]" title="All done today">
@@ -136,7 +140,11 @@ export default function Today() {
         </div>
         {dropping && <HereSheet day={today} onClose={() => setDropping(false)} />}
 
-        <QuakeAlert city={cityOn(today)} />
+        {Alert && (
+          <Suspense fallback={null}>
+            <Alert city={cityOn(today)} />
+          </Suspense>
+        )}
 
         <NowNext />
 
@@ -226,7 +234,11 @@ export default function Today() {
       </section>
       </div>
 
-      {slip && <Omikuji uid={user!.uid} onClose={() => setSlip(false)} />}
+      {slip && TodaySheet && (
+        <Suspense fallback={null}>
+          <TodaySheet uid={user!.uid} onClose={() => setSlip(false)} />
+        </Suspense>
+      )}
       {spending && <SpendSheet existing={null} rate={fx.rate} onClose={() => setSpending(false)} />}
       {editing && <IdeaForm idea={editing} onClose={() => setEditing(null)} />}
     </div>

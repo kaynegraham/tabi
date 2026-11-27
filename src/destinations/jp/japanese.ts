@@ -1,4 +1,4 @@
-import { cached, remember } from './geo'
+import { cached, remember } from '../../lib/geo'
 
 export interface JapaneseText {
   name?: string

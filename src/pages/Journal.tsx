@@ -5,7 +5,6 @@ import { fmtLong } from '../lib/dates'
 import { entryId, removeEntry, saveEntry } from '../lib/db'
 import { shrink } from '../lib/photo'
 import { itemsOn } from '../lib/schedule'
-import { aud, audOf } from '../lib/money'
 import { toast } from '../lib/toast'
 import { backupSoon } from '../lib/gdrive'
 import { category } from '../lib/constants'
@@ -19,7 +18,9 @@ const MOODS = ['🤩', '😄', '😌', '😴', '🤤', '🥵', '🌧️', '🤯'
 const MAX_PHOTOS = 3
 
 export default function Journal() {
-  const { trip, days, today, entries, ideas, expenses, cityOn, weatherOn, people: members } = useTrip()
+  const { trip, days, today, entries, ideas, expenses, cityOn, weatherOn, people: members, money } = useTrip()
+  const fmtHome = money.home
+  const homeOf = money.homeOf
   const { user } = useAuth()
   const [writing, setWriting] = useState<string | null>(null)
   const [look, setLook] = useState<string | null>(null)
@@ -94,7 +95,7 @@ export default function Journal() {
       {past.map((d) => {
         const es = entries.filter((e) => e.day === d).sort((a, b) => a.createdAt - b.createdAt)
         const did = itemsOn(ideas, d).filter((i) => i.done)
-        const spend = expenses.filter((e) => e.date === d).reduce((n, e) => n + audOf(e), 0)
+        const spend = expenses.filter((e) => e.date === d).reduce((n, e) => n + homeOf(e), 0)
         const mine = es.find((e) => e.authorId === user!.uid)
         return (
           <section key={d} className="card p-4">
@@ -104,7 +105,7 @@ export default function Journal() {
                 <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-muted">
                   {cityOn(d) && <span>{cityOn(d)}</span>}
                   <WeatherChip w={weatherOn(d)} />
-                  {spend > 0 && <span>{aud(spend)}</span>}
+                  {spend > 0 && <span>{fmtHome(spend)}</span>}
                 </div>
               </div>
               <button className="btn btn-sm shrink-0" onClick={() => setWriting(d)}>

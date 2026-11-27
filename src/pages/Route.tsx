@@ -10,7 +10,7 @@ import Discover from '../components/Discover'
 import FlightCard from '../components/FlightCard'
 import FlightSheet from '../components/FlightSheet'
 import Transfers from '../components/Transfers'
-import JapaneseCard from '../components/JapaneseCard'
+import PlaceCard, { usePlaceCardLabel } from '../components/PlaceCard'
 import { findStay } from '../lib/places'
 import { useCityImage } from '../lib/useCityImage'
 import { routeSegments } from '../lib/segments'
@@ -18,6 +18,7 @@ import type { Stop } from '../types'
 
 export default function Route() {
   const { stops, days, stopOn, flights } = useTrip()
+  const card = usePlaceCardLabel()
   const [addingFlight, setAddingFlight] = useState(false)
   const segments = routeSegments(days, stopOn)
   const [editing, setEditing] = useState<Stop | 'new' | null>(null)
@@ -69,7 +70,7 @@ export default function Route() {
       <h2 className="display -mb-2 text-2xl font-semibold">Stops</h2>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {stops.map((s, n) => (
-          <StopCard key={s.id} stop={s} n={n} onEdit={() => setEditing(s)} onDiscover={() => setDiscovering(s.city)} onJapanese={s.accommodation ? async () => {
+          <StopCard key={s.id} stop={s} n={n} onEdit={() => setEditing(s)} onDiscover={() => setDiscovering(s.city)} onJapanese={card && s.accommodation ? async () => {
               const at = await findStay(s.accommodation!, s.address, s.city)
               if (at) setHotelJa({ name: s.accommodation!, ...at })
               else toast('Could not find the hotel on the map', 'error')
@@ -82,7 +83,7 @@ export default function Route() {
           <span className="font-medium">Add stop</span>
         </button>
       </div>
-      {hotelJa && <JapaneseCard name={hotelJa.name} lat={hotelJa.lat} lon={hotelJa.lon} onClose={() => setHotelJa(null)} />}
+      {hotelJa && <PlaceCard name={hotelJa.name} lat={hotelJa.lat} lon={hotelJa.lon} onClose={() => setHotelJa(null)} />}
       {addingFlight && <FlightSheet onClose={() => setAddingFlight(false)} />}
       {discovering && <Discover city={discovering} onClose={() => setDiscovering(null)} />}
       {editing && <StopForm stop={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
@@ -92,6 +93,7 @@ export default function Route() {
 
 function StopCard({ stop: s, n, onEdit, onDiscover, onJapanese }: { stop: Stop; n: number; onEdit: () => void; onDiscover: () => void; onJapanese?: () => void }) {
   const { ideas } = useTrip()
+  const card = usePlaceCardLabel()
   const photo = useCityImage(s.city)
   const nights = diffDays(s.startDate, s.endDate)
   const count = ideas.filter((i) => i.city === s.city && !i.scheduledDay).length
@@ -135,8 +137,8 @@ function StopCard({ stop: s, n, onEdit, onDiscover, onJapanese }: { stop: Stop; 
         </span>
         <span className="flex gap-2">
           {onJapanese && (
-            <button className="btn btn-sm px-2.5 text-[13px]" onClick={onJapanese} aria-label="Show the hotel in Japanese">
-              日本語
+            <button className="btn btn-sm px-2.5 text-[13px]" onClick={onJapanese} aria-label={`${card?.label ?? 'Show'}: the hotel`}>
+              {card?.short}
             </button>
           )}
           <button className="btn btn-sm" onClick={onDiscover}>

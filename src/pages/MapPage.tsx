@@ -19,7 +19,7 @@ import DayPicker from '../components/DayPicker'
 import IdeaForm from '../components/IdeaForm'
 import Icon from '../components/Icon'
 import IdeaThumb from '../components/IdeaThumb'
-import JapaneseCard from '../components/JapaneseCard'
+import PlaceCard, { usePlaceCardLabel } from '../components/PlaceCard'
 import PhotoViewer from '../components/PhotoViewer'
 import { makePin, pickLabels, setLabel, type PinSpec } from '../lib/mapPins'
 import TripFlyover from '../components/TripFlyover'
@@ -69,6 +69,7 @@ const EMPTY = { type: 'FeatureCollection', features: [] } as const
 
 export default function MapPage() {
   const { trip, ideas, days, stopsFull, cities, cityOn } = useTrip()
+  const card = usePlaceCardLabel()
   const online = useOnline()
   const theme = useTheme()
   const box = useRef<HTMLDivElement>(null)
@@ -542,9 +543,11 @@ export default function MapPage() {
                     <a className="btn btn-sm" href={searchUrl([hotel.name, hotel.address, hotel.city].filter(Boolean).join(', '))} target="_blank" rel="noreferrer">
                       <Icon name="pin" className="h-4 w-4" /> Maps
                     </a>
-                    <button className="btn btn-sm" onClick={() => setJapanese(hotel)}>
-                      日本語
-                    </button>
+                    {card && (
+                      <button className="btn btn-sm" onClick={() => setJapanese(hotel)} aria-label={card.label}>
+                        {card.short}
+                      </button>
+                    )}
                     <Link className="btn btn-sm" to={`/t/${trip.id}/route`}>
                       <Icon name="edit" className="h-4 w-4" /> Edit stay
                     </Link>
@@ -600,7 +603,7 @@ export default function MapPage() {
         />
       )}
       {editing && <IdeaForm idea={editing} onClose={() => setEditing(null)} />}
-      {japanese && <JapaneseCard name={japanese.name} lat={japanese.at.lat} lon={japanese.at.lon} onClose={() => setJapanese(null)} />}
+      {japanese && <PlaceCard name={japanese.name} lat={japanese.at.lat} lon={japanese.at.lon} onClose={() => setJapanese(null)} />}
       {viewer !== null && <PhotoViewer photos={geoPhotos} index={Math.min(viewer, geoPhotos.length - 1)} onIndex={setViewer} onClose={() => setViewer(null)} />}
     </div>
   )

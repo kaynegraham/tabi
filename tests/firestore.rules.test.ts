@@ -144,6 +144,13 @@ describe('signed-in users', () => {
     await assertFails(updateDoc(doc(user('dave'), 'trips', 'alice-trip'), { memberIds: ['alice', 'bob', 'dave', 'eve'] }))
   })
 
+  it('accepts a destination and currencies, and rejects bad ones', async () => {
+    const alice = user('alice')
+    await assertSucceeds(updateDoc(doc(alice, 'trips', 'alice-trip'), { country: 'TH', currency: 'THB', homeCurrency: 'AUD' }))
+    await assertFails(updateDoc(doc(alice, 'trips', 'alice-trip'), { country: 'Thailand' }))
+    await assertFails(updateDoc(doc(alice, 'trips', 'alice-trip'), { homeCurrency: 'dollars' }))
+  })
+
   it('rejects oversized or overstuffed documents', async () => {
     const alice = user('alice')
     await assertFails(setDoc(doc(alice, 'trips', 'alice-trip', 'ideas', 'big'), { ...idea, title: 'x'.repeat(301) }))

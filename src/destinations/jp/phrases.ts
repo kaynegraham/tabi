@@ -1,15 +1,4 @@
-export interface Phrase {
-  en: string
-  ja: string
-  romaji: string
-}
-
-export interface PhraseGroup {
-  key: string
-  label: string
-  icon: string
-  phrases: Phrase[]
-}
+import type { PhraseGroup } from '../types'
 
 export const PHRASES: PhraseGroup[] = [
   {

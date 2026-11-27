@@ -23,7 +23,7 @@ const SharedTrip = lazy(() => import('./pages/SharedTrip'))
 const Legal = lazy(() => import('./pages/Legal'))
 const Tips = lazy(() => import('./pages/Tips'))
 const Trains = lazy(() => import('./pages/Trains'))
-const Japan = lazy(() => import('./pages/Japan'))
+const Handy = lazy(() => import('./pages/Handy'))
 const Itinerary = lazy(() => import('./pages/Itinerary'))
 const Tidy = lazy(() => import('./pages/Tidy'))
 const People = lazy(() => import('./pages/People'))
@@ -70,7 +70,8 @@ function PrivateRoutes() {
               <Route path="ask" element={<Ask />} />
               <Route path="tips" element={<Tips />} />
               <Route path="trains" element={<Trains />} />
-              <Route path="japan" element={<Japan />} />
+              <Route path="info" element={<Handy />} />
+              <Route path="japan" element={<Navigate to="../info" replace />} />
               <Route path="itinerary" element={<Itinerary />} />
               <Route path="tidy" element={<Tidy />} />
               <Route path="people" element={<People />} />

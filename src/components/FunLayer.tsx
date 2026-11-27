@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../auth'
-import { omikuji } from '../lib/omikuji'
+import { omikuji } from '../destinations/jp/omikuji'
 import Sheet from './Sheet'
 
 // Little hidden things. Konami code for a sakura storm, a few words typed anywhere for a downpour of emoji,

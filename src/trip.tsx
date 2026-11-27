@@ -10,6 +10,10 @@ import { weatherForRange, type Weather } from './lib/weather'
 import { lookupFlight, refreshDue } from './lib/flights'
 import { staysOn, withStays } from './lib/stays'
 import { findTransfers, type Transfer } from './lib/trains'
+import { currencies, destination } from './destinations'
+import type { Country } from './destinations/countries'
+import type { DestinationPack } from './destinations/types'
+import { fmt, homeOf, localOf, type Pair } from './lib/money'
 import type { CustomPhrase, Entry, Expense, Flight, Idea, Member, PackItem, Stop, Tip, Train, Trip } from './types'
 
 interface TripState {
@@ -37,7 +41,28 @@ interface TripState {
   cityOn: (day: string) => string
   stopOn: (day: string) => Stop | undefined
   weatherOn: (day: string) => Weather | undefined
+  // where the trip goes: the country (when known), its pack of extras, and the two currencies money is shown in
+  country?: Country
+  countryCode?: string
+  pack: DestinationPack | null
+  money: Money
 }
+
+export interface Money {
+  pair: Pair
+  local: (n: number) => string
+  home: (n: number) => string
+  localOf: (e: Expense) => number
+  homeOf: (e: Expense) => number
+}
+
+export const moneyFor = (pair: Pair): Money => ({
+  pair,
+  local: (n) => fmt(n, pair.local),
+  home: (n) => fmt(n, pair.home),
+  localOf: (e) => localOf(e, pair),
+  homeOf: (e) => homeOf(e, pair),
+})
 
 const Ctx = createContext<TripState>(null!)
 
@@ -194,6 +219,7 @@ export function TripProvider({ tripId, children }: { tripId: string; children: R
 
   const value = useMemo<TripState | null>(() => {
     if (!trip) return null
+    const dest = destination(trip)
     const sorted = [...stops].sort((a, b) => a.startDate.localeCompare(b.startDate) || a.endDate.localeCompare(b.endDate))
     const full = withStays(sorted)
     const cities = [...new Set([...sorted.map((s) => s.city), ...ideas.map((i) => i.city)].filter(Boolean))]
@@ -235,6 +261,9 @@ export function TripProvider({ tripId, children }: { tripId: string; children: R
       stopOn: (day) => stopForDay(sorted, day),
       cityOn: (day) => stopForDay(sorted, day)?.city ?? '',
       weatherOn: (day) => weather[day],
+      ...dest,
+      countryCode: dest.code,
+      money: moneyFor(currencies(trip)),
     }
   }, [trip, ideas, stops, flights, weather, profiles, expenses, entries, packing, tips, trains, phrases])
 

@@ -119,7 +119,10 @@ service cloud.firestore {
           && data().memberIds.size() <= 50
           && optStr('coverUrl', 2000)
           && optStr('shareToken', 64)
-          && optStr('lastTrain', 200);
+          && optStr('lastTrain', 200)
+          && optStr('country', 2)
+          && optStr('currency', 3)
+          && optStr('homeCurrency', 3);
       }
 
       // `demo` is only ever set by the seed script, which uses admin access and skips these rules.
@@ -192,6 +195,7 @@ service cloud.firestore {
           && fieldCount(20)
           && str('title', 300)
           && num('amount')
+          && optStr('currency', 3)
           && optList('split', 50);
       }
 

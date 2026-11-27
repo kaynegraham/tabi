@@ -10,7 +10,7 @@ import Icon from '../components/Icon'
 const mb = (b: number) => `${Math.max(1, Math.round(b / 1_000_000))} MB`
 
 export default function Offline() {
-  const { ideas, stopsFull, cities } = useTrip()
+  const { ideas, stopsFull, cities, pack: destinationPack } = useTrip()
   const online = useOnline()
   const [points, setPoints] = useState<Coords[]>([])
   const [detail, setDetail] = useState<Detail>('standard')
@@ -76,7 +76,7 @@ export default function Offline() {
   const checks = [
     { ok: standalone, label: 'Installed to your home screen', hint: 'Open Tabi in your browser, then Share, then Add to Home Screen.' },
     { ok: true, label: 'Trip data saved on this device', hint: 'Ideas, days and stops load without signal once opened here.' },
-    { ok: true, label: 'Japanese phrases and address cards', hint: 'Built in. No signal needed to show or read them.' },
+    ...(destinationPack?.phrases ? [{ ok: true, label: `${destinationPack.phrases.language} phrases${destinationPack.placeCard ? ' and address cards' : ''}`, hint: 'Built in. No signal needed to show or read them.' }] : []),
     { ok: Boolean(pack), label: 'Map downloaded', hint: 'Download it below, on Wi-Fi.' },
   ]
 

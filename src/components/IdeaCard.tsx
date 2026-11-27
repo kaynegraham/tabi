@@ -7,7 +7,7 @@ import CategoryTile from './CategoryTile'
 import Avatar from './Avatar'
 import Icon from './Icon'
 import Votes, { bothKeen } from './Votes'
-import JapaneseCard from './JapaneseCard'
+import PlaceCard, { usePlaceCardLabel } from './PlaceCard'
 import type { Idea } from '../types'
 
 const prioBar = { must: 'bg-accent', keen: 'bg-keen', maybe: 'bg-maybe' }
@@ -27,6 +27,7 @@ export default function IdeaCard({
   const { trip } = useTrip()
   const [bad, setBad] = useState(false)
   const [ja, setJa] = useState(false)
+  const card = usePlaceCardLabel()
   const photo = idea.imageUrl && !bad ? idea.imageUrl : ''
 
   return (
@@ -75,15 +76,15 @@ export default function IdeaCard({
               <Icon name="link" className="h-4 w-4" />
             </a>
           )}
-          {idea.lat !== undefined && idea.lon !== undefined && (
-            <button className="btn btn-sm shrink-0 px-2.5 text-[13px]" onClick={() => setJa(true)} aria-label="Show in Japanese">
-              日本語
+          {card && idea.lat !== undefined && idea.lon !== undefined && (
+            <button className="btn btn-sm shrink-0 px-2.5 text-[13px]" onClick={() => setJa(true)} aria-label={card.label}>
+              {card.short}
             </button>
           )}
           {actions}
         </div>
       </div>
-      {ja && <JapaneseCard name={idea.title} lat={idea.lat!} lon={idea.lon!} onClose={() => setJa(false)} />}
+      {ja && <PlaceCard name={idea.title} lat={idea.lat!} lon={idea.lon!} onClose={() => setJa(false)} />}
     </div>
   )
 }

@@ -8,11 +8,12 @@ import DayPicker from './DayPicker'
 import IdeaForm from './IdeaForm'
 import Icon, { type IconName } from './Icon'
 import Sheet from './Sheet'
-import JapaneseCard from './JapaneseCard'
+import PlaceCard, { usePlaceCardLabel } from './PlaceCard'
 import type { Idea } from '../types'
 
 export default function ScheduledItem({ idea, handle }: { idea: Idea; handle?: HTMLAttributes<HTMLElement> }) {
   const { trip, ideas } = useTrip()
+  const card = usePlaceCardLabel()
   const [panel, setPanel] = useState<'menu' | 'move' | 'edit' | 'ja' | null>(null)
 
   const row = (icon: IconName, label: string, onClick: () => void) => (
@@ -59,7 +60,7 @@ export default function ScheduledItem({ idea, handle }: { idea: Idea; handle?: H
               unscheduleIdea(trip.id, idea.id)
               setPanel(null)
             })}
-            {idea.lat !== undefined && idea.lon !== undefined && row('chat', 'Show in Japanese', () => setPanel('ja'))}
+            {card && idea.lat !== undefined && idea.lon !== undefined && row('chat', card.label, () => setPanel('ja'))}
             {row('edit', 'Edit', () => setPanel('edit'))}
           </div>
         </Sheet>
@@ -73,7 +74,7 @@ export default function ScheduledItem({ idea, handle }: { idea: Idea; handle?: H
           onClose={() => setPanel(null)}
         />
       )}
-      {panel === 'ja' && <JapaneseCard name={idea.title} lat={idea.lat!} lon={idea.lon!} onClose={() => setPanel(null)} />}
+      {panel === 'ja' && <PlaceCard name={idea.title} lat={idea.lat!} lon={idea.lon!} onClose={() => setPanel(null)} />}
       {panel === 'edit' && <IdeaForm idea={idea} onClose={() => setPanel(null)} />}
     </div>
   )

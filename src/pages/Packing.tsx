@@ -8,7 +8,7 @@ import Sheet from '../components/Sheet'
 import type { PackItem } from '../types'
 
 export default function Packing() {
-  const { trip, packing } = useTrip()
+  const { trip, packing, pack, country } = useTrip()
   const { user } = useAuth()
   const [text, setText] = useState('')
   const [group, setGroup] = useState('Other')
@@ -20,7 +20,8 @@ export default function Packing() {
 
   // Starter items are only ever suggestions: anything already on the list is left out.
   const have = new Set(packing.map((p) => p.text.trim().toLowerCase()))
-  const suggestions = STARTER.map((g) => ({ group: g.group, items: g.items.filter((t) => !have.has(t.toLowerCase())) })).filter((g) => g.items.length > 0)
+  const starter = pack?.packing ?? STARTER
+  const suggestions = starter.map((g) => ({ group: g.group, items: g.items.filter((t) => !have.has(t.toLowerCase())) })).filter((g) => g.items.length > 0)
 
   const add = () => {
     if (!text.trim()) return
@@ -78,7 +79,7 @@ export default function Packing() {
       <div className="flex gap-2">
         <input className="input" placeholder="Add an item" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
         <select className="input w-auto" value={group} onChange={(e) => setGroup(e.target.value)} aria-label="Group">
-          {[...new Set([...groups, ...STARTER.map((g) => g.group), 'Other'])].map((g) => (
+          {[...new Set([...groups, ...starter.map((g) => g.group), 'Other'])].map((g) => (
             <option key={g}>{g}</option>
           ))}
         </select>
@@ -90,7 +91,7 @@ export default function Packing() {
       {suggestions.length > 0 && (
         <section className="card flex flex-col gap-4 p-4">
           <div>
-            <h2 className="display text-lg font-semibold">Suggestions for Japan</h2>
+            <h2 className="display text-lg font-semibold">Suggestions{country ? ` for ${country.name}` : ''}</h2>
             <p className="text-sm text-muted">Tap an item to add it to your list.</p>
           </div>
           {suggestions.map((g) => (

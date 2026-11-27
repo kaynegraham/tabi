@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { japaneseFor, type JapaneseText } from '../lib/japanese'
-import { searchUrl } from '../lib/maps'
-import { toast } from '../lib/toast'
-import Icon from './Icon'
-import Sheet from './Sheet'
+import { japaneseFor, type JapaneseText } from './japanese'
+import { searchUrl } from '../../lib/maps'
+import { toast } from '../../lib/toast'
+import Icon from '../../components/Icon'
+import Sheet from '../../components/Sheet'
 
 // Big Japanese text to show a taxi driver or staff member.
 export default function JapaneseCard({ name, lat, lon, onClose }: { name: string; lat: number; lon: number; onClose: () => void }) {

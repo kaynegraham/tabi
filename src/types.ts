@@ -11,6 +11,11 @@ export interface Trip {
   memberIds: string[]
   inviteCode: string
   coverUrl?: string
+  // destination country (ISO code), the currency spent there and the one the group thinks in at home
+  country?: string
+  currency?: string
+  homeCurrency?: string
+  // the budget, in the home currency (named before other currencies existed)
   budgetAud?: number
   shareToken?: string
   dayNotes?: Record<string, string>
@@ -95,7 +100,8 @@ export interface Member {
   seenAt?: number
 }
 
-export type Currency = 'JPY' | 'AUD'
+// ISO 4217 code, such as JPY or AUD
+export type Currency = string
 export type SpendKind = 'food' | 'transport' | 'stay' | 'shopping' | 'fun' | 'other'
 
 export interface Expense {
@@ -103,7 +109,7 @@ export interface Expense {
   title: string
   amount: number
   currency: Currency
-  // yen per Australian dollar when it was logged
+  // local currency units per one home unit when it was logged
   rate: number
   paidBy: string
   split: string[]

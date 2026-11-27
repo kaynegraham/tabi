@@ -14,43 +14,12 @@ import Avatar from '../components/Avatar'
 import CalendarBanner from '../components/CalendarBanner'
 import { saveMember } from '../lib/db'
 import { useOnline } from '../lib/useOnline'
-import { plugins } from '../config'
-
-type Tab = { to: string; label: string; icon: IconName }
-
-// Everything that has its own page, in sidebar order.
-const pages: Tab[] = [
-  { to: 'today', label: 'Today', icon: 'sun' },
-  { to: 'ideas', label: 'Ideas', icon: 'ideas' },
-  { to: 'days', label: 'Days', icon: 'calendar' },
-  { to: 'map', label: 'Map', icon: 'map' },
-  { to: 'route', label: 'Route', icon: 'route' },
-  { to: 'recap', label: 'Recap', icon: 'sparkle' },
-  { to: 'photos', label: 'Photos', icon: 'camera' },
-  { to: 'money', label: 'Money', icon: 'coin' },
-  { to: 'journal', label: 'Log', icon: 'edit' },
-  { to: 'packing', label: 'Packing', icon: 'check' },
-  { to: 'itinerary', label: 'Itinerary', icon: 'download' },
-  { to: 'japan', label: 'Japan', icon: 'pin' },
-  { to: 'trains', label: 'Transport', icon: 'route' },
-  { to: 'tips', label: 'Tips', icon: 'ideas' },
-  { to: 'ask', label: 'Ask Tabi', icon: 'sparkle' },
-  { to: 'lens', label: 'Lens', icon: 'camera' },
-  { to: 'spots', label: 'Spotter', icon: 'camera' },
-  { to: 'people', label: 'People', icon: 'users' },
-  { to: 'phrases', label: 'Phrases', icon: 'chat' },
-  { to: 'backup', label: 'Backup', icon: 'download' },
-  { to: 'offline', label: 'Offline', icon: 'download' },
-]
+import { tripPages } from '../lib/nav'
 
 // Pages where adding an idea makes sense. Elsewhere (packing, money, backup and so on) the button would be out of place.
 const canAddIdea = ['today', 'ideas', 'days', 'map']
-const AI_PAGES = ['ask', 'lens']
-const shown = (to: string) => plugins.ai || !AI_PAGES.includes(to)
 
 // The bottom bar on a phone has room for fewer: the rest live under More.
-const tabs: Tab[] = [...pages.filter((p) => ['today', 'ideas', 'days', 'map'].includes(p.to)), { to: 'more', label: 'More', icon: 'more' }]
-const titles = [...pages, { to: 'more', label: 'More', icon: 'more' as IconName }]
 
 export default function TripLayout() {
   const { tripId } = useParams()
@@ -72,6 +41,9 @@ function Shell() {
   const { trip, today, cityOn, stops, ideas, days, members } = useTrip()
   const { user, signOut } = useAuth()
   const guest = Boolean(user?.isAnonymous)
+  const { pack, country, money } = useTrip()
+  const pages = tripPages({ pack, country })
+  const tabs: { to: string; label: string; icon: IconName }[] = [...pages.filter((p) => p.tab), { to: 'more', label: 'More', icon: 'more' }]
   const online = useOnline()
   const { pathname } = useLocation()
   const [params, setParams] = useSearchParams()
@@ -101,12 +73,12 @@ function Shell() {
     map: 'Ideas, hotels and your routes',
     recap: 'Your trip in numbers',
     photos: 'Your shared photo bank',
-    money: 'Split costs and convert yen',
+    money: money.pair.local === money.pair.home ? 'Split costs' : `Split costs and convert ${money.pair.local}`,
     journal: 'Your trip, day by day',
     packing: 'Tick off what you have packed',
     itinerary: 'Print or save a PDF',
     tidy: 'Fix saved ideas in one go',
-    japan: 'Quakes, sun times, tax-free, nearby',
+    info: country ? `Good to know in ${country.name}` : 'Good to know',
     trains: 'Trains, buses and bookings',
     tips: 'Advice and tricks, sorted',
     ask: 'Your trip copilot',
@@ -118,7 +90,7 @@ function Shell() {
     offline: 'Save the map and check you are ready',
     more: 'Tools for the trip',
   }
-  const title = titles.find((t) => t.to === page)?.label ?? ''
+  const title = page === 'more' ? 'More' : (pages.find((t) => t.to === page)?.title ?? '')
   const name = displayName(user!)
   const me = members.find((m) => m.id === user!.uid)
   useEffect(() => prefetchTabs(), [])
@@ -151,7 +123,7 @@ function Shell() {
         </div>
 
         <nav className="flex flex-col gap-1">
-          {pages.filter((t) => shown(t.to)).map((t) => (
+          {pages.filter((t) => !t.moreOnly).map((t) => (
             <NavLink
               key={t.to}
               to={t.to}

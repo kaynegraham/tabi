@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useAuth, displayName } from '../auth'
 import { useTrip } from '../trip'
-import { ai, AiError, parseJson } from '../lib/ai'
+import { ai, AiError, aiPlace, parseJson } from '../lib/ai'
 import { shrink, processPhoto } from '../lib/photo'
 import { dayOf } from '../lib/dates'
 import { newPhotoRef, savePhoto } from '../lib/db'
@@ -17,7 +17,7 @@ interface Result {
 
 export default function Lens() {
   const { user } = useAuth()
-  const { trip, cityOn } = useTrip()
+  const { trip, cityOn, pack } = useTrip()
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState('')
   const [result, setResult] = useState<Result | null>(null)
@@ -36,7 +36,7 @@ export default function Lens() {
     try {
       const image = await shrink(f, 1400, 0.8)
       setPreview(image)
-      const text = await ai({ kind: 'translate', image })
+      const text = await ai({ kind: 'translate', image, place: aiPlace(trip, pack) })
       const parsed = parseJson<Result>(text)
       if (parsed) setResult(parsed)
       else setRaw(text)
@@ -84,12 +84,12 @@ export default function Lens() {
         <div className="card flex flex-col items-center gap-2 p-10 text-center">
           <span className="text-5xl">🔍</span>
           <h2 className="display text-2xl font-semibold">Snap and translate</h2>
-          <p className="max-w-sm text-muted">Point the camera at a menu, ticket machine, sign or label. Tabi reads the Japanese, translates it, and flags things like pork, shellfish, egg or alcohol.</p>
+          <p className="max-w-sm text-muted">Point the camera at a menu, ticket machine, sign or label. Tabi reads the text, translates it, and flags things like pork, shellfish, egg or alcohol.</p>
         </div>
       )}
 
       {preview && <img src={preview} alt="" className="max-h-72 w-full rounded-3xl object-cover" />}
-      {busy && <p className="text-center text-muted">Reading the Japanese…</p>}
+      {busy && <p className="text-center text-muted">Reading the text…</p>}
       {error && <p className="rounded-2xl border border-line bg-surface2 p-4 text-sm text-accent">{error}</p>}
       {raw && <p className="card whitespace-pre-wrap p-4 text-sm">{raw}</p>}
 

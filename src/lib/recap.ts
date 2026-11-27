@@ -1,5 +1,5 @@
 import { distanceKm } from './geo'
-import { audOf, jpyOf, kind } from './money'
+import { homeOf as homeIn, kind, localOf as localIn, type Pair } from './money'
 import type { Entry, Expense, Idea, Photo } from '../types'
 
 const top = <T,>(items: T[], key: (t: T) => string) => {
@@ -15,11 +15,11 @@ export interface Recap {
   placesPlanned: number
   hopKm: number
   busiest?: { day: string; n: number }
-  spendAud: number
-  spendJpy: number
-  perDayAud: number
-  priciest?: { title: string; aud: number }
-  topSpend?: { label: string; icon: string; aud: number }
+  spendHome: number
+  spendLocal: number
+  perDayHome: number
+  priciest?: { title: string; fmtHome: number }
+  topSpend?: { label: string; icon: string; fmtHome: number }
   photos: number
   topPhotoCategory?: [string, number]
   photosBy: [string, number][]
@@ -29,8 +29,10 @@ export interface Recap {
   words: number
 }
 
-export function recap(opts: { days: string[]; today: string; ideas: Idea[]; expenses: Expense[]; photos: Photo[]; entries: Entry[]; cityOn: (d: string) => string }): Recap {
-  const { days, today, ideas, expenses, photos, entries, cityOn } = opts
+export function recap(opts: { days: string[]; today: string; ideas: Idea[]; expenses: Expense[]; photos: Photo[]; entries: Entry[]; cityOn: (d: string) => string; pair: Pair }): Recap {
+  const { days, today, ideas, expenses, photos, entries, cityOn, pair } = opts
+  const homeOf = (e: Expense) => homeIn(e, pair)
+  const localOf = (e: Expense) => localIn(e, pair)
   const past = days.filter((d) => d <= today)
   const done = ideas.filter((i) => i.done)
 
@@ -43,10 +45,10 @@ export function recap(opts: { days: string[]; today: string; ideas: Idea[]; expe
   }
   const busiest = [...perDay].sort((a, b) => b[1] - a[1])[0]
 
-  const spendAud = expenses.reduce((n, e) => n + audOf(e), 0)
-  const priciest = [...expenses].sort((a, b) => audOf(b) - audOf(a))[0]
+  const spendHome = expenses.reduce((n, e) => n + homeOf(e), 0)
+  const priciest = [...expenses].sort((a, b) => homeOf(b) - homeOf(a))[0]
   const kinds = new Map<string, number>()
-  expenses.forEach((e) => kinds.set(e.kind, (kinds.get(e.kind) ?? 0) + audOf(e)))
+  expenses.forEach((e) => kinds.set(e.kind, (kinds.get(e.kind) ?? 0) + homeOf(e)))
   const topKind = [...kinds].sort((a, b) => b[1] - a[1])[0]
 
   return {
@@ -56,11 +58,11 @@ export function recap(opts: { days: string[]; today: string; ideas: Idea[]; expe
     placesPlanned: ideas.filter((i) => i.scheduledDay).length,
     hopKm,
     busiest: busiest && busiest[1] > 0 ? { day: busiest[0], n: busiest[1] } : undefined,
-    spendAud,
-    spendJpy: expenses.reduce((n, e) => n + jpyOf(e), 0),
-    perDayAud: past.length ? spendAud / past.length : 0,
-    priciest: priciest ? { title: priciest.title, aud: audOf(priciest) } : undefined,
-    topSpend: topKind ? { label: kind(topKind[0] as never).label, icon: kind(topKind[0] as never).icon, aud: topKind[1] } : undefined,
+    spendHome,
+    spendLocal: expenses.reduce((n, e) => n + localOf(e), 0),
+    perDayHome: past.length ? spendHome / past.length : 0,
+    priciest: priciest ? { title: priciest.title, fmtHome: homeOf(priciest) } : undefined,
+    topSpend: topKind ? { label: kind(topKind[0] as never).label, icon: kind(topKind[0] as never).icon, fmtHome: topKind[1] } : undefined,
     photos: photos.length,
     topPhotoCategory: top(photos, (p) => p.category),
     photosBy: [...new Map(photos.map((p) => [p.uploaderName, 0])).keys()].map((n) => [n, photos.filter((p) => p.uploaderName === n).length] as [string, number]).sort((a, b) => b[1] - a[1]),

@@ -3,7 +3,6 @@ import { useTrip } from '../trip'
 import { fmtDay, fmtRange } from '../lib/dates'
 import { recap } from '../lib/recap'
 import { usePhotos } from '../lib/usePhotos'
-import { aud, yen } from '../lib/money'
 import { photoIcon } from '../lib/photoCategories'
 import { shareImage, summaryCard } from '../lib/cards'
 import { toast } from '../lib/toast'
@@ -28,10 +27,12 @@ const Big = ({ children }: { children: React.ReactNode }) => <div className="dis
 const Small = ({ children }: { children: React.ReactNode }) => <p className="mt-3 text-lg opacity-90">{children}</p>
 
 export default function Recap() {
-  const { trip, days, today, ideas, expenses, entries, cityOn } = useTrip()
+  const { trip, days, today, ideas, expenses, entries, cityOn, money } = useTrip()
+  const fmtHome = money.home
+  const fmtLocal = money.local
   const { photos } = usePhotos(trip.id)
   const [busy, setBusy] = useState(false)
-  const r = useMemo(() => recap({ days, today, ideas, expenses, photos, entries, cityOn }), [days, today, ideas, expenses, photos, entries, cityOn])
+  const r = useMemo(() => recap({ days, today, ideas, expenses, photos, entries, cityOn, pair: money.pair }), [days, today, ideas, expenses, photos, entries, cityOn])
 
   if (r.daysSoFar === 0) {
     return (
@@ -51,7 +52,7 @@ export default function Recap() {
         { big: `${Math.round(r.hopKm)} km`, label: 'between stops' },
         { big: String(r.cities.length), label: r.cities.length === 1 ? 'city' : 'cities' },
         { big: String(r.photos), label: 'photos' },
-        { big: aud(r.spendAud).replace('.00', ''), label: 'spent' },
+        { big: fmtHome(r.spendHome), label: 'spent' },
         { big: String(r.daysSoFar), label: r.daysSoFar === 1 ? 'day' : 'days' },
       ]
       const hero = photos.find((p) => p.category !== 'Signs & menus')
@@ -104,18 +105,18 @@ export default function Recap() {
 
       {expenses.length > 0 && (
         <Slide hue={280} kicker="Money">
-          <Big>{aud(r.spendAud).replace('.00', '')}</Big>
+          <Big>{fmtHome(r.spendHome)}</Big>
           <Small>
-            {yen(r.spendJpy)} in total, about {aud(r.perDayAud)} a day.
+            {money.pair.local !== money.pair.home && `${fmtLocal(r.spendLocal)} in total, `}about {fmtHome(r.perDayHome)} a day.
           </Small>
           {r.topSpend && (
             <p className="mt-2 text-sm opacity-90">
-              Most went on {r.topSpend.icon} {r.topSpend.label.toLowerCase()} ({aud(r.topSpend.aud)}).
+              Most went on {r.topSpend.icon} {r.topSpend.label.toLowerCase()} ({fmtHome(r.topSpend.fmtHome)}).
             </p>
           )}
           {r.priciest && (
             <p className="mt-1 text-sm opacity-90">
-              Biggest single spend: {r.priciest.title}, {aud(r.priciest.aud)}.
+              Biggest single spend: {r.priciest.title}, {fmtHome(r.priciest.fmtHome)}.
             </p>
           )}
         </Slide>
