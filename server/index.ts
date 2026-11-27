@@ -82,7 +82,8 @@ async function serveStatic(req: IncomingMessage, res: ServerResponse, pathname: 
   const { body, gz } = await file(path)
   const useGz = gz && /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? ''))
   res.writeHead(200, {
-    ...headersFor(route),
+    ...headersFor(pathname),
+    ...(route !== pathname ? headersFor(route) : {}),
     'content-type': types[extname(path)] ?? 'application/octet-stream',
     'content-length': String(useGz ? gz.length : body.length),
     ...(useGz ? { 'content-encoding': 'gzip', vary: 'accept-encoding' } : {}),
