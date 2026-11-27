@@ -1,0 +1,275 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0e;
+  --surface: #13151a;
+  --surface2: #1b1e25;
+  --surface3: #252934;
+  --line: #262a33;
+  --fg: #f3f4f6;
+  --muted: #8d95a3;
+  --accent: #f0473a;
+  --accent-2: #ff7a56;
+  --accent-fg: #ffffff;
+  --keen: #fbbf24;
+  --maybe: #7c8798;
+  --ok: #34d399;
+  --glass: rgba(19, 21, 26, 0.78);
+  --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+}
+
+:root.light {
+  color-scheme: light;
+  --bg: #f6f4ef;
+  --surface: #ffffff;
+  --surface2: #f0eee8;
+  --surface3: #e6e3db;
+  --line: #e2dfd6;
+  --fg: #16181d;
+  --muted: #6b7280;
+  --accent: #e23a2d;
+  --accent-2: #ff6b45;
+  --keen: #d97706;
+  --maybe: #8a939c;
+  --ok: #059669;
+  --glass: rgba(255, 255, 255, 0.82);
+  --shadow: 0 10px 30px -12px rgba(30, 20, 10, 0.25);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface2);
+  --color-surface3: var(--surface3);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-fg: var(--accent-fg);
+  --color-keen: var(--keen);
+  --color-maybe: var(--maybe);
+  --color-ok: var(--ok);
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+}
+
+html,
+body,
+#root {
+  min-height: 100dvh;
+}
+
+/* running text may break anywhere; labels and pills must keep their width, which `anywhere` would shrink to one letter */
+p,
+li,
+h1,
+h2,
+h3,
+h4,
+blockquote {
+  overflow-wrap: anywhere;
+}
+
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+body {
+  background:
+    radial-gradient(800px 420px at 85% -8%, color-mix(in srgb, var(--accent) 16%, transparent), transparent),
+    radial-gradient(600px 400px at -10% 30%, color-mix(in srgb, var(--accent-2) 7%, transparent), transparent),
+    var(--bg);
+  background-attachment: fixed;
+  color: var(--fg);
+  /* a long unbroken word or link must wrap, never push the page wider: a wide page makes a phone zoom out and look like a desktop */
+  overflow-wrap: break-word;
+  font-family: var(--font-sans);
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-line bg-surface2 px-4 text-[15px] font-medium text-fg transition select-none active:scale-[0.97] active:opacity-80 disabled:opacity-40;
+  }
+  .btn[data-on='true'] {
+    @apply border-accent/50 bg-accent/15 text-fg;
+  }
+  .btn-primary {
+    @apply border-transparent font-semibold text-accent-fg;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+  .btn-white {
+    @apply border-transparent bg-white font-semibold text-neutral-900;
+  }
+  .btn-ghost {
+    @apply border-transparent bg-transparent;
+  }
+  .btn-sm {
+    @apply min-h-9 gap-1.5 rounded-xl px-3 text-sm;
+  }
+  .btn-icon {
+    @apply min-h-10 w-10 rounded-full px-0;
+  }
+  .input {
+    @apply min-h-12 w-full rounded-2xl border border-line bg-surface2 px-4 text-base text-fg outline-none transition placeholder:text-muted focus:border-accent focus:ring-4 focus:ring-accent/15;
+  }
+  select.input {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238d95a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+    background-size: 1.1rem;
+  }
+  .chip {
+    @apply inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface2 px-3.5 text-sm font-medium whitespace-nowrap text-muted transition select-none active:scale-95;
+  }
+  .chip[data-on='true'] {
+    @apply border-transparent text-accent-fg;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  }
+  .card {
+    @apply rounded-3xl border border-line bg-surface;
+    box-shadow: var(--shadow);
+  }
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  }
+  .label {
+    @apply mb-2 block text-[11px] font-semibold tracking-[0.12em] text-muted uppercase;
+  }
+  .display {
+    font-family: var(--font-display);
+    font-variation-settings: 'opsz' 96;
+    letter-spacing: -0.02em;
+  }
+  .scroll-x {
+    @apply flex gap-2 overflow-x-auto pb-1;
+    scrollbar-width: none;
+  }
+  .scroll-x::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes orb-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-14px, 10px) scale(1.06);
+  }
+}
+@keyframes pop {
+  from {
+    transform: translateY(6px) scale(0.96);
+    opacity: 0.4;
+  }
+}
+
+@keyframes season-fall {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(var(--sway), 50vh, 0) rotate(180deg);
+  }
+  100% {
+    transform: translate3d(calc(var(--sway) * -0.6), 108vh, 0) rotate(360deg);
+  }
+}
+.season-bit {
+  animation-name: season-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* Print: only the itinerary sheet, on white, with the app around it hidden. */
+@media print {
+  @page {
+    margin: 0;
+  }
+  html,
+  body,
+  #root {
+    background: #fff !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-sheet,
+  .print-sheet * {
+    visibility: visible;
+  }
+  .print-sheet {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    padding: 14mm !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Grid items may shrink below their content, so one long title cannot stretch a whole page past the screen. */
+@layer base {
+  .grid > * {
+    min-width: 0;
+  }
+}
+
+@keyframes kenburns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08) translate(-1%, -1%);
+  }
+}
+
+button,
+a,
+select,
+summary,
+[role='button'] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

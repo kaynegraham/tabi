@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /t/
+Disallow: /join/
+Disallow: /api/
+
+Sitemap: https://tabi.com.au/sitemap.xml
+Disallow: /s/

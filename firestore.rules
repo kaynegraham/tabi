@@ -1,0 +1,267 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Demo guests sign in anonymously. They can read demo trips and nothing else, and can never write.
+    // Self-hosted copies leave Anonymous sign-in turned off, so this only matters on a demo deployment.
+    function isGuest() {
+      return request.auth.token.get('firebase', {}).get('sign_in_provider', '') == 'anonymous';
+    }
+
+    function canWrite() {
+      return signedIn() && !isGuest();
+    }
+
+    function trip(tripId) {
+      return get(/databases/$(database)/documents/trips/$(tripId)).data;
+    }
+
+    function isMember(tripId) {
+      return signedIn() && request.auth.uid in trip(tripId).memberIds;
+    }
+
+    function isDemo(tripId) {
+      return signedIn() && trip(tripId).demo == true;
+    }
+
+    function canRead(tripId) {
+      return isMember(tripId) || isDemo(tripId);
+    }
+
+    // getAfter sees the trip as it will be once the whole batch commits, so a trip and its first ideas and stops
+    // can be created together.
+    function canWriteIn(tripId) {
+      return canWrite()
+        && request.auth.uid in getAfter(/databases/$(database)/documents/trips/$(tripId)).data.memberIds;
+    }
+
+    function data() {
+      return request.resource.data;
+    }
+
+    function fieldCount(max) {
+      return data().keys().size() <= max;
+    }
+
+    function str(k, max) {
+      return data()[k] is string && data()[k].size() <= max;
+    }
+
+    function optStr(k, max) {
+      return !data().keys().hasAny([k]) || data()[k] == null || str(k, max);
+    }
+
+    function num(k) {
+      return data()[k] is number;
+    }
+
+    function optList(k, max) {
+      return !data().keys().hasAny([k]) || (data()[k] is list && data()[k].size() <= max);
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow delete: if canWrite() && request.auth.uid == uid;
+      allow create, update: if canWrite() && request.auth.uid == uid
+        && data().keys().hasOnly(['name', 'email'])
+        && optStr('name', 200)
+        && optStr('email', 320);
+    }
+
+    // An invite lets someone holding the link find the trip id. Reads are get-only, so codes cannot be listed.
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow create: if canWrite()
+        && data().keys().hasOnly(['tripId', 'tripName', 'ownerId'])
+        && data().ownerId == request.auth.uid
+        && str('tripId', 64)
+        && str('tripName', 200)
+        && getAfter(/databases/$(database)/documents/trips/$(data().tripId)).data.ownerId == request.auth.uid
+        && getAfter(/databases/$(database)/documents/trips/$(data().tripId)).data.inviteCode == code;
+      allow delete: if canWrite() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // A read-only snapshot of a plan that anyone holding the link can open, no sign-in needed. Reads are get-only,
+    // so tokens cannot be listed.
+    match /shares/{token} {
+      allow get: if true;
+      allow create: if canWrite()
+        && data().keys().hasOnly(['ownerId', 'tripId', 'updatedAt', 'data'])
+        && data().ownerId == request.auth.uid
+        && str('tripId', 64)
+        && trip(data().tripId).ownerId == request.auth.uid;
+      allow update: if canWrite()
+        && resource.data.ownerId == request.auth.uid
+        && data().keys().hasOnly(['ownerId', 'tripId', 'updatedAt', 'data'])
+        && data().ownerId == resource.data.ownerId
+        && data().tripId == resource.data.tripId;
+      allow delete: if canWrite() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Instance settings. Plugin keys live in other documents here and are only ever read by the server.
+    match /settings/public {
+      allow read: if signedIn();
+    }
+
+    match /trips/{tripId} {
+      function validTrip() {
+        return fieldCount(20)
+          && str('name', 200)
+          && str('startDate', 10)
+          && str('endDate', 10)
+          && str('timezone', 64)
+          && str('inviteCode', 32)
+          && data().memberIds is list
+          && data().memberIds.size() <= 50
+          && optStr('coverUrl', 2000)
+          && optStr('shareToken', 64)
+          && optStr('lastTrain', 200);
+      }
+
+      // `demo` is only ever set by the seed script, which uses admin access and skips these rules.
+      allow read: if signedIn() && (request.auth.uid in resource.data.memberIds || resource.data.demo == true);
+
+      allow create: if canWrite()
+        && validTrip()
+        && !data().keys().hasAny(['demo'])
+        && data().ownerId == request.auth.uid
+        && data().memberIds == [request.auth.uid];
+
+      allow update: if canWrite() && validTrip() && (
+        // members can edit everything except ownership, invite code, membership and the demo flag
+        (request.auth.uid in resource.data.memberIds
+          && !data().diff(resource.data).affectedKeys().hasAny(['ownerId', 'inviteCode', 'memberIds', 'demo']))
+        // anyone with a valid invite can add themselves, and only themselves
+        || (!(request.auth.uid in resource.data.memberIds)
+          && data().diff(resource.data).affectedKeys().hasOnly(['memberIds'])
+          && data().memberIds.toSet() == resource.data.memberIds.toSet().union([request.auth.uid].toSet())
+          && get(/databases/$(database)/documents/invites/$(resource.data.inviteCode)).data.tripId == tripId)
+        // a member can remove themselves, and only themselves
+        || (request.auth.uid in resource.data.memberIds
+          && data().diff(resource.data).affectedKeys().hasOnly(['memberIds'])
+          && data().memberIds.toSet() == resource.data.memberIds.toSet().difference([request.auth.uid].toSet()))
+      );
+
+      // the organiser can delete the trip (the app clears its subcollections first)
+      allow delete: if canWrite() && resource.data.ownerId == request.auth.uid;
+
+      match /ideas/{id} {
+        allow read: if canRead(tripId);
+        allow delete: if canWriteIn(tripId);
+        allow create, update: if canWriteIn(tripId)
+          && fieldCount(30)
+          && str('title', 300)
+          && str('city', 120)
+          && optStr('placeName', 300)
+          && optStr('mapsUrl', 2000)
+          && optStr('notes', 5000)
+          && optStr('link', 2000)
+          && optStr('imageUrl', 2000)
+          && (!data().keys().hasAny(['votes']) || data().votes.size() <= 50);
+      }
+
+      match /stops/{id} {
+        allow read: if canRead(tripId);
+        allow delete: if canWriteIn(tripId);
+        allow create, update: if canWriteIn(tripId)
+          && fieldCount(20)
+          && str('city', 120)
+          && optStr('accommodation', 300)
+          && optStr('address', 500)
+          && optStr('bookingRef', 100);
+      }
+
+      match /flights/{id} {
+        allow read: if canRead(tripId);
+        allow delete: if canWriteIn(tripId);
+        allow create, update: if canWriteIn(tripId)
+          && fieldCount(40)
+          && optStr('number', 12)
+          && optStr('bookingRef', 100)
+          && optStr('notes', 2000);
+      }
+
+      match /expenses/{id} {
+        allow read: if canRead(tripId);
+        allow delete: if canWriteIn(tripId);
+        allow create, update: if canWriteIn(tripId)
+          && fieldCount(20)
+          && str('title', 300)
+          && num('amount')
+          && optList('split', 50);
+      }
+
+      match /journal/{id} {
+        allow read: if canRead(tripId);
+        allow delete: if canWriteIn(tripId);
+        allow create, update: if canWriteIn(tripId)
+          && fieldCount(15)
+          && optStr('text', 20000)
+          && optList('photos', 30);
+      }
+
+      // Photos without full-size storage keep a shrunk copy (under 700 KB) inside the document.
+      match /photos/{id} {
+        allow read: if canRead(tripId);
+        allow delete: if canWriteIn(tripId);
+        allow create, update: if canWriteIn(tripId)
+          && fieldCount(40)
+          && optStr('src', 900000)
+          && optStr('thumb', 120000)
+          && optStr('caption', 2000)
+          && optStr('name', 500);
+      }
+
+      match /spots/{id} {
+        allow read: if canRead(tripId);
+        allow delete: if canWriteIn(tripId);
+        allow create, update: if canWriteIn(tripId) && fieldCount(20) && optStr('thumb', 120000) && optStr('note', 5000);
+      }
+
+      match /trains/{id} {
+        allow read: if canRead(tripId);
+        allow delete: if canWriteIn(tripId);
+        allow create, update: if canWriteIn(tripId) && fieldCount(30) && optStr('notes', 5000);
+      }
+
+      match /phrases/{id} {
+        allow read: if canRead(tripId);
+        allow delete: if canWriteIn(tripId);
+        allow create, update: if canWriteIn(tripId) && fieldCount(15) && optStr('en', 500) && optStr('ja', 500) && optStr('romaji', 500);
+      }
+
+      match /tips/{id} {
+        allow read: if canRead(tripId);
+        allow delete: if canWriteIn(tripId);
+        allow create, update: if canWriteIn(tripId) && fieldCount(15) && optStr('title', 300) && optStr('body', 10000);
+      }
+
+      match /packing/{id} {
+        allow read: if canRead(tripId);
+        allow delete: if canWriteIn(tripId);
+        allow create, update: if canWriteIn(tripId) && fieldCount(10) && optStr('text', 300) && optList('doneBy', 50);
+      }
+
+      // Each person saves their own name and shared location; anyone in the trip can give someone a nickname.
+      match /members/{uid} {
+        allow read: if canRead(tripId);
+        allow create, update: if canWrite() && isMember(tripId)
+          && data().keys().hasOnly(['name', 'nick', 'saved', 'lat', 'lon', 'seenAt'])
+          && optStr('name', 200)
+          && optStr('nick', 100)
+          && (request.auth.uid == uid
+            || data().diff(resource == null ? {} : resource.data).affectedKeys().hasOnly(['nick']));
+        allow delete: if canWrite() && isMember(tripId)
+          && (request.auth.uid == uid || trip(tripId).ownerId == request.auth.uid);
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
