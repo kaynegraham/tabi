@@ -122,7 +122,7 @@ export default function Ideas() {
               idea={i}
               onEdit={() => setEditing(i)}
               actions={
-                <button className="btn btn-sm" onClick={() => setScheduling(i)}>
+                <button className="guest-hide btn btn-sm" onClick={() => setScheduling(i)}>
                   <Icon name="calendar" className="h-4 w-4" />
                   {i.scheduledDay ? 'Move' : 'Add to day'}
                 </button>
