@@ -108,7 +108,7 @@ export default function Journal() {
                   {spend > 0 && <span>{fmtHome(spend)}</span>}
                 </div>
               </div>
-              <button className="btn btn-sm shrink-0" onClick={() => setWriting(d)}>
+              <button className="guest-hide btn btn-sm shrink-0" onClick={() => setWriting(d)}>
                 <Icon name={mine ? 'edit' : 'plus'} className="h-4 w-4" /> {mine ? 'Edit' : 'Write'}
               </button>
             </div>

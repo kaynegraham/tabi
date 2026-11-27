@@ -246,7 +246,7 @@ function NewTripSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (t
             <button type="button" className="chip" data-on={!template} onClick={() => pickTemplate(null)}>
               Blank
             </button>
-            {TEMPLATES.map((t) => (
+            {TEMPLATES.filter((t) => !dest || t.country === dest).map((t) => (
               <button type="button" key={t.id} className="chip" data-on={template?.id === t.id} onClick={() => pickTemplate(t)}>
                 {t.emoji} {t.name}
               </button>

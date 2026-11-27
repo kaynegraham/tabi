@@ -69,7 +69,7 @@ export default function Days() {
             ))}
         </div>
         <span className="flex-1" />
-        <button className="btn btn-sm" onClick={() => setAuto(true)}>
+        <button className="guest-hide btn btn-sm" onClick={() => setAuto(true)}>
           <Icon name="sparkle" className="h-4 w-4" /> Auto-fill days
         </button>
         <button className="btn btn-sm" onClick={() => setSync(true)}>

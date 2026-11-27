@@ -66,7 +66,7 @@ export default function Ideas() {
         <button className="btn shrink-0 lg:order-last" onClick={() => setDiscovering(true)}>
           <Icon name="sparkle" className="h-4 w-4 text-accent" /> Discover
         </button>
-        <button className="btn btn-primary shrink-0 lg:order-last" onClick={() => setAdding(true)}>
+        <button className="guest-hide btn btn-primary shrink-0 lg:order-last" onClick={() => setAdding(true)}>
           <Icon name="plus" className="h-4 w-4" /> Add
         </button>
         </div>

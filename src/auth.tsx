@@ -85,6 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return onAuthStateChanged(auth, (u) => {
       setUser(u)
       setReady(true)
+      document.documentElement.toggleAttribute('data-guest', Boolean(u?.isAnonymous))
       if (u && !u.isAnonymous) {
         import('./lib/profile').then((m) => m.saveProfile(u.uid, displayName(u), u.email ?? '')).catch(() => {})
       }

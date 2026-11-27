@@ -131,10 +131,10 @@ export default function Today() {
         <TravellingWith />
 
         <div className="grid grid-cols-2 gap-2">
-          <button className="btn min-h-12" onClick={() => setSpending(true)}>
+          <button className="guest-hide btn min-h-12" onClick={() => setSpending(true)}>
             <Icon name="coin" className="h-5 w-5" /> Log a spend
           </button>
-          <button className="btn min-h-12" onClick={() => setDropping(true)}>
+          <button className="guest-hide btn min-h-12" onClick={() => setDropping(true)}>
             <Icon name="pin" className="h-5 w-5" /> I am here
           </button>
         </div>

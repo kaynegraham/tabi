@@ -81,7 +81,7 @@ export default function Phrases() {
     <div className="flex flex-col gap-4">
       <div className="flex gap-2">
         <input className="input" placeholder="Search phrases" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <button className="btn btn-primary btn-icon h-12 w-12 shrink-0" aria-label="Add a phrase" onClick={() => setEditing('new')}>
+        <button className="guest-hide btn btn-primary btn-icon h-12 w-12 shrink-0" aria-label="Add a phrase" onClick={() => setEditing('new')}>
           <Icon name="plus" />
         </button>
       </div>
@@ -112,7 +112,7 @@ export default function Phrases() {
           <div key={p.doc?.id ?? p.en + p.ja} className="card p-4">
             <div className="flex items-start justify-between gap-2">
               <div className="text-sm text-muted">{p.en}</div>
-              <button className="btn btn-icon btn-ghost btn-sm -mt-1 -mr-2 shrink-0" aria-label={`Edit ${p.en}`} onClick={() => setEditing(p)}>
+              <button className="guest-hide btn btn-icon btn-ghost btn-sm -mt-1 -mr-2 shrink-0" aria-label={`Edit ${p.en}`} onClick={() => setEditing(p)}>
                 <Icon name="edit" className="h-4 w-4" />
               </button>
             </div>

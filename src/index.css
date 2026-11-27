@@ -273,3 +273,8 @@ summary,
     scroll-behavior: auto !important;
   }
 }
+
+/* Demo guests only look: add and edit controls are hidden while an anonymous guest is signed in. */
+html[data-guest] .guest-hide {
+  display: none !important;
+}
