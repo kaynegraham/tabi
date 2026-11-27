@@ -29,7 +29,7 @@ function daysOf(spec: string): number[] | null {
   return [...out]
 }
 
-export function parseHours(raw: string): Hours | null {
+function parseHours(raw: string): Hours | null {
   const text = raw.trim()
   if (!text) return null
   if (text === '24/7') return { raw: text, week: Array.from({ length: 7 }, () => [[0, 1440]] as [number, number][]) }
@@ -57,7 +57,7 @@ export function parseHours(raw: string): Hours | null {
 
 const hm = (n: number) => `${String(Math.floor((n % 1440) / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`
 
-export const dayHours = (h: Hours, weekday: number) => (h.week[weekday].length ? h.week[weekday].map(([a, b]) => (a === 0 && b >= 1440 ? 'open 24 hours' : `${hm(a)}–${hm(b)}`)).join(', ') : 'closed')
+const dayHours = (h: Hours, weekday: number) => (h.week[weekday].length ? h.week[weekday].map(([a, b]) => (a === 0 && b >= 1440 ? 'open 24 hours' : `${hm(a)}–${hm(b)}`)).join(', ') : 'closed')
 
 // Whether the place is open on a date (YYYY-MM-DD) and, when a time is given, at that time.
 export function openAt(h: Hours, date: string, time?: string): { open: boolean; hours: string } {

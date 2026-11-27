@@ -19,7 +19,6 @@ const WORDS: Record<string, string[]> = {
   fuji: ['🗻'],
 }
 
-export const fx = (kind: string) => window.dispatchEvent(new CustomEvent('tabi:fx', { detail: kind }))
 
 interface Bit {
   x: number

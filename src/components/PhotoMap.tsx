@@ -76,7 +76,10 @@ export default function PhotoMap({ photos, onOpen }: { photos: Photo[]; onOpen: 
           const wanted = [...seen].slice(0, MAX_PINS)
           const keep = new Set(wanted.map(([id]) => id))
           for (const [id, marker] of pins.current) {
-            if (!keep.has(id)) (marker.remove(), pins.current.delete(id))
+            if (!keep.has(id)) {
+              marker.remove()
+              pins.current.delete(id)
+            }
           }
           const src = m.getSource('photos') as maplibregl.GeoJSONSource
           for (const [id, f] of wanted) {

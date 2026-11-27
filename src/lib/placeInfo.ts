@@ -30,7 +30,7 @@ async function json<T>(url: string, signal?: AbortSignal): Promise<T> {
 
 const ymd = (d: Date) => `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}0100`
 
-export async function monthlyViews(title: string, signal?: AbortSignal): Promise<number | undefined> {
+async function monthlyViews(title: string, signal?: AbortSignal): Promise<number | undefined> {
   const key = `tabi:views:${title}`
   const hit = cached<{ t: number; v: number | null }>(key)
   if (hit && Date.now() - hit.t < 14 * 864e5) return hit.v ?? undefined

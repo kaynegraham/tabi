@@ -32,7 +32,7 @@ export default function Recap() {
   const fmtLocal = money.local
   const { photos } = usePhotos(trip.id)
   const [busy, setBusy] = useState(false)
-  const r = useMemo(() => recap({ days, today, ideas, expenses, photos, entries, cityOn, pair: money.pair }), [days, today, ideas, expenses, photos, entries, cityOn])
+  const r = useMemo(() => recap({ days, today, ideas, expenses, photos, entries, cityOn, pair: money.pair }), [days, today, ideas, expenses, photos, entries, cityOn, money.pair])
 
   if (r.daysSoFar === 0) {
     return (

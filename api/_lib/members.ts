@@ -21,8 +21,8 @@ export async function passIsGood(request: Request, uid: string, tripId: string) 
   }
 }
 
-export const bearer = (request: Request) => (request.headers.get('authorization') ?? '').replace(/^Bearer /i, '')
-export const projectId = () => process.env.FIREBASE_PROJECT_ID ?? process.env.VITE_FIREBASE_PROJECT_ID
+const bearer = (request: Request) => (request.headers.get('authorization') ?? '').replace(/^Bearer /i, '')
+const projectId = () => process.env.FIREBASE_PROJECT_ID ?? process.env.VITE_FIREBASE_PROJECT_ID
 
 const asking = new Map<string, Promise<boolean>>()
 
@@ -59,14 +59,3 @@ export async function isMember(request: Request, uid: string, tripId: string) {
   }
 }
 
-// One Firestore REST document, read as the caller (so rules apply), flattened to plain values.
-export async function readDoc(request: Request, path: string): Promise<Record<string, unknown> | null> {
-  const res = await fetch(`https://firestore.googleapis.com/v1/projects/${projectId()}/databases/(default)/documents/${path}`, { headers: { authorization: `Bearer ${bearer(request)}` } })
-  if (!res.ok) return null
-  const doc = (await res.json()) as { fields?: Record<string, Record<string, string>> }
-  const out: Record<string, unknown> = {}
-  for (const [k, v] of Object.entries(doc.fields ?? {})) {
-    out[k] = 'stringValue' in v ? v.stringValue : 'integerValue' in v ? Number(v.integerValue) : 'doubleValue' in v ? Number(v.doubleValue) : 'booleanValue' in v ? v.booleanValue : undefined
-  }
-  return out
-}

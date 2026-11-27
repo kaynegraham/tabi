@@ -126,8 +126,3 @@ export const PHRASES: PhraseGroup[] = [
     ].map(([en, ja, romaji]) => ({ en, ja, romaji })),
   },
 ]
-
-export const EMERGENCY = [
-  { number: '110', label: 'Police' },
-  { number: '119', label: 'Ambulance and fire' },
-]

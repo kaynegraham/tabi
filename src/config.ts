@@ -46,7 +46,6 @@ export const demoButton = !demoMode && (rt.demoButton ?? flag(import.meta.env.VI
 // Shown on the privacy and terms pages of your own copy.
 export const contactEmail = env(rt.contactEmail) ?? env(import.meta.env.VITE_CONTACT_EMAIL) ?? ''
 export const operatorName = env(rt.operatorName) ?? env(import.meta.env.VITE_OPERATOR_NAME) ?? ''
-export const appUrl = env(rt.appUrl) ?? env(import.meta.env.VITE_APP_URL) ?? 'https://tabi.com.au'
 // Which optional extras this copy has switched on (set at /config). Unknown means on, so `npm run dev` shows everything.
 export const plugins = rt.plugins ?? { ai: true, flights: true, photos: true, google: Boolean(env(import.meta.env.VITE_GOOGLE_CLIENT_ID)), discover: true }
 

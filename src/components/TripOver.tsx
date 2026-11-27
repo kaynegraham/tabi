@@ -69,7 +69,7 @@ export default function TripOver() {
   const { photos } = usePhotos(trip.id)
   const [planning, setPlanning] = useState<Dream | boolean>(false)
   const { done, toggle } = useChecked(trip.id)
-  const r = useMemo(() => recap({ days, today, ideas, expenses, photos, entries, cityOn, pair: money.pair }), [days, today, ideas, expenses, photos, entries, cityOn])
+  const r = useMemo(() => recap({ days, today, ideas, expenses, photos, entries, cityOn, pair: money.pair }), [days, today, ideas, expenses, photos, entries, cityOn, money.pair])
   const left = useMemo(
     () => ideas.filter((i) => !i.done).sort((a, b) => priority(a.priority).rank - priority(b.priority).rank || b.createdAt - a.createdAt),
     [ideas],
@@ -239,7 +239,7 @@ function Awards({ photos: all, r }: { photos: Photo[]; r: ReturnType<typeof reca
     if (r.photosBy.length > 1) out.push({ emoji: '🎞️', title: 'Official photographer', text: `${r.photosBy[0][0]}, ${r.photosBy[0][1]} photos` })
     if (r.topSpend) out.push({ emoji: r.topSpend.icon, title: 'Where the money went', text: `${r.topSpend.label}, ${fmtHome(r.topSpend.fmtHome)}` })
     return out
-  }, [photos, r, trip.timezone, expenses])
+  }, [photos, r, trip.timezone, expenses, fmtHome, homeOf])
   if (list.length < 2) return null
   return (
     <section>

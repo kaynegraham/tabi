@@ -29,4 +29,3 @@ export function currencies(t: TripPlace): Pair {
   return { home, local: t.currency || country(countryCode(t))?.currency || home }
 }
 
-export const packFor = (code?: string) => (code ? PACKS[code] ?? null : null)

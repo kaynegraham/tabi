@@ -7,10 +7,10 @@ const COMMON = ['jpg', 'jpeg', 'jpe', 'jfif', 'png', 'webp', 'gif', 'avif', 'bmp
 
 const VIDEO = ['mp4', 'm4v', 'mov', 'qt', 'webm', 'mkv', 'avi', '3gp', '3g2', 'mpg', 'mpeg', 'mts', 'm2ts', 'ts', 'wmv', 'flv']
 
-export const RAW_EXTS = new Set(RAW)
-export const VIDEO_EXTS = new Set(VIDEO)
-export const HEIC_EXTS = new Set(HEIC)
-export const PHOTO_EXTS = new Set([...COMMON, ...HEIC, ...RAW])
+const RAW_EXTS = new Set(RAW)
+const VIDEO_EXTS = new Set(VIDEO)
+const HEIC_EXTS = new Set(HEIC)
+const PHOTO_EXTS = new Set([...COMMON, ...HEIC, ...RAW])
 
 // For the file picker, which needs extensions because RAW files have no standard type and some browsers report none.
 export const ACCEPT = ['image/*', 'video/*', ...[...PHOTO_EXTS, ...VIDEO_EXTS].map((e) => `.${e}`)].join(',')

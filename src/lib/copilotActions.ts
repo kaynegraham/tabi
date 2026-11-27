@@ -71,7 +71,7 @@ export function splitActions(text: string, o: { days: string[]; city: string }):
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
-export const findIdea = (ideas: Idea[], title: string) => ideas.find((i) => norm(i.title) === norm(title)) ?? ideas.find((i) => norm(i.title).includes(norm(title)) || norm(title).includes(norm(i.title)))
+const findIdea = (ideas: Idea[], title: string) => ideas.find((i) => norm(i.title) === norm(title)) ?? ideas.find((i) => norm(i.title).includes(norm(title)) || norm(title).includes(norm(i.title)))
 
 export function describe(a: Action, ideas: Idea[]) {
   if (a.type === 'add_booking') return `Add ${a.kind} ${a.from} → ${a.to} on ${a.day}${a.time ? ` at ${a.time}` : ''}`

@@ -10,9 +10,9 @@ import { toast } from './toast'
 
 // Demo guests are signed in anonymously and can only look. The security rules refuse their writes anyway; these wrappers
 // stop the write before Firestore applies it to the local cache, so the app never shows a change it would take back.
-export const isReadOnly = () => Boolean(auth.currentUser?.isAnonymous)
+const isReadOnly = () => Boolean(auth.currentUser?.isAnonymous)
 
-export class ReadOnlyError extends Error {
+class ReadOnlyError extends Error {
   code = 'read-only'
   constructor() {
     super('The demo is read-only')

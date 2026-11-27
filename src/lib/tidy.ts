@@ -17,7 +17,7 @@ export interface Fix {
 const looksLikeAddress = (s: string) => /\d|japan|〒|[ぁ-んァ-ヶ一-龥]|\bcity\b|\bward\b|prefecture/i.test(s)
 
 // "Cat Cafe Mocha Lounge Ikebukkuro East Store, サンケエビル 4F 1 Chome-22-5 Higashiikebukuro, Toshima City, Tokyo, Japan" is a name with its address stuck on.
-export function cleanName(title: string) {
+function cleanName(title: string) {
   const parts = title.split(',')
   if (parts.length < 2 || title.length < 45) return null
   const name = parts[0].trim()
@@ -34,7 +34,7 @@ const CATEGORY_WORDS: [Category, RegExp][] = [
 ]
 
 // What a place's name says it is, when it was saved as a generic sight or other.
-export function guessCategory(title: string): Category | null {
+function guessCategory(title: string): Category | null {
   for (const [cat, re] of CATEGORY_WORDS) if (re.test(title)) return cat
   return null
 }

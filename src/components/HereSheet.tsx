@@ -92,14 +92,14 @@ export default function HereSheet({ day, onClose }: { day?: string; onClose: () 
       {spot && (
         <div className="flex flex-col gap-4">
           <div>
-            <label className="label">Name</label>
-            <input className="input min-h-13 text-lg font-medium" value={title} onChange={(e) => setTitle(e.target.value)} />
+            <label className="label" htmlFor="heresheet-1">Name</label>
+            <input id="heresheet-1" className="input min-h-13 text-lg font-medium" value={title} onChange={(e) => setTitle(e.target.value)} />
             <p className="mt-2 text-sm text-muted">
               {categoryOf(spot.category).icon} {spot.address || `${spot.lat.toFixed(5)}, ${spot.lon.toFixed(5)}`}
             </p>
           </div>
           <div>
-            <label className="label">Add it to</label>
+            <span className="label">Add it to</span>
             <div className="scroll-x">
               {inTrip && (
                 <button className="chip" data-on={target === today} onClick={() => setTarget(today)}>

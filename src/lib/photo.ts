@@ -48,7 +48,7 @@ export async function processPhoto(file: File): Promise<Processed> {
   }
   if (!meta.DateTimeOriginal) {
     try {
-      meta = { ...((await exifr.parse(file, want)) ?? {}), ...meta }
+      meta = { ...(await exifr.parse(file, want)), ...meta }
     } catch {
       // no readable metadata
     }
@@ -213,7 +213,7 @@ export async function prepareForBucket(file: Blob, name: string, fallbackTime = 
   }
   if (!meta.DateTimeOriginal && !meta.CreateDate) {
     try {
-      meta = { ...((await exifr.parse(file, want)) ?? {}), ...meta }
+      meta = { ...(await exifr.parse(file, want)), ...meta }
     } catch {
       // no readable metadata
     }

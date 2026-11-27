@@ -56,7 +56,7 @@ export interface Money {
   homeOf: (e: Expense) => number
 }
 
-export const moneyFor = (pair: Pair): Money => ({
+const moneyFor = (pair: Pair): Money => ({
   pair,
   local: (n) => fmt(n, pair.local),
   home: (n) => fmt(n, pair.home),

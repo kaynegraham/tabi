@@ -97,7 +97,7 @@ function flush() {
   }
 }
 
-export function signedUrl(tripId: string, key: string): Promise<string> {
+function signedUrl(tripId: string, key: string): Promise<string> {
   const hit = links.get(key)
   if (hit && hit.until > Date.now()) return Promise.resolve(hit.url)
   return new Promise((resolve, reject) => {

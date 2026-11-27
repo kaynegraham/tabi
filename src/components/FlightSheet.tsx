@@ -140,12 +140,12 @@ export default function FlightSheet({ flight, onClose }: { flight?: Flight; onCl
           <div className="flex flex-col gap-3 rounded-2xl border border-line p-4">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="label">From (airport)</label>
-                <input className="input uppercase" maxLength={3} placeholder="PER" value={from} onChange={(e) => setFrom(e.target.value)} />
+                <label className="label" htmlFor="flightsheet-1">From (airport)</label>
+                <input id="flightsheet-1" className="input uppercase" maxLength={3} placeholder="PER" value={from} onChange={(e) => setFrom(e.target.value)} />
               </div>
               <div>
-                <label className="label">To (airport)</label>
-                <input className="input uppercase" maxLength={3} placeholder="NRT" value={to} onChange={(e) => setTo(e.target.value)} />
+                <label className="label" htmlFor="flightsheet-2">To (airport)</label>
+                <input id="flightsheet-2" className="input uppercase" maxLength={3} placeholder="NRT" value={to} onChange={(e) => setTo(e.target.value)} />
               </div>
             </div>
             {(needFromTz || needToTz) && (
@@ -169,13 +169,13 @@ export default function FlightSheet({ flight, onClose }: { flight?: Flight; onCl
               </div>
             )}
             <div>
-              <label className="label">Departs (local time)</label>
-              <input className="input" type="time" value={depTime} onChange={(e) => setDepTime(e.target.value)} />
+              <label className="label" htmlFor="flightsheet-3">Departs (local time)</label>
+              <input id="flightsheet-3" className="input" type="time" value={depTime} onChange={(e) => setDepTime(e.target.value)} />
             </div>
             <DateField label="Arrives (local date)" value={arrDate || date} min={date} start={date} onChange={setArrDate} />
             <div>
-              <label className="label">Arrives (local time)</label>
-              <input className="input" type="time" value={arrTime} onChange={(e) => setArrTime(e.target.value)} />
+              <label className="label" htmlFor="flightsheet-4">Arrives (local time)</label>
+              <input id="flightsheet-4" className="input" type="time" value={arrTime} onChange={(e) => setArrTime(e.target.value)} />
             </div>
             <p className="text-xs text-muted">Times are local to each airport, as printed on the ticket.</p>
           </div>
