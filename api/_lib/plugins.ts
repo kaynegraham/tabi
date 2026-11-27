@@ -31,6 +31,8 @@ export const PLUGINS: PluginDef[] = [
     emoji: '✨',
     blurb: 'Ask Tabi questions about the trip, snap and translate signs and menus, and read tickets and receipts.',
     fields: [
+      { name: 'enabled', label: 'Switched on', env: ['PLUGIN_AI'], options: ['on', 'off'], placeholder: 'on', help: 'Turn it off without removing the keys.' },
+      { name: 'monthlyLimit', label: 'Monthly limit per person', env: ['AI_MONTHLY_LIMIT'], placeholder: 'No limit', help: 'Requests each person can use per calendar month. Leave blank for no limit.' },
       { name: 'provider', label: 'Provider', env: ['AI_PROVIDER'], options: ['gemini', 'openai', 'anthropic'], required: true, help: 'Gemini has a free tier, so it is the easiest place to start.' },
       { name: 'apiKey', label: 'API key', env: ['GEMINI_API_KEY', 'OPENAI_API_KEY', 'ANTHROPIC_API_KEY'], secret: true, required: true },
       { name: 'model', label: 'Model (optional)', env: ['AI_MODEL'], placeholder: 'Leave blank for the default' },
@@ -49,7 +51,11 @@ export const PLUGINS: PluginDef[] = [
     name: 'Live flight status',
     emoji: '✈️',
     blurb: 'Fill in a flight from its number and date, then show gates, terminals and delays.',
-    fields: [{ name: 'apiKey', label: 'RapidAPI key', env: ['RAPIDAPI_KEY'], secret: true, required: true }],
+    fields: [
+      { name: 'enabled', label: 'Switched on', env: ['PLUGIN_FLIGHTS'], options: ['on', 'off'], placeholder: 'on', help: 'Turn it off without removing the keys.' },
+      { name: 'monthlyLimit', label: 'Monthly limit per person', env: ['FLIGHTS_MONTHLY_LIMIT'], placeholder: 'No limit', help: 'Flight lookups each person can use per calendar month. Leave blank for no limit.' },
+      { name: 'apiKey', label: 'RapidAPI key', env: ['RAPIDAPI_KEY'], secret: true, required: true },
+    ],
     steps: [
       'Create a free account at rapidapi.com.',
       'Search for AeroDataBox, open it and subscribe to the Basic (free) plan.',
@@ -63,6 +69,8 @@ export const PLUGINS: PluginDef[] = [
     emoji: '📸',
     blurb: 'Keep originals and videos in Cloudflare R2. Without it, photos are shrunk and kept inside the database.',
     fields: [
+      { name: 'enabled', label: 'Switched on', env: ['PLUGIN_PHOTOS'], options: ['on', 'off'], placeholder: 'on', help: 'Turn it off without removing the keys.' },
+      { name: 'monthlyLimit', label: 'Monthly limit per person', env: ['PHOTOS_MONTHLY_LIMIT'], placeholder: 'No limit', help: 'Uploads each person can use per calendar month. Leave blank for no limit.' },
       { name: 'accountId', label: 'Account ID', env: ['R2_ACCOUNT_ID'], required: true },
       { name: 'accessKeyId', label: 'Access key ID', env: ['R2_ACCESS_KEY_ID'], required: true },
       { name: 'secretAccessKey', label: 'Secret access key', env: ['R2_SECRET_ACCESS_KEY'], secret: true, required: true },
@@ -83,7 +91,10 @@ export const PLUGINS: PluginDef[] = [
     name: 'Google Calendar and Drive',
     emoji: '📅',
     blurb: 'Sync the plan to a Google Calendar and import photos from Google Drive.',
-    fields: [{ name: 'clientId', label: 'OAuth client ID', env: ['GOOGLE_CLIENT_ID', 'VITE_GOOGLE_CLIENT_ID'], required: true, placeholder: '…apps.googleusercontent.com', help: 'Not a secret. It is sent to the browser.' }],
+    fields: [
+      { name: 'enabled', label: 'Switched on', env: ['PLUGIN_GOOGLE'], options: ['on', 'off'], placeholder: 'on', help: 'Turn it off without removing the keys.' },
+      { name: 'clientId', label: 'OAuth client ID', env: ['GOOGLE_CLIENT_ID', 'VITE_GOOGLE_CLIENT_ID'], required: true, placeholder: '…apps.googleusercontent.com', help: 'Not a secret. It is sent to the browser.' },
+    ],
     steps: [
       'In Google Cloud console pick the same project as Firebase and enable the Google Calendar API and Google Drive API.',
       'Google Auth platform: fill in Branding, set Audience to External, and add the people who will use it as test users.',

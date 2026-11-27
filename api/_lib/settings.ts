@@ -1,4 +1,4 @@
-import { canUseAdmin, patchAdminDoc, readAdminDoc, serviceAccount } from './google.js'
+import { canUseAdmin, incrementAdminField, patchAdminDoc, readAdminDoc, serviceAccount } from './google.js'
 import { PLUGINS, pluginDef, type PluginId, type PluginStatus, type PublicFlags } from './plugins.js'
 
 type Saved = Partial<Record<PluginId, Record<string, string>>>
@@ -47,7 +47,7 @@ export async function plugin(id: PluginId): Promise<Record<string, string>> {
 
 export async function isOn(id: PluginId): Promise<boolean> {
   const values = await plugin(id)
-  if (id === 'discover') return values.enabled !== 'off'
+  if (values.enabled === 'off') return false
   return (pluginDef(id)?.fields ?? []).filter((f) => f.required).every((f) => values[f.name])
 }
 
@@ -92,4 +92,18 @@ export function serverSecret(): string {
   const s = process.env.TABI_SECRET || serviceAccount()?.private_key || process.env.R2_SECRET_ACCESS_KEY || saved?.data.photos?.secretAccessKey
   if (!s) throw new Error('No server secret: set TABI_SECRET or FIREBASE_SERVICE_ACCOUNT')
   return s
+}
+
+// Counts one use of a paid plugin for this person this month and says whether it is still within the limit set at
+// /config. Without the service account nothing can be counted, so only the hourly speed bump applies.
+export async function withinMonthlyLimit(uid: string, id: PluginId): Promise<boolean> {
+  const limit = Number((await plugin(id)).monthlyLimit)
+  if (!limit || limit < 1 || !canUseAdmin()) return true
+  const month = new Date().toISOString().slice(0, 7).replace('-', '')
+  try {
+    return (await incrementAdminField(`usage/${uid}`, `${id}_${month}`)) <= limit
+  } catch (e) {
+    console.error('Could not count plugin use:', (e as Error).message)
+    return true
+  }
 }

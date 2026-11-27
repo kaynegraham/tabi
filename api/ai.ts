@@ -1,5 +1,5 @@
 import { authenticate } from './_lib/auth.js'
-import { plugin } from './_lib/settings.js'
+import { isOn, plugin, withinMonthlyLimit } from './_lib/settings.js'
 
 // The AI features (menu and sign translation, receipt reading, trip copilot) in one function. Without any AI key
 // set, the app simply says the feature is not set up.
@@ -205,7 +205,7 @@ export async function POST(request: Request) {
   const who = await authenticate(request)
   if (who instanceof Response) return who
 
-  const ai = await provider()
+  const ai = (await isOn('ai')) ? await provider() : null
   if (!ai) return Response.json({ error: 'not configured' }, { status: 501 })
 
   let body: { kind?: string; image?: string; text?: string; context?: string; place?: unknown; messages?: { role: string; content: string }[] }
@@ -217,6 +217,7 @@ export async function POST(request: Request) {
   const kind = body.kind as keyof typeof PROMPT
   if (!Object.hasOwn(PROMPT, kind)) return Response.json({ error: 'bad request' }, { status: 400 })
   if (limited(who.uid)) return Response.json({ error: 'slow down' }, { status: 429 })
+  if (!(await withinMonthlyLimit(who.uid, 'ai'))) return Response.json({ error: 'monthly limit', detail: 'You have used this month\'s share of this feature on this copy of Tabi.' }, { status: 429 })
 
   let turns: Turn[]
   let max = 900

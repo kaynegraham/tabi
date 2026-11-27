@@ -4,7 +4,7 @@ import Icon, { type IconName } from '../components/Icon'
 import Logo from '../components/Logo'
 import { Link } from 'react-router-dom'
 import Season from '../components/Season'
-import { demoAllowSignIn, demoMode, repoUrl } from '../config'
+import { demoAllowSignIn, demoButton, demoMode, repoUrl } from '../config'
 
 const features: { icon: IconName; title: string; text: string }[] = [
   { icon: 'ideas', title: 'One shared pool of ideas', text: 'Drop in anything you might do, the moment you spot it. Works with no signal.' },
@@ -211,6 +211,19 @@ export default function Login() {
             </div>
           )}
           {error && <p className="mt-4 text-sm text-accent">{error}</p>}
+          {demoButton && (
+            <button
+              className="btn mt-6 w-full"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true)
+                await signInDemo().catch(() => {})
+                setBusy(false)
+              }}
+            >
+              {busy ? 'Opening the demo…' : 'Just looking? Try the demo'}
+            </button>
+          )}
           </>)}
           <p className="mt-8 text-center text-xs text-muted">
             Free to use. By continuing you agree to the <Link className="underline" to="/terms">Terms</Link> and <Link className="underline" to="/privacy">Privacy</Link>.

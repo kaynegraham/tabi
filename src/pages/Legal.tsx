@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { contactEmail, operatorName } from '../config'
+import { contactEmail, operatorName, plugins } from '../config'
 import Logo from '../components/Logo'
 
 const UPDATED = '19 November 2026'
@@ -36,9 +36,9 @@ export default function Legal({ kind }: { kind: 'privacy' | 'terms' }) {
           </Section>
 
           <Section title="Services Tabi calls for you">
-            <p>Wikipedia and Wikimedia (place photos and descriptions), OpenStreetMap-based services (Photon search, OpenFreeMap tiles), Esri (satellite imagery), Open-Meteo (weather and place lookup), Frankfurter (exchange rates) and AeroDataBox (flight status). These see the place names, coordinates or flight numbers needed for the lookup.</p>
-            <p>If you use the AI features (snap and translate, receipt scan, Ask Tabi), the photo or the trip details needed for your question are sent to the AI service this site is set up with (for example Google Gemini or Anthropic) to get an answer. Tabi does not use them for anything else, and that service's own terms apply to what it receives.</p>
-            <p>If you connect Google Calendar or Google Drive, Tabi writes to your own account using Google's narrow permissions, and can only see files and calendars it created.</p>
+            <p>Wikipedia and Wikimedia (place photos and descriptions), OpenStreetMap-based services (Photon search, OpenFreeMap tiles), Esri (satellite imagery), Open-Meteo (weather and place lookup), Frankfurter (exchange rates){plugins.flights ? ' and AeroDataBox (flight status)' : ''}. These see the place names, coordinates or flight numbers needed for the lookup.</p>
+            {plugins.ai && <p>If you use the AI features (snap and translate, receipt scan, Ask Tabi), the photo or the trip details needed for your question are sent to the AI service this site is set up with (for example Google Gemini or Anthropic) to get an answer. Tabi does not use them for anything else, and that service's own terms apply to what it receives.</p>}
+            {plugins.google && <p>If you connect Google Calendar or Google Drive, Tabi writes to your own account using Google's narrow permissions, and can only see files and calendars it created.</p>}
           </Section>
 
           <Section title="What Tabi does not do">

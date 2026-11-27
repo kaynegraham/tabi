@@ -35,7 +35,7 @@ export async function load() {
   conf = next
 }
 
-export const configured = () => Boolean(conf.accessKeyId && conf.secretAccessKey && conf.bucket && (conf.accountId || conf.endpoint))
+export const configured = () => conf.enabled !== 'off' && Boolean(conf.accessKeyId && conf.secretAccessKey && conf.bucket && (conf.accountId || conf.endpoint))
 export const maxFileBytes = () => Math.max(1, Number(conf.maxFileMb || 2048)) * MiB
 const bucket = () => conf.bucket
 
