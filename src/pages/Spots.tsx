@@ -174,7 +174,7 @@ function AddSpot({ onClose }: { onClose: () => void }) {
       takenAt,
       day,
       city: cityOn(day),
-      ...(pos ?? {}),
+      ...pos,
       uploaderId: user!.uid,
       uploaderName: displayName(user!),
     } as Omit<Spot, 'id'>)
@@ -201,7 +201,9 @@ function AddSpot({ onClose }: { onClose: () => void }) {
         <input className="input" list="car-models" placeholder="Model (R34 GT-R, Cappuccino…)" value={model} onChange={(e) => setModel(e.target.value)} />
         <datalist id="car-models">
           {suggestions.map((m) => (
-            <option key={m} value={m} />
+            <option key={m} value={m}>
+              {m}
+            </option>
           ))}
         </datalist>
         <input className="input" placeholder="Note (colour, mods, where…)" value={note} onChange={(e) => setNote(e.target.value)} />

@@ -35,7 +35,7 @@ const emergencyNumbers = (text?: string) =>
     return { number, label: part.replace(number, '').replace(/^\s*(or\s+)?/, '').trim() || 'Emergency' }
   }).filter((e) => e.number)
 
-export function usePhraseBook() {
+function usePhraseBook() {
   const { pack, country } = useTrip()
   const book = pack?.phrases
   return {
@@ -69,7 +69,7 @@ export default function Phrases() {
       ),
       ...own.map((p): Row => ({ en: p.en, ja: p.ja, romaji: p.romaji, group: p.group, doc: p })),
     ]
-  }, [phrases])
+  }, [phrases, PHRASES])
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase()

@@ -42,7 +42,7 @@ export function nextWindow(best: number[], today: string): string {
   return earliest
 }
 
-export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 export const bestMonths = (best: number[]) => [...best].sort((a, b) => a - b).map((m) => MONTHS[m - 1]).join(', ')
 
 export const visited = (d: Dream, cities: string[]) => {

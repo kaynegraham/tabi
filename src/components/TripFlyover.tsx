@@ -344,7 +344,10 @@ export default function TripFlyover({ hotels, onClose }: { hotels: Hotel[]; onCl
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
       if (e.target instanceof HTMLInputElement && e.target.type === 'text') return
-      if (e.key === ' ') (e.preventDefault(), toggle())
+      if (e.key === ' ') {
+        e.preventDefault()
+        toggle()
+      }
       if (e.key === 'ArrowRight') next()
       if (e.key === 'ArrowLeft') hop(-1)
     }

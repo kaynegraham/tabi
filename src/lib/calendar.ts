@@ -96,7 +96,7 @@ export function tripEvents(trip: Trip, ideas: Idea[], stops: Stop[], flights: Fl
 
 // ---- .ics
 
-const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n')
+const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n')
 const compact = (d: string) => d.replace(/-/g, '')
 
 const fold = (line: string) => {

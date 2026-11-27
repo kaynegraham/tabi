@@ -23,7 +23,7 @@ interface Page {
 }
 
 // What to look for, as Wikipedia search words, and the app category each kind of place belongs to.
-export const WIKI_KINDS = {
+const WIKI_KINDS = {
   highlights: 'temple OR shrine OR castle OR palace OR garden OR park OR museum OR tower OR market OR bridge OR mountain OR waterfall OR aquarium OR zoo OR "theme park" OR observatory OR "shopping street" OR district OR "hot spring" OR landmark OR gate OR beach OR lake',
   religious: 'temple OR shrine OR "Buddhist temple" OR "Shinto shrine" OR church OR mosque',
   castles: 'castle OR palace OR fortress OR mansion OR "historic house"',

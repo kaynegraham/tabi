@@ -307,8 +307,8 @@ export default function IdeaForm({
         {dupe && <p className="-mt-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-sm">Already in your ideas: “{dupe.title}” ({dupe.city})</p>}
 
         <div>
-          <label className="label">City</label>
-          <input className="input" required placeholder="City" value={city} onChange={(e) => setCity(e.target.value)} />
+          <label className="label" htmlFor="ideaform-1">City</label>
+          <input id="ideaform-1" className="input" required placeholder="City" value={city} onChange={(e) => setCity(e.target.value)} />
           {cities.length > 0 && (
             <div className="scroll-x mt-2">
               {cities.map((c) => (
@@ -321,7 +321,7 @@ export default function IdeaForm({
         </div>
 
         <div>
-          <label className="label">Category</label>
+          <span className="label">Category</span>
           <div className="flex flex-wrap gap-2">
             {CATEGORIES.map((c) => (
               <button
@@ -341,7 +341,7 @@ export default function IdeaForm({
         </div>
 
         <div>
-          <label className="label">How big a deal is it?</label>
+          <span className="label">How big a deal is it?</span>
           <div className="flex gap-2">
             {PRIORITIES.map((p) => (
               <button type="button" key={p.value} className="chip" data-on={prio === p.value} onClick={() => setPrio(p.value)}>
@@ -355,24 +355,24 @@ export default function IdeaForm({
         {more ? (
           <div className="flex flex-col gap-3">
             <div>
-              <label className="label">Place name, address or Google Maps link</label>
-              <input className="input" value={placeName} onChange={(e) => setPlace(e.target.value)} />
+              <label className="label" htmlFor="ideaform-2">Place name, address or Google Maps link</label>
+              <input id="ideaform-2" className="input" value={placeName} onChange={(e) => setPlace(e.target.value)} />
             </div>
             <div>
-              <label className="label">Maps URL (optional, one is generated from the place if empty)</label>
-              <input className="input" inputMode="url" value={mapsUrl} onChange={(e) => setMaps(e.target.value)} />
+              <label className="label" htmlFor="ideaform-3">Maps URL (optional, one is generated from the place if empty)</label>
+              <input id="ideaform-3" className="input" inputMode="url" value={mapsUrl} onChange={(e) => setMaps(e.target.value)} />
             </div>
             <div>
-              <label className="label">Link</label>
-              <input className="input" inputMode="url" value={link} onChange={(e) => setLink(e.target.value)} />
+              <label className="label" htmlFor="ideaform-4">Link</label>
+              <input id="ideaform-4" className="input" inputMode="url" value={link} onChange={(e) => setLink(e.target.value)} />
             </div>
             <div>
-              <label className="label">Time</label>
-              <input className="input" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+              <label className="label" htmlFor="ideaform-5">Time</label>
+              <input id="ideaform-5" className="input" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
             </div>
             <div>
-              <label className="label">Notes</label>
-              <textarea className="input py-3" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
+              <label className="label" htmlFor="ideaform-6">Notes</label>
+              <textarea id="ideaform-6" className="input py-3" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
             </div>
           </div>
         ) : (

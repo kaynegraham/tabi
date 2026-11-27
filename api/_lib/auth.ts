@@ -33,8 +33,3 @@ export async function authenticate(request: Request): Promise<{ uid: string; ema
     return new Response('Unauthorized', { status: 401 })
   }
 }
-
-export async function requireUser(request: Request): Promise<Response | null> {
-  const who = await authenticate(request)
-  return who instanceof Response ? who : null
-}

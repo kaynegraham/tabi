@@ -4,7 +4,7 @@ import { shareLocation, stopSharingLocation } from './db'
 
 const key = (tripId: string) => `tabi:share:${tripId}`
 
-export const isSharing = (tripId: string) => {
+const isSharing = (tripId: string) => {
   try {
     return localStorage.getItem(key(tripId)) === '1'
   } catch {

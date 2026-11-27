@@ -42,7 +42,7 @@ export function untilText(ms: number) {
 const stamp = (ms: number) => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
 const esc = (s: string) => s.replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n')
 
-export function icsFor(t: Train, timeZone: string) {
+function icsFor(t: Train, timeZone: string) {
   const start = epochIn(timeZone, t.date, t.time)
   const end = t.arrive ? epochIn(timeZone, t.date, t.arrive) : start + 3600_000
   const body = [t.line, t.seats && `Seats ${t.seats}`, t.platform && `Platform ${t.platform}`, t.ref && `Booking ${t.ref}`, t.notes].filter(Boolean).join('\n')

@@ -137,7 +137,7 @@ export default function Journal() {
                   {e.photos.length > 0 && (
                     <div className="mt-2.5 grid grid-cols-3 gap-1.5">
                       {e.photos.map((p, n) => (
-                        <button key={n} className="aspect-square overflow-hidden rounded-xl" onClick={() => setLook(p)}>
+                        <button key={n} className="aspect-square overflow-hidden rounded-xl" onClick={() => setLook(p)} aria-label={`Open photo ${n + 1}`}>
                           <img src={p} alt="" className="h-full w-full object-cover" />
                         </button>
                       ))}

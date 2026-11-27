@@ -197,11 +197,11 @@ function StopForm({ stop, onClose }: { stop?: Stop; onClose: () => void }) {
         {accommodation.trim() && (
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="label">Check in from</label>
+              <span className="label">Check in from</span>
               <TimeSelect value={checkIn} onChange={setCheckIn} from={12} to={24} />
             </div>
             <div>
-              <label className="label">Check out by</label>
+              <span className="label">Check out by</span>
               <TimeSelect value={checkOut} onChange={setCheckOut} from={6} to={14} />
             </div>
           </div>

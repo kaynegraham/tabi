@@ -136,8 +136,14 @@ export default function TrainSheet({ existing, day, onClose }: { existing: Train
       const r = parseJson<Record<string, string>>(await ai(text ? { kind: 'ticket', text } : { kind: 'ticket', image: await shrink(f!, 1600, 0.8) }))
       if (!r || (!r.from && !r.to && !r.ref)) throw new Error('none')
       if (KINDS.some((k) => k.value === r.kind)) setKind(r.kind as TransportKind)
-      if (r.from) (setFrom(r.from), setFromAt({}))
-      if (r.to) (setTo(r.to), setToAt({}))
+      if (r.from) {
+        setFrom(r.from)
+        setFromAt({})
+      }
+      if (r.to) {
+        setTo(r.to)
+        setToAt({})
+      }
       if (/^\d{4}-\d{2}-\d{2}$/.test(r.date ?? '')) setDate(r.date)
       if (/^\d{1,2}:\d{2}$/.test(r.time ?? '')) setTime(r.time.padStart(5, '0'))
       if (/^\d{1,2}:\d{2}$/.test(r.arrive ?? '')) setArrive(r.arrive.padStart(5, '0'))
@@ -206,7 +212,7 @@ export default function TrainSheet({ existing, day, onClose }: { existing: Train
         )}
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="label">From</label>
+            <span className="label">From</span>
             <PlaceInput
               value={from}
               near={near}
@@ -216,47 +222,47 @@ export default function TrainSheet({ existing, day, onClose }: { existing: Train
             />
           </div>
           <div>
-            <label className="label">To</label>
+            <span className="label">To</span>
             <PlaceInput value={to} near={near} placeholder="Kyoto Station" onChange={(v) => (setTo(v), setToAt({}))} onPick={(p) => (setTo(p.name), setToAt({ lat: p.lat, lon: p.lon }))} />
           </div>
         </div>
         <div className="grid grid-cols-3 gap-3">
           <div className="col-span-3 sm:col-span-1">
-            <label className="label">Date</label>
-            <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            <label className="label" htmlFor="trainsheet-1">Date</label>
+            <input id="trainsheet-1" className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
           <div>
-            <label className="label">Departs</label>
-            <input className="input" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+            <label className="label" htmlFor="trainsheet-2">Departs</label>
+            <input id="trainsheet-2" className="input" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
           </div>
           <div>
-            <label className="label">Arrives</label>
-            <input className="input" type="time" value={arrive} onChange={(e) => setArrive(e.target.value)} />
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="label">{kind === 'bus' ? 'Bus or operator' : 'Line or name'}</label>
-            <input className="input" placeholder={kind === 'bus' ? 'Willer Express' : 'Nozomi 25'} value={line} onChange={(e) => setLine(e.target.value)} />
-          </div>
-          <div>
-            <label className="label">Platform or bay</label>
-            <input className="input" value={platform} onChange={(e) => setPlatform(e.target.value)} />
+            <label className="label" htmlFor="trainsheet-3">Arrives</label>
+            <input id="trainsheet-3" className="input" type="time" value={arrive} onChange={(e) => setArrive(e.target.value)} />
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="label">Seats</label>
-            <input className="input" placeholder="Car 7, 12A and 12B" value={seats} onChange={(e) => setSeats(e.target.value)} />
+            <label className="label" htmlFor="trainsheet-4">{kind === 'bus' ? 'Bus or operator' : 'Line or name'}</label>
+            <input id="trainsheet-4" className="input" placeholder={kind === 'bus' ? 'Willer Express' : 'Nozomi 25'} value={line} onChange={(e) => setLine(e.target.value)} />
           </div>
           <div>
-            <label className="label">Reservation number</label>
-            <input className="input" value={ref} onChange={(e) => setRef(e.target.value)} />
+            <label className="label" htmlFor="trainsheet-5">Platform or bay</label>
+            <input id="trainsheet-5" className="input" value={platform} onChange={(e) => setPlatform(e.target.value)} />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="label" htmlFor="trainsheet-6">Seats</label>
+            <input id="trainsheet-6" className="input" placeholder="Car 7, 12A and 12B" value={seats} onChange={(e) => setSeats(e.target.value)} />
+          </div>
+          <div>
+            <label className="label" htmlFor="trainsheet-7">Reservation number</label>
+            <input id="trainsheet-7" className="input" value={ref} onChange={(e) => setRef(e.target.value)} />
           </div>
         </div>
         <div>
-          <label className="label">Notes</label>
-          <textarea className="input py-3" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
+          <label className="label" htmlFor="trainsheet-8">Notes</label>
+          <textarea id="trainsheet-8" className="input py-3" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
         </div>
         {from.trim() && to.trim() && (
           <div className="flex flex-wrap gap-2">

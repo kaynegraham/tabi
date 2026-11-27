@@ -26,7 +26,7 @@ export type NewIdea = Omit<Idea, 'id' | 'addedBy' | 'addedByName' | 'createdAt' 
 const newIdeaRef = (tripId: string) => doc(collection(db, 'trips', tripId, 'ideas'))
 export const newStopRef = (tripId: string) => doc(collection(db, 'trips', tripId, 'stops'))
 
-export const ideaData = (user: User, idea: NewIdea) => ({
+const ideaData = (user: User, idea: NewIdea) => ({
   scheduledDay: null,
   order: 0,
   ...idea,
@@ -247,9 +247,6 @@ export function removePhoto(tripId: string, id: string) {
 export const newSpotRef = (tripId: string) => doc(collection(db, 'trips', tripId, 'spots'))
 export function saveSpot(tripId: string, id: string, s: Omit<Spot, 'id'>) {
   fire(setDoc(doc(db, 'trips', tripId, 'spots', id), s))
-}
-export function editSpot(tripId: string, id: string, patch: Partial<Spot>) {
-  fire(updateDoc(doc(db, 'trips', tripId, 'spots', id), patch))
 }
 export function removeSpot(tripId: string, id: string) {
   fire(deleteDoc(doc(db, 'trips', tripId, 'spots', id)))

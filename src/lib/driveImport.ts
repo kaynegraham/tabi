@@ -100,7 +100,10 @@ export async function walk(folderId: string, onCount: (n: number) => void, signa
       const page = await list({ kind: 'folder', id }, next, signal)
       for (const e of page.items) {
         if (e.folder) {
-          if (!seen.has(e.id)) (seen.add(e.id), queue.push(e.id))
+          if (!seen.has(e.id)) {
+            seen.add(e.id)
+            queue.push(e.id)
+          }
         } else photos.push(e)
       }
       next = page.next
