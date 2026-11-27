@@ -48,7 +48,7 @@ const now = Date.now()
 // [title, city, category, priority, day offset or null, time, lat, lon, notes]
 const japan = {
   id: 'demo-japan',
-  trip: { name: '10 days in Japan', start: -3, days: 10, timezone: 'Asia/Tokyo', budgetAud: 6000 },
+  trip: { name: '10 days in Japan', start: -3, days: 10, timezone: 'Asia/Tokyo', country: 'JP', currency: 'JPY', rate: 97, budgetAud: 6000 },
   members: people,
   stops: [
     ['Tokyo', 0, 3, 'Somewhere near Shinjuku Station'],
@@ -127,7 +127,7 @@ const japan = {
 
 const wa = {
   id: 'demo-wa-road-trip',
-  trip: { name: 'Perth to Margaret River', start: 21, days: 5, timezone: 'Australia/Perth', budgetAud: 1500 },
+  trip: { name: 'Perth to Margaret River', start: 21, days: 5, timezone: 'Australia/Perth', country: 'AU', currency: 'AUD', rate: 1, budgetAud: 1500 },
   members: [mia, priya],
   stops: [
     ['Perth', 0, 0, 'Leaving from the city'],
@@ -166,7 +166,7 @@ const wa = {
 
 const sg = {
   id: 'demo-singapore',
-  trip: { name: 'Singapore long weekend', start: -20, days: 3, timezone: 'Asia/Singapore', budgetAud: 1200 },
+  trip: { name: 'Singapore long weekend', start: -20, days: 3, timezone: 'Asia/Singapore', country: 'SG', currency: 'SGD', rate: 0.88, budgetAud: 1200 },
   members: [jordan, priya],
   stops: [['Singapore', 0, 2, 'Near Clarke Quay']],
   ideas: [
@@ -180,8 +180,9 @@ const sg = {
   ].map((i) => ({ i, done: i[4] !== null })),
   trains: [],
   expenses: [
-    ['Hawker dinner', 38, 'AUD', 0, jordan.id, 'food'],
-    ['SkyPark tickets', 64, 'AUD', 1, priya.id, 'fun'],
+    ['Hawker dinner', 34, 'SGD', 0, jordan.id, 'food'],
+    ['SkyPark tickets', 64, 'SGD', 1, priya.id, 'fun'],
+    ['Airport train', 12, 'AUD', -1, priya.id, 'transport'],
   ],
   packing: [],
   tips: [],
@@ -207,6 +208,9 @@ async function seed(t) {
     startDate: start,
     endDate: end,
     timezone: t.trip.timezone,
+    country: t.trip.country,
+    currency: t.trip.currency,
+    homeCurrency: 'AUD',
     ownerId: t.members[0].id,
     memberIds: t.members.map((m) => m.id),
     inviteCode: `demo-${t.id}`,
@@ -249,7 +253,7 @@ async function seed(t) {
       title,
       amount,
       currency,
-      rate: 97,
+      rate: t.trip.rate,
       paidBy,
       split: t.members.map((m) => m.id),
       date: day(t.trip.start + d),

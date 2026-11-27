@@ -12,6 +12,8 @@ export interface TemplateIdea {
 
 export interface Template {
   id: string
+  // destination country (ISO code); sets the trip's country, currency and time zone
+  country?: string
   emoji: string
   name: string
   blurb: string
@@ -24,6 +26,7 @@ export interface Template {
 export const TEMPLATES: Template[] = [
   {
     id: 'tokyo5',
+    country: 'JP',
     emoji: '🗼',
     name: 'Tokyo in 5 days',
     blurb: 'The greatest hits plus food, arcades and night lights.',
@@ -49,6 +52,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: 'kansai6',
+    country: 'JP',
     emoji: '⛩️',
     name: 'Kyoto and Osaka, 6 days',
     blurb: 'Temples, bamboo, street food and Dotonbori at night.',
@@ -74,6 +78,7 @@ export const TEMPLATES: Template[] = [
   },
   {
     id: 'cars7',
+    country: 'JP',
     emoji: '🏎️',
     name: 'Car lovers\' Japan, 7 days',
     blurb: 'Parking areas, museums, mountain roads and a racetrack.',

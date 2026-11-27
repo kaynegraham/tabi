@@ -1,6 +1,6 @@
 import { useTrip } from '../trip'
 import { fmtDay } from '../lib/dates'
-import { fmtMins, TIPS, transitUrl, type Transfer } from '../lib/trains'
+import { fmtMins, transitUrl, type Transfer } from '../lib/trains'
 import Icon from './Icon'
 
 const icon = { city: '🚆', 'airport-in': '🛬', 'airport-out': '🛫' }
@@ -51,7 +51,8 @@ export function TransferRow({ t }: { t: Transfer }) {
 }
 
 export default function Transfers() {
-  const { transfers } = useTrip()
+  const { transfers, pack } = useTrip()
+  const tips = pack?.transportTips ?? []
   return (
     <section>
       <h2 className="display mb-3 text-2xl font-semibold">Getting around</h2>
@@ -64,6 +65,7 @@ export default function Transfers() {
           ))}
         </div>
       )}
+      {tips.length > 0 && (
       <details className="card group mt-4 p-5">
         <summary className="flex cursor-pointer list-none items-center justify-between font-semibold">
           Trains: good to know
@@ -71,7 +73,7 @@ export default function Transfers() {
         </summary>
         <p className="mt-3 text-xs text-muted">General guidance, not live data. Prices and rules change, so check before you travel.</p>
         <ul className="mt-3 flex flex-col gap-4">
-          {TIPS.map((tip) => (
+          {tips.map((tip) => (
             <li key={tip.title}>
               <div className="font-semibold">{tip.title}</div>
               <div className="text-sm text-muted">{tip.text}</div>
@@ -79,6 +81,7 @@ export default function Transfers() {
           ))}
         </ul>
       </details>
+      )}
     </section>
   )
 }

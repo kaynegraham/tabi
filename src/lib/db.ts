@@ -92,7 +92,7 @@ export function removeStop(tripId: string, id: string) {
   fire(deleteDoc(doc(db, 'trips', tripId, 'stops', id)))
 }
 
-export type NewTrip = Pick<Trip, 'name' | 'startDate' | 'endDate' | 'timezone'>
+export type NewTrip = Pick<Trip, 'name' | 'startDate' | 'endDate' | 'timezone' | 'country' | 'currency' | 'homeCurrency'>
 
 // Returns the new trip's id at once, and a promise that settles when the server has accepted it.
 // A template adds its stops and ideas in the same batch, with the ideas spread over the trip's days.
@@ -193,6 +193,10 @@ export function removePackItem(tripId: string, id: string) {
   fire(deleteDoc(doc(db, 'trips', tripId, 'packing', id)))
 }
 
+export function setTripCurrencies(tripId: string, currency: string, homeCurrency: string) {
+  fire(updateDoc(doc(db, 'trips', tripId), { currency, homeCurrency }))
+}
+
 export function setBudget(tripId: string, budgetAud: number | null) {
   fire(updateDoc(doc(db, 'trips', tripId), { budgetAud: budgetAud ?? deleteField() }))
 }
@@ -253,7 +257,7 @@ export function removeSpot(tripId: string, id: string) {
 
 // Saves new trip details. With a shift, everything planned on a date moves by that many days, so changing the
 // start date does not leave the plan behind.
-export function updateTrip(tripId: string, patch: Partial<Pick<Trip, 'name' | 'startDate' | 'endDate' | 'timezone'>>, shift?: { days: number; ideas: Idea[]; stops: Stop[] }) {
+export function updateTrip(tripId: string, patch: Partial<Pick<Trip, 'name' | 'startDate' | 'endDate' | 'timezone' | 'country' | 'currency'>>, shift?: { days: number; ideas: Idea[]; stops: Stop[] }) {
   const batch = writeBatch(db)
   batch.update(doc(db, 'trips', tripId), patch)
   if (shift && shift.days !== 0) {

@@ -1,4 +1,6 @@
 import { apiFetch } from './api'
+import { country, countryForZone } from '../destinations/countries'
+import type { DestinationPack } from '../destinations/types'
 
 export type AiKind = 'translate' | 'receipt' | 'ticket' | 'place' | 'copilot'
 
@@ -11,7 +13,21 @@ export class AiError extends Error {
   }
 }
 
-export async function ai(body: { kind: AiKind; image?: string; text?: string; context?: string; messages?: { role: 'user' | 'assistant'; content: string }[] }, signal?: AbortSignal): Promise<string> {
+// Where the trip is, so the AI reads the right language and currency.
+export interface AiPlace {
+  country: string
+  language: string
+  currency: string
+  hints?: string
+}
+
+export function aiPlace(trip: { country?: string; timezone: string; currency?: string }, pack: DestinationPack | null): AiPlace | undefined {
+  const c = country(trip.country || countryForZone(trip.timezone))
+  if (!c) return undefined
+  return { country: c.name, language: c.language, currency: trip.currency || c.currency, hints: pack?.aiHints }
+}
+
+export async function ai(body: { kind: AiKind; image?: string; text?: string; context?: string; place?: AiPlace; messages?: { role: 'user' | 'assistant'; content: string }[] }, signal?: AbortSignal): Promise<string> {
   let res: Response
   try {
     res = await apiFetch('/api/ai', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal })
@@ -19,7 +35,8 @@ export async function ai(body: { kind: AiKind; image?: string; text?: string; co
     if (signal?.aborted) throw e
     throw new AiError('Could not reach Tabi. Check your connection.', 'failed')
   }
-  if (res.status === 501 || res.status === 404 || !(res.headers.get('content-type') ?? '').includes('json')) throw new AiError('AI features are not set up on this site yet.', 'not-configured')
+  if (res.status === 501 || res.status === 404 || !(res.headers.get('content-type') ?? '').includes('json')) throw new AiError('The AI helper is not switched on for this copy of Tabi yet.', 'not-configured')
+  if (res.status === 403) throw new AiError('The AI helper is not available in the demo.', 'not-configured')
   if (res.status === 429) throw new AiError('That is a lot of requests. Try again in a little while.', 'slow')
   if (res.status === 503) {
     const detail = ((await res.json().catch(() => ({}))) as { detail?: string }).detail

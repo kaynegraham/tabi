@@ -3,7 +3,8 @@ import { useAuth, displayName } from '../auth'
 import { useTrip } from '../trip'
 import { findDupe } from '../lib/dupes'
 import { addTips, newTipRef, removeTip, saveTip } from '../lib/db'
-import { ETIQUETTE_TIPS, LANDING_TIPS, STARTER_TIPS, TIP_CATEGORIES, tipIcon } from '../lib/tipsStarter'
+import { GENERAL_TIPS, TIP_CATEGORIES, tipIcon } from '../lib/tips'
+import type { TipPack } from '../destinations/types'
 import Sheet from '../components/Sheet'
 import Icon from '../components/Icon'
 import type { Tip } from '../types'
@@ -17,8 +18,11 @@ const host = (u: string) => {
 }
 
 export default function Tips() {
-  const { trip, tips } = useTrip()
+  const { trip, tips, pack, country } = useTrip()
   const { user } = useAuth()
+  const guest = Boolean(user?.isAnonymous)
+  const packs: TipPack[] = pack?.tipPacks ?? [{ id: 'general', emoji: '🧭', title: country ? `Starter tips for ${country.name}` : 'Starter tips', blurb: 'Money, staying connected, health and safety.', tips: GENERAL_TIPS }]
+  const [first, ...more] = packs
   const [cat, setCat] = useState('')
   const [q, setQ] = useState('')
   const [editing, setEditing] = useState<Tip | 'new' | null>(null)
@@ -58,34 +62,29 @@ export default function Tips() {
           <span className="text-5xl">💡</span>
           <h2 className="display text-2xl font-semibold">Tips and advice</h2>
           <p className="max-w-sm text-muted">Keep the helpful stuff in one place: train advice, which review site to trust, eSIM links, the anti-hangover list. Sort it by category and you both see it.</p>
-          <button className="btn btn-primary" onClick={() => addTips(trip.id, user!, [...LANDING_TIPS, ...STARTER_TIPS, ...ETIQUETTE_TIPS])}>
-            Start with a Japan pack ({STARTER_TIPS.length + LANDING_TIPS.length + ETIQUETTE_TIPS.length} tips)
-          </button>
+          {!guest && (
+            <button className="btn btn-primary" onClick={() => addTips(trip.id, user!, first.tips)}>
+              {first.emoji} {first.title} ({first.tips.length} tips)
+            </button>
+          )}
           <p className="text-xs text-muted">You can edit or delete any of them.</p>
         </div>
       )}
 
-      {tips.length > 0 && !tips.some((t) => t.category === 'Just landed') && (
-        <button className="card flex items-center gap-3 p-4 text-left" onClick={() => addTips(trip.id, user!, LANDING_TIPS)}>
-          <span className="text-3xl">🛬</span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-semibold">Add a “Just landed” pack</span>
-            <span className="block text-sm text-muted">Haneda at 8am: immigration, getting connected, getting to the city, bags.</span>
-          </span>
-          <Icon name="plus" className="h-5 w-5 text-accent" />
-        </button>
-      )}
-
-      {tips.length > 0 && tips.filter((t) => t.category === 'Etiquette').length < 3 && (
-        <button className="card flex items-center gap-3 p-4 text-left" onClick={() => addTips(trip.id, user!, ETIQUETTE_TIPS)}>
-          <span className="text-3xl">🙇</span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-semibold">Add an etiquette pack</span>
-            <span className="block text-sm text-muted">Trains, onsen, shrines, chopsticks, no tipping and more.</span>
-          </span>
-          <Icon name="plus" className="h-5 w-5 text-accent" />
-        </button>
-      )}
+      {!guest &&
+        tips.length > 0 &&
+        more
+          .filter((p) => !p.unless || tips.filter((t) => t.category === p.unless!.category).length < p.unless.atLeast)
+          .map((p) => (
+            <button key={p.id} className="card flex items-center gap-3 p-4 text-left" onClick={() => addTips(trip.id, user!, p.tips)}>
+              <span className="text-3xl">{p.emoji}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">Add the {p.title.toLowerCase()} pack</span>
+                <span className="block text-sm text-muted">{p.blurb}</span>
+              </span>
+              <Icon name="plus" className="h-5 w-5 text-accent" />
+            </button>
+          ))}
 
       {groups.map((g) => (
         <section key={g}>

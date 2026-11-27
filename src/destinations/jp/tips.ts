@@ -1,20 +1,7 @@
-export const TIP_CATEGORIES: { value: string; icon: string }[] = [
-  { value: 'Just landed', icon: '🛬' },
-  { value: 'Money', icon: '💴' },
-  { value: 'Food & drink', icon: '🍜' },
-  { value: 'Connectivity', icon: '📶' },
-  { value: 'Transport', icon: '🚆' },
-  { value: 'Etiquette', icon: '🙇' },
-  { value: 'Health', icon: '💊' },
-  { value: 'Shopping', icon: '🛍️' },
-  { value: 'Cars', icon: '🏎️' },
-  { value: 'Safety', icon: '🚨' },
-  { value: 'Other', icon: '💡' },
-]
-export const tipIcon = (c: string) => TIP_CATEGORIES.find((x) => x.value === c)?.icon ?? '💡'
+import type { StarterTip } from '../types'
 
 // A small starting pack for Japan. Everything here can be edited or deleted.
-export const STARTER_TIPS: { title: string; body: string; category: string; link?: string }[] = [
+export const STARTER_TIPS: StarterTip[] = [
   { category: 'Money', title: 'Supermarkets beat convenience stores on price', body: 'Konbini are handy but pricier. Supermarkets and Don Quijote are cheaper for drinks, snacks and lunch, and many mark food down in the evening.' },
   { category: 'Money', title: 'Carry some cash', body: 'Small restaurants, shrines and some ticket machines are cash only. 7-Eleven and post office ATMs usually take foreign cards.' },
   { category: 'Food & drink', title: 'Use Tabelog for restaurant reviews', body: 'Locals rate places on Tabelog, and its scores are tougher than Google Maps. Around 3.5 and up is very good.', link: 'https://tabelog.com/en/' },
@@ -32,7 +19,7 @@ export const STARTER_TIPS: { title: string; body: string; category: string; link
 ]
 
 // For stepping off an early morning flight into Haneda. Editable like the rest.
-export const LANDING_TIPS: { title: string; body: string; category: string; link?: string }[] = [
+export const LANDING_TIPS: StarterTip[] = [
   { category: 'Just landed', title: 'Immigration first, then bags', body: 'Have Visit Japan Web QR codes (immigration and customs) ready before you land. At 8am the morning wave of international arrivals queues up, so fill them in on the plane or in the first minutes.', link: 'https://www.vjw.digital.go.jp/' },
   { category: 'Just landed', title: 'Get connected at the airport', body: 'Switch on your eSIM or pick up a pocket wifi at the arrivals hall. You need data for maps, train apps and messaging the hotel.' },
   { category: 'Just landed', title: 'Cash from a 7-Eleven or post office ATM', body: 'Take out some yen at the airport ATMs, or a 7-Eleven in the terminal. Many small places are still cash only.' },
@@ -43,7 +30,7 @@ export const LANDING_TIPS: { title: string; body: string; category: string; link
   { category: 'Just landed', title: 'Breakfast near the station', body: 'Konbini onigiri and coffee will do you fine. Many cafes do a cheap "morning set" until about 11am.' },
 ]
 
-export const ETIQUETTE_TIPS: { title: string; body: string; category: string; link?: string }[] = [
+export const ETIQUETTE_TIPS: StarterTip[] = [
   { category: 'Etiquette', title: 'Trains are quiet', body: 'Set your phone to silent, no calls, keep your voice low and put your backpack on the floor or in front of you on a busy train.' },
   { category: 'Etiquette', title: 'Onsen rules', body: 'Wash fully at the stools before getting in, tie long hair up, no towel in the water (leave it on your head or the side) and no swimwear. Many places refuse visible tattoos, so check first.' },
   { category: 'Etiquette', title: 'Shrines: bow, wash, bow', body: 'Bow at the torii gate, rinse your hands at the water pavilion, then at the main hall: throw a coin, bow twice, clap twice, pray, bow once. Stay off the centre of the path.' },

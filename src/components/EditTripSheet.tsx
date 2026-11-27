@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useTrip } from '../trip'
 import { addDays, diffDays } from '../lib/dates'
 import { updateTrip } from '../lib/db'
+import { countryCode } from '../destinations'
+import { COUNTRIES, country, flag } from '../destinations/countries'
 import DateField from './DateField'
 import Sheet from './Sheet'
 
@@ -11,6 +13,12 @@ export default function EditTripSheet({ onClose }: { onClose: () => void }) {
   const [start, setStart] = useState(trip.startDate)
   const [end, setEnd] = useState(trip.endDate)
   const [timezone, setTimezone] = useState(trip.timezone)
+  const [dest, setDest] = useState(countryCode(trip) ?? '')
+  const pickDest = (code: string) => {
+    setDest(code)
+    const c = country(code)
+    if (c?.zones[0] && !c.zones.includes(timezone)) setTimezone(c.zones[0])
+  }
   const [move, setMove] = useState(true)
   const zones = (Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.('timeZone') ?? [trip.timezone]
 
@@ -31,7 +39,14 @@ export default function EditTripSheet({ onClose }: { onClose: () => void }) {
   }
 
   const save = () => {
-    const patch = { name: name.trim() || trip.name, startDate: start, endDate: end < start ? start : end, timezone }
+    const changedDest = dest !== (countryCode(trip) ?? '')
+    const patch = {
+      name: name.trim() || trip.name,
+      startDate: start,
+      endDate: end < start ? start : end,
+      timezone,
+      ...(changedDest && dest ? { country: dest, currency: country(dest)?.currency ?? trip.currency } : {}),
+    }
     updateTrip(trip.id, patch, move && shift !== 0 ? { days: shift, ideas, stops } : undefined)
     onClose()
   }
@@ -68,6 +83,22 @@ export default function EditTripSheet({ onClose }: { onClose: () => void }) {
             {outsideAfterMove} planned {outsideAfterMove === 1 ? 'idea falls' : 'ideas fall'} outside the new dates. They stay saved but will not show on a day until you move them.
           </p>
         )}
+
+        <div>
+          <label className="label" htmlFor="edit-dest">
+            Destination
+          </label>
+          <select id="edit-dest" className="input" value={dest} onChange={(e) => pickDest(e.target.value)}>
+            <option value="">Somewhere else, or several countries</option>
+            {[...COUNTRIES]
+              .sort((a, b) => a.name.localeCompare(b.name))
+              .map((c) => (
+                <option key={c.code} value={c.code}>
+                  {flag(c.code)} {c.name}
+                </option>
+              ))}
+          </select>
+        </div>
 
         <div>
           <label className="label" htmlFor="edit-tz">

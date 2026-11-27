@@ -14,6 +14,9 @@ import Avatar from '../components/Avatar'
 import { deleteAccount } from '../lib/account'
 import Season, { currentSeason, seasonOn, setSeason } from '../components/Season'
 import { toast } from '../lib/toast'
+import { COUNTRIES, CURRENCIES, country, flag, homeCountry } from '../destinations/countries'
+
+const COUNTRIES_BY_NAME = [...COUNTRIES].sort((a, b) => a.name.localeCompare(b.name))
 import type { Trip } from '../types'
 
 const hue = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 11)
@@ -168,6 +171,13 @@ function NewTripSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (t
   const [endDate, setEnd] = useState('')
   const here = Intl.DateTimeFormat().resolvedOptions().timeZone
   const [timezone, setTz] = useState(here)
+  const [dest, setDest] = useState('')
+  const [homeCurrency, setHome] = useState(() => homeCountry()?.currency ?? 'AUD')
+  const pickDest = (code: string) => {
+    setDest(code)
+    const c = country(code)
+    if (c?.zones[0]) setTz(c.zones[0])
+  }
   const zones = (Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.('timeZone') ?? [here]
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -182,6 +192,7 @@ function NewTripSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (t
 
   const pickTemplate = (t: Template | null) => {
     setTemplate(t)
+    if (t?.country) pickDest(t.country)
     if (t && !name.trim()) setName(t.name)
     if (t && startDate) setEnd(addDays(startDate, t.days - 1))
   }
@@ -193,7 +204,10 @@ function NewTripSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (t
     setError('')
     setBusy(true)
     try {
-      await onCreate({ name: name.trim(), startDate, endDate: endDate < startDate ? startDate : endDate, timezone }, template ?? undefined)
+      await onCreate(
+        { name: name.trim(), startDate, endDate: endDate < startDate ? startDate : endDate, timezone, homeCurrency, ...(dest ? { country: dest, currency: country(dest)?.currency } : {}) },
+        template ?? undefined,
+      )
     } catch (err) {
       const code = (err as { code?: string }).code
       setError(code === 'permission-denied' ? 'Firestore refused to create the trip. Check the security rules are published.' : `Could not create the trip${code ? ` (${code})` : ''}. Try again.`)
@@ -208,7 +222,22 @@ function NewTripSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (t
           <label className="label" htmlFor="trip-name">
             Name
           </label>
-          <input id="trip-name" className="input min-h-14 text-lg font-medium" autoFocus placeholder="Japan 2026" value={name} onChange={(e) => setName(e.target.value)} />
+          <input id="trip-name" className="input min-h-14 text-lg font-medium" autoFocus placeholder={dest ? `${country(dest)?.name} ${new Date().getFullYear() + 1}` : 'Japan 2027'} value={name} onChange={(e) => setName(e.target.value)} />
+        </div>
+
+        <div>
+          <label className="label" htmlFor="trip-dest">
+            Where to?
+          </label>
+          <select id="trip-dest" className="input min-h-14" value={dest} onChange={(e) => pickDest(e.target.value)}>
+            <option value="">Somewhere else, or several countries</option>
+            {COUNTRIES_BY_NAME.map((c) => (
+              <option key={c.code} value={c.code}>
+                {flag(c.code)} {c.name}
+              </option>
+            ))}
+          </select>
+          <p className="mt-2 text-xs text-muted">Sets the local currency and time, and switches on extras for the country, like phrases and handy info.</p>
         </div>
 
         <div>
@@ -245,6 +274,18 @@ function NewTripSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (t
             ))}
           </select>
           <p className="mt-2 text-xs text-muted">Used to work out what "today" is while you are travelling.</p>
+        </div>
+
+        <div>
+          <label className="label" htmlFor="trip-home">
+            Home currency
+          </label>
+          <select id="trip-home" className="input min-h-14" value={homeCurrency} onChange={(e) => setHome(e.target.value)}>
+            {CURRENCIES.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+          <p className="mt-2 text-xs text-muted">Totals and who owes who are shown in this.</p>
         </div>
 
         {error && <p className="text-sm text-accent">{error}</p>}

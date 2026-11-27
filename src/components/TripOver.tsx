@@ -8,7 +8,6 @@ import { addIdea, createTrip } from '../lib/db'
 import { recap } from '../lib/recap'
 import { usePhotos } from '../lib/usePhotos'
 import { viewUrl } from '../lib/photoStore'
-import { aud, audOf } from '../lib/money'
 import { DREAMS, bestMonths, nextWindow, visited, type Dream } from '../lib/dreams'
 import { priority } from '../lib/constants'
 import { TEMPLATES, type Template } from '../lib/templates'
@@ -65,11 +64,12 @@ function useChecked(tripId: string) {
 
 // What the Today page shows once the last day has passed.
 export default function TripOver() {
-  const { trip, ideas, days, today, expenses, entries, cityOn, cities } = useTrip()
+  const { trip, ideas, days, today, expenses, entries, cityOn, cities, money } = useTrip()
+  const fmtHome = money.home
   const { photos } = usePhotos(trip.id)
   const [planning, setPlanning] = useState<Dream | boolean>(false)
   const { done, toggle } = useChecked(trip.id)
-  const r = useMemo(() => recap({ days, today, ideas, expenses, photos, entries, cityOn }), [days, today, ideas, expenses, photos, entries, cityOn])
+  const r = useMemo(() => recap({ days, today, ideas, expenses, photos, entries, cityOn, pair: money.pair }), [days, today, ideas, expenses, photos, entries, cityOn])
   const left = useMemo(
     () => ideas.filter((i) => !i.done).sort((a, b) => priority(a.priority).rank - priority(b.priority).rank || b.createdAt - a.createdAt),
     [ideas],
@@ -97,7 +97,7 @@ export default function TripOver() {
         <Stat big={String(r.placesDone)} label={r.placesDone === 1 ? 'place done' : 'places done'} />
         {r.hopKm >= 1 && <Stat big={`${Math.round(r.hopKm)} km`} label="between stops" />}
         {r.photos > 0 && <Stat big={String(r.photos)} label="photos" />}
-        {expenses.length > 0 && <Stat big={aud(r.spendAud).replace('.00', '')} label="spent" />}
+        {expenses.length > 0 && <Stat big={fmtHome(r.spendHome)} label="spent" />}
       </div>
       {r.busiest && (
         <p className="px-1 text-muted">
@@ -206,7 +206,9 @@ const clock = (h: number) => `${Math.floor(h) % 12 || 12}:${String(Math.round((h
 
 // Light-hearted superlatives, worked out from what you actually logged. Only the ones the data supports are shown.
 function Awards({ photos: all, r }: { photos: Photo[]; r: ReturnType<typeof recap> }) {
-  const { trip, expenses } = useTrip()
+  const { trip, expenses, money } = useTrip()
+  const fmtHome = money.home
+  const homeOf = money.homeOf
   // photos whose camera date was wrong say nothing about when things happened, so the date-based awards skip them
   const photos = useMemo(() => all.filter((p) => !unmarked(p, trip)), [all, trip])
   const list = useMemo(() => {
@@ -222,8 +224,8 @@ function Awards({ photos: all, r }: { photos: Photo[]; r: ReturnType<typeof reca
     const day = most((p) => p.day)
     if (day && photos.length >= 6) out.push({ emoji: '🌟', title: 'Can not stop shooting', text: `${fmtDay(day[0])}, ${day[1]} photos in a day` })
     // the dearest meal, rather than the dearest anything, which is nearly always the hotel and repeats the money award below
-    const meal = expenses.filter((e) => e.kind === 'food').sort((a, b) => audOf(b) - audOf(a))[0]
-    if (meal) out.push({ emoji: '🍣', title: 'Priciest meal', text: `${meal.title}, ${aud(audOf(meal)).replace('.00', '')}` })
+    const meal = expenses.filter((e) => e.kind === 'food').sort((a, b) => homeOf(b) - homeOf(a))[0]
+    if (meal) out.push({ emoji: '🍣', title: 'Priciest meal', text: `${meal.title}, ${fmtHome(homeOf(meal))}` })
     if (photos.length >= 8) {
       const byTime = [...photos].sort((a, b) => hourIn(a.takenAt, trip.timezone) - hourIn(b.takenAt, trip.timezone))
       const early = byTime.find((p) => hourIn(p.takenAt, trip.timezone) >= 4)
@@ -235,7 +237,7 @@ function Awards({ photos: all, r }: { photos: Photo[]; r: ReturnType<typeof reca
       }
     }
     if (r.photosBy.length > 1) out.push({ emoji: '🎞️', title: 'Official photographer', text: `${r.photosBy[0][0]}, ${r.photosBy[0][1]} photos` })
-    if (r.topSpend) out.push({ emoji: r.topSpend.icon, title: 'Where the money went', text: `${r.topSpend.label}, ${aud(r.topSpend.aud).replace('.00', '')}` })
+    if (r.topSpend) out.push({ emoji: r.topSpend.icon, title: 'Where the money went', text: `${r.topSpend.label}, ${fmtHome(r.topSpend.fmtHome)}` })
     return out
   }, [photos, r, trip.timezone, expenses])
   if (list.length < 2) return null
@@ -298,7 +300,9 @@ const keep = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).fi
 // Name it, pick dates, and the ideas you never got to come along.
 function NextTrip({ left, dream, onClose }: { left: Idea[]; dream?: Dream; onClose: () => void }) {
   const { user } = useAuth()
-  const { trip, today, days, expenses } = useTrip()
+  const { trip, today, days, expenses, money } = useTrip()
+  const fmtHome = money.home
+  const homeOf = money.homeOf
   const nav = useNavigate()
   const first = dream ? nextWindow(dream.best, today) : ''
   const [name, setName] = useState(dream?.name ?? '')
@@ -313,7 +317,7 @@ function NextTrip({ left, dream, onClose }: { left: Idea[]; dream?: Dream; onClo
   const sleeps = start ? diffDays(today, start) : 0
 
   // A rough budget from what this trip actually cost, and what to put away each month to afford it.
-  const spent = expenses.reduce((n, e) => n + audOf(e), 0)
+  const spent = expenses.reduce((n, e) => n + homeOf(e), 0)
   const nights = start && end && end >= start ? diffDays(start, end) + 1 : 0
   const guess = nights && days.length && spent > 0 ? Math.round(((spent / days.length) * nights) / 50) * 50 : 0
   const months = Math.max(1, Math.round(sleeps / 30.4))
@@ -373,12 +377,12 @@ function NextTrip({ left, dream, onClose }: { left: Idea[]; dream?: Dream; onClo
         )}
         {guess > 0 && sleeps > 0 && (
           <div className="rounded-2xl border border-line p-4 text-sm">
-            <div className="font-semibold">Rough budget: about {aud(guess).replace('.00', '')}</div>
+            <div className="font-semibold">Rough budget: about {fmtHome(guess)}</div>
             <p className="mt-1 text-muted">
-              {trip.name} cost {aud(spent).replace('.00', '')} over {days.length} days ({aud(spent / days.length).replace('.00', '')} a day) from what was logged in Money. For {nights} days that is the figure above, before flights if you did not log them.
+              {trip.name} cost {fmtHome(spent)} over {days.length} days ({fmtHome(spent / days.length)} a day) from what was logged in Money. For {nights} days that is the figure above, before flights if you did not log them.
             </p>
             <p className="mt-2">
-              Put away about <span className="font-semibold">{aud(Math.ceil(guess / months / 5) * 5).replace('.00', '')} a month</span> for {months} {months === 1 ? 'month' : 'months'} and it is paid for.
+              Put away about <span className="font-semibold">{fmtHome(Math.ceil(guess / months / 5) * 5)} a month</span> for {months} {months === 1 ? 'month' : 'months'} and it is paid for.
             </p>
           </div>
         )}

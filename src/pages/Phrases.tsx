@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { EMERGENCY, PHRASES, type Phrase } from '../lib/phrases'
+import type { Phrase, PhraseGroup } from '../destinations/types'
 import { useTrip } from '../trip'
 import { newPhraseRef, removePhrase, savePhrase } from '../lib/db'
 import Icon from '../components/Icon'
@@ -16,18 +16,41 @@ const builtinId = (en: string) => `b${[...en].reduce((h, c) => (h * 31 + c.charC
 
 const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
 
-function speak(text: string) {
+function speak(text: string, lang: string) {
   const u = new SpeechSynthesisUtterance(text)
-  u.lang = 'ja-JP'
+  u.lang = lang
   u.rate = 0.9
-  const voice = window.speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith('ja'))
+  const voice = window.speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()))
   if (voice) u.voice = voice
   window.speechSynthesis.cancel()
   window.speechSynthesis.speak(u)
 }
 
+const OWN: PhraseGroup = { key: 'mine', label: 'Your phrases', icon: '✍️', phrases: [] }
+
+// "110 police, 119 fire and ambulance" becomes two buttons
+const emergencyNumbers = (text?: string) =>
+  (text ?? '').split(',').map((part) => {
+    const number = part.match(/[\d ]{2,}/)?.[0].trim() ?? ''
+    return { number, label: part.replace(number, '').replace(/^\s*(or\s+)?/, '').trim() || 'Emergency' }
+  }).filter((e) => e.number)
+
+export function usePhraseBook() {
+  const { pack, country } = useTrip()
+  const book = pack?.phrases
+  return {
+    groups: book?.groups.length ? [...book.groups, OWN] : [OWN],
+    speech: book?.speech ?? country?.speech ?? 'en',
+    language: book?.language ?? country?.language ?? 'the local language',
+    emergency: emergencyNumbers(country?.emergency),
+  }
+}
+
 export default function Phrases() {
-  const [group, setGroup] = useState('basics')
+  const book = usePhraseBook()
+  const PHRASES = book.groups
+  const EMERGENCY = book.emergency
+  const [group, setGroup] = useState(PHRASES[0].key)
   const [query, setQuery] = useState('')
   const [shown, setShown] = useState<Phrase | null>(null)
   const [editing, setEditing] = useState<Row | 'new' | null>(null)
@@ -72,7 +95,7 @@ export default function Phrases() {
         </div>
       )}
 
-      {group === 'help' && !query && (
+      {group === 'help' && !query && EMERGENCY.length > 0 && (
         <div className="grid grid-cols-2 gap-3">
           {EMERGENCY.map((e) => (
             <a key={e.number} href={`tel:${e.number}`} className="card flex flex-col items-center gap-1 border-accent/40 p-4">
@@ -100,7 +123,7 @@ export default function Phrases() {
                 <Icon name="expand" className="h-4 w-4" /> Show
               </button>
               {canSpeak && (
-                <button className="btn btn-sm flex-1" onClick={() => speak(p.ja)}>
+                <button className="btn btn-sm flex-1" onClick={() => speak(p.ja, book.speech)}>
                   <Icon name="speaker" className="h-4 w-4" /> Say it
                 </button>
               )}
@@ -126,6 +149,8 @@ export default function Phrases() {
 
 function PhraseSheet({ row, group, onClose }: { row: Row | null; group: string; onClose: () => void }) {
   const { trip } = useTrip()
+  const book = usePhraseBook()
+  const PHRASES = book.groups
   const [en, setEn] = useState(row?.en ?? '')
   const [ja, setJa] = useState(row?.ja ?? '')
   const [romaji, setRomaji] = useState(row?.romaji ?? '')
@@ -151,8 +176,8 @@ function PhraseSheet({ row, group, onClose }: { row: Row | null; group: string; 
     <Sheet title={row ? 'Edit phrase' : 'Add a phrase'} onClose={onClose}>
       <div className="flex flex-col gap-4">
         <input className="input min-h-13 text-lg font-medium" autoFocus={!row} placeholder="In English" value={en} onChange={(e) => setEn(e.target.value)} />
-        <input className="input text-lg" lang="ja" placeholder="日本語" value={ja} onChange={(e) => setJa(e.target.value)} />
-        <input className="input" placeholder="Romaji (how to say it)" value={romaji} onChange={(e) => setRomaji(e.target.value)} />
+        <input className="input text-lg" lang={book.speech} placeholder={`In ${book.language}`} value={ja} onChange={(e) => setJa(e.target.value)} />
+        <input className="input" placeholder="How to say it" value={romaji} onChange={(e) => setRomaji(e.target.value)} />
         <div className="scroll-x">
           {PHRASES.map((x) => (
             <button key={x.key} type="button" className="chip" data-on={g === x.key} onClick={() => setG(x.key)}>

@@ -7,7 +7,7 @@ import { findMapsUrl, looksLikeUrl, nameFromShare, parseMapsUrl, resolveMapsLink
 import { geocodeCity } from '../lib/geo'
 import { matchPlace, searchPlaces, type Place } from '../lib/places'
 import { findDupe } from '../lib/dupes'
-import { ai, parseJson } from '../lib/ai'
+import { ai, parseJson, aiPlace } from '../lib/ai'
 import { shrink } from '../lib/photo'
 import { toast } from '../lib/toast'
 import Icon from './Icon'
@@ -32,7 +32,7 @@ export default function IdeaForm({
   onClose: () => void
 }) {
   const { user } = useAuth()
-  const { trip, cities, ideas } = useTrip()
+  const { trip, cities, ideas, pack } = useTrip()
   const [title, setTitle] = useState(idea?.title ?? initial?.title ?? '')
   const [city, setCity] = useState(idea?.city ?? defaultCity)
   const [cat, setCat] = useState<Category>(idea?.category ?? 'sight')
@@ -60,7 +60,7 @@ export default function IdeaForm({
     if (!f) return
     setReading(true)
     try {
-      const r = parseJson<{ name?: string; jp?: string; city?: string; category?: string; notes?: string }>(await ai({ kind: 'place', image: await shrink(f, 1400, 0.8) }))
+      const r = parseJson<{ name?: string; jp?: string; city?: string; category?: string; notes?: string }>(await ai({ kind: 'place', image: await shrink(f, 1400, 0.8), place: aiPlace(trip, pack) }))
       if (!r?.name) throw new Error('none')
       typed.current = true
       setTitle(r.name)
