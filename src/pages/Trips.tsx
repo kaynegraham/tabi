@@ -9,7 +9,7 @@ import { addDays, diffDays, fmtRange, todayIn } from '../lib/dates'
 import Sheet from '../components/Sheet'
 import DateField from '../components/DateField'
 import Icon from '../components/Icon'
-import Logo from '../components/Logo'
+import Logo, { TabiGlyph } from '../components/Logo'
 import Avatar from '../components/Avatar'
 import { deleteAccount } from '../lib/account'
 import Season, { currentSeason, seasonOn, setSeason } from '../components/Season'
@@ -76,9 +76,16 @@ export default function Trips() {
         </div>
       </header>
 
-      <section className="mt-6 mb-8 lg:mt-12 lg:mb-10">
-        <p className="text-muted">G'day, {name.split(' ')[0]}</p>
-        <h1 className="display text-[2.8rem] leading-none lg:text-6xl">{user!.isAnonymous ? 'Example trips' : 'Your trips'}</h1>
+      <section className="mt-6 mb-8 flex flex-wrap items-end justify-between gap-4 lg:mt-12 lg:mb-10">
+        <div>
+          <p className="text-muted">G'day, {name.split(' ')[0]}</p>
+          <h1 className="display text-[2.8rem] leading-none lg:text-6xl">{user!.isAnonymous ? 'Example trips' : 'Your trips'}</h1>
+        </div>
+        {!user!.isAnonymous && Boolean(trips?.length) && (
+          <button className="btn btn-primary min-h-12 px-5" onClick={() => setCreating(true)}>
+            <Icon name="plus" className="h-5 w-5" /> New trip
+          </button>
+        )}
       </section>
 
       {trips === null ? (
@@ -88,7 +95,7 @@ export default function Trips() {
           ))}
         </div>
       ) : (
-        <div className="grid border-t border-line sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-3">
+        <div className={`grid sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-3 ${trips.length ? 'border-t border-line' : ''}`}>
           {trips.map((t) => {
             const s = status(t)
             const code = countryCode(t)
@@ -115,25 +122,12 @@ export default function Trips() {
             )
           })}
 
-          {!user!.isAnonymous && (
-            <button
-              className="flex items-center gap-4 border-b border-line py-5 text-left text-muted transition active:opacity-70 lg:hover:text-fg"
-              onClick={() => setCreating(true)}
-            >
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-surface2">
-                <Icon name="plus" />
-              </span>
-              <span className="font-medium">New trip</span>
-            </button>
-          )}
         </div>
       )}
 
       {loadError && <p className="mt-6 rounded-2xl border border-line bg-surface2 p-4 text-sm text-accent">{loadError}</p>}
 
-      {trips?.length === 0 && !loadError && (
-        <p className="mt-6 text-muted">Nothing planned yet. Create a trip, or open an invite link from a mate.</p>
-      )}
+      {trips?.length === 0 && !loadError && !user!.isAnonymous && <FirstTrip onCreate={() => setCreating(true)} />}
 
       <footer className="mt-16 flex flex-col items-center gap-2 text-center text-xs text-muted">
         <span>旅 tabi: journey</span>
@@ -362,5 +356,40 @@ function AccountSheet({ trips, onClose }: { trips: Trip[]; onClose: () => void }
         )}
       </div>}
     </Sheet>
+  )
+}
+
+function FirstTrip({ onCreate }: { onCreate: () => void }) {
+  const nav = useNavigate()
+  const [link, setLink] = useState('')
+  const code = link.trim().match(/join\/([A-Za-z0-9_-]+)/)?.[1] ?? (/^[A-Za-z0-9_-]{4,}$/.test(link.trim()) ? link.trim() : '')
+  return (
+    <section className="relative grid gap-10 overflow-hidden rounded-3xl border border-line bg-surface p-7 sm:p-10 lg:grid-cols-[1.2fr_1fr] lg:p-14">
+      <TabiGlyph className="pointer-events-none absolute -right-8 -bottom-16 h-64 w-64 text-fg/[0.05] lg:h-96 lg:w-96" />
+      <div className="relative">
+        <span className="kicker">Your first journey</span>
+        <h2 className="display mt-3 text-4xl leading-tight lg:text-5xl">Where are you headed?</h2>
+        <p className="mt-4 max-w-md text-muted">Make a trip, invite the people you are going with, and start dropping in ideas. Sort them into days whenever you are ready.</p>
+        <button className="btn btn-primary mt-7 min-h-12 px-6" onClick={onCreate}>
+          <Icon name="plus" className="h-5 w-5" /> Plan a trip
+        </button>
+      </div>
+      <form
+        className="relative flex flex-col gap-3 self-end border-t border-line pt-7 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (code) nav(`/join/${code}`)
+        }}
+      >
+        <label className="kicker" htmlFor="invite-link">
+          Joining someone else's trip?
+        </label>
+        <p className="text-sm text-muted">Paste the invite link they sent you.</p>
+        <input id="invite-link" className="input" placeholder="https://tabi.com.au/join/…" value={link} onChange={(e) => setLink(e.target.value)} />
+        <button className="btn min-h-11" type="submit" disabled={!code}>
+          Join the trip
+        </button>
+      </form>
+    </section>
   )
 }

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useAuth } from '../auth'
 import Icon, { type IconName } from '../components/Icon'
-import Logo from '../components/Logo'
+import Logo, { TabiGlyph } from '../components/Logo'
 import { Link } from 'react-router-dom'
 import Season from '../components/Season'
 import { demoAllowSignIn, demoButton, demoMode, repoUrl } from '../config'
@@ -62,9 +62,7 @@ export default function Login() {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[1.1fr_1fr]">
       <aside className="relative hidden overflow-hidden border-r border-line lg:flex lg:flex-col lg:justify-between lg:p-14">
-        <div className="kanji pointer-events-none absolute -right-10 -bottom-24 text-[26rem] leading-none text-fg/[0.05] select-none" aria-hidden>
-          旅
-        </div>
+        <TabiGlyph className="pointer-events-none absolute -right-16 -bottom-20 h-[30rem] w-[30rem] text-fg/[0.05]" />
         <div className="relative flex items-center gap-3">
           <Logo size={44} />
           <span className="display text-3xl font-semibold">Tabi</span>
@@ -96,9 +94,7 @@ export default function Login() {
         <div className="relative mx-auto w-full max-w-sm">
           <div className="mb-10 lg:hidden">
             <div className="flex items-end gap-4">
-              <span className="kanji text-[7.5rem] leading-[0.8] text-fg" aria-hidden>
-                旅
-              </span>
+              <TabiGlyph className="h-28 w-28 shrink-0 text-fg" />
               <span className="pb-1">
                 <h1 className="display text-5xl leading-none">Tabi</h1>
                 <span className="kicker mt-2 block">a journey, planned together</span>
