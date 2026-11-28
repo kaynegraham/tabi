@@ -59,7 +59,7 @@ export default function Login() {
   }
 
   return (
-    <main className="min-h-dvh lg:grid lg:grid-cols-[1.1fr_1fr]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[1.1fr_1fr]">
       <aside className="relative hidden overflow-hidden border-r border-line lg:flex lg:flex-col lg:justify-between lg:p-14">
         <div className="kanji pointer-events-none absolute -right-10 -bottom-24 text-[26rem] leading-none text-fg/[0.05] select-none" aria-hidden>
           旅
@@ -239,6 +239,6 @@ export default function Login() {
         </div>
       </main>
       <Season />
-    </main>
+    </div>
   )
 }

@@ -69,7 +69,7 @@ export default function CalendarView() {
           if (m) label = m
           return (
             <div key={week[0]}>
-              {showLabel && <h3 className="display mt-3 mb-2 text-xl font-semibold first:mt-0">{m}</h3>}
+              {showLabel && <h2 className="display mt-3 mb-2 text-xl font-semibold first:mt-0">{m}</h2>}
               <div className="grid grid-cols-7 gap-1.5 lg:gap-2">
                 {week.map((d) => (
                   <Cell key={d} date={d} inTrip={inTrip.has(d)} selected={d === selected} desktop={desktop} onSelect={select} />
@@ -157,7 +157,7 @@ function Cell({ date, inTrip, selected, desktop, onSelect }: { date: string; inT
   const [train, setTrain] = useState<Train | null>(null)
   const { setNodeRef, isOver } = useDroppable({ id: `day:${date}`, disabled: !inTrip || !desktop })
   if (!inTrip) {
-    return <div className="min-h-14 rounded-2xl opacity-25 lg:min-h-[7.5rem]"><span className="block px-2 pt-1.5 text-xs text-muted">{+date.slice(8, 10)}</span></div>
+    return <div className="min-h-14 rounded-2xl lg:min-h-[7.5rem]" aria-hidden><span className="block px-2 pt-1.5 text-xs text-muted">{+date.slice(8, 10)}</span></div>
   }
   const items = itemsOn(ideas, date)
   const city = cityOn(date)
@@ -198,7 +198,7 @@ function Cell({ date, inTrip, selected, desktop, onSelect }: { date: string; inT
       {desktop ? (
         <div className="mt-1 flex min-h-0 flex-1 flex-col gap-1">
           {city && (
-            <span className="truncate text-[10px] font-bold tracking-wide uppercase" style={{ color: cityColor(city) }}>
+            <span className="truncate text-[10px] font-semibold tracking-wide text-fg uppercase">
               {city}
             </span>
           )}

@@ -87,7 +87,7 @@ export function RouteLink({ items, day, compact }: { items: Idea[]; day: string;
 
 export function CityPill({ city }: { city: string }) {
   return (
-    <span className="shrink-0 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap" style={{ background: cityColor(city, 0.16), color: city ? cityColor(city) : 'var(--muted)' }}>
+    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line px-3 py-1 text-xs font-medium whitespace-nowrap text-fg"><span className="h-2 w-2 rounded-full" style={{ background: cityColor(city) }} aria-hidden />
       {city || 'No stop'}
     </span>
   )

@@ -485,7 +485,7 @@ export default function MapPage() {
             <button className="btn btn-primary shadow-2xl" onClick={() => setPreview(true)}>
               ▶ Preview trip
             </button>
-            <button className="btn shadow-2xl" onClick={() => setHere(true)} aria-label="Drop a pin where I am">
+            <button className="btn shadow-2xl" onClick={() => setHere(true)} aria-label="I am here: drop a pin where I am">
               📍 I am here
             </button>
           </div>
@@ -539,7 +539,7 @@ export default function MapPage() {
                       <Icon name="pin" className="h-4 w-4" /> Maps
                     </a>
                     {card && (
-                      <button className="btn btn-sm" onClick={() => setJapanese(hotel)} aria-label={card.label}>
+                      <button className="btn btn-sm" onClick={() => setJapanese(hotel)} aria-label={`${card.short}: ${card.label.toLowerCase()}`}>
                         {card.short}
                       </button>
                     )}

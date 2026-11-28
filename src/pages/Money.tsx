@@ -69,7 +69,7 @@ export default function Money() {
           dates.map((d) => (
             <section key={d}>
               <div className="mb-2 flex items-baseline justify-between px-1">
-                <h3 className="display text-lg font-semibold">{fmtDay(d)}</h3>
+                <h2 className="display text-lg font-semibold">{fmtDay(d)}</h2>
                 <span className="text-sm text-muted">{fmtHome(expenses.filter((e) => e.date === d).reduce((n, e) => n + homeOf(e), 0))}</span>
               </div>
               <div className="flex flex-col gap-2">
