@@ -3,6 +3,7 @@ on: pull_request_target
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 jobs:
   merge:
     if: github.actor == 'dependabot[bot]'
@@ -20,7 +21,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Flag major updates for a look
         if: steps.meta.outputs.update-type == 'version-update:semver-major'
-        run: gh pr edit "$PR" --add-label "major-update"
+        run: |
+          gh label create major-update --color FBCA04 --description "A major version: check before merging" 2>/dev/null || true
+          gh pr edit "$PR" --add-label "major-update"
         env:
           PR: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
