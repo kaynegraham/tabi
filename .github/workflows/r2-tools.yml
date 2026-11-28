@@ -1,0 +1,82 @@
+name: R2 bucket tools
+
+# Checks and prepares the photo bucket using the repository's secrets, so nothing needs setting up on your own computer.
+# Run it from the Actions tab: choose "R2 bucket tools", Run workflow.
+#
+#   check   (start here) tests the keys, a real write, the size, and whether browser uploads from your site are allowed
+#   setup   allows your site to upload to the bucket (CORS) and clears abandoned uploads; keeps any other rules on the bucket
+#   size    how much is stored, in total and per trip
+#   orphans files no photo uses (left by failed uploads) and stale unfinished uploads; tick "delete" to clear them
+#
+# Needs the repository secrets R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_BUCKET.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do
+        type: choice
+        options: [check, setup, size, orphans]
+        default: check
+      site:
+        description: Your site's address, e.g. https://tabi.example.com (needed for check and setup)
+        required: false
+      delete:
+        description: For orphans, clear what it finds (otherwise it only lists it)
+        type: boolean
+        default: false
+      dry_run:
+        description: For setup, show what would change without changing it
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  r2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+
+      - name: Run
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          # inputs go in through the environment, never spliced into the shell text
+          IN_ACTION: ${{ inputs.action }}
+          IN_SITE: ${{ inputs.site }}
+          IN_DRY: ${{ inputs.dry_run }}
+          IN_DELETE: ${{ inputs.delete }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          set -u
+          for v in R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET; do
+            [ -n "${!v:-}" ] || { echo "::error::The repository secret $v is not set. Add it under Settings, Secrets and variables, Actions."; exit 1; }
+          done
+          site="${IN_SITE%/}"
+          if [ "$IN_ACTION" != "size" ] && [ "$IN_ACTION" != "orphans" ] && [ -z "$site" ]; then
+            echo "::error::Enter your site's address (for example https://tabi.example.com) in the Site box."
+            exit 1
+          fi
+          args=("$IN_ACTION")
+          case "$IN_ACTION" in size | orphans) ;; *) args+=("$site") ;; esac
+          [ "$IN_ACTION" = "orphans" ] && [ "$IN_DELETE" = "true" ] && args+=(--delete)
+          [ "$IN_ACTION" = "setup" ] && [ "$IN_DRY" = "true" ] && args+=(--dry-run)
+          set +e
+          node scripts/r2.mjs "${args[@]}" 2>&1 | tee result.txt
+          code=${PIPESTATUS[0]}
+          {
+            echo "### R2 bucket tools: $IN_ACTION"
+            echo '```'
+            cat result.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $code

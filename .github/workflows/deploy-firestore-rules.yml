@@ -1,0 +1,48 @@
+name: Publish Firestore rules
+
+# Publishes firestore.rules from this repository to the live database, using the FIREBASE_SERVICE_ACCOUNT secret, so nothing
+# needs installing on your own computer. Run it from the Actions tab: "Publish Firestore rules", Run workflow.
+# It shows what differs from the rules that are live, and the rules are compiled by Firebase first, so a mistake fails the run
+# without changing what is live. Tick "dry run" to see the difference and compile without publishing.
+# If the service account is refused, publish by hand instead: Firebase console, Firestore Database, Rules, paste the file, Publish.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only compile and show what would change
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firestore-rules
+  cancel-in-progress: false
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+
+      - name: Publish
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          IN_DRY: ${{ inputs.dry_run }}
+        run: |
+          set -u
+          [ -n "${FIREBASE_SERVICE_ACCOUNT:-}" ] || { echo "::error::The repository secret FIREBASE_SERVICE_ACCOUNT is not set."; exit 1; }
+          args=()
+          [ "$IN_DRY" != "true" ] || args+=(--dry-run)
+          set +e
+          node scripts/deploy-rules.mjs "${args[@]}" 2>&1 | tee result.txt
+          code=${PIPESTATUS[0]}
+          { echo "### Publish Firestore rules (dry run: $IN_DRY)"; echo '```'; cat result.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $code

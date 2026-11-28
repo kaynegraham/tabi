@@ -1,0 +1,42 @@
+node_modules
+dist
+dist-server
+dev-dist
+*.tsbuildinfo
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+serviceAccount*.json
+service-account*.json
+*-firebase-adminsdk-*.json
+firebase-adminsdk*.json
+*.pem
+*.key
+*.age
+tabi-backup-key.txt
+backup.json
+
+# Hosting and Firebase tooling
+.vercel
+.firebase
+.firebaserc
+firebase-debug*.log
+firestore-debug*.log
+ui-debug*.log
+emulator-data/
+
+# Logs, OS and editor junk
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# Release working notes
+RELEASE_AUDIT.md
+gitleaks.json
+trufflehog.json

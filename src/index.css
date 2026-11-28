@@ -1,0 +1,326 @@
+@import 'tailwindcss';
+
+/* Washi by day, Sumi at night. Follows the phone unless the person picks one (the .light or .dark class on <html>). */
+:root {
+  color-scheme: light;
+  --bg: #f3efe7;
+  --surface: #f8f5ef;
+  --surface2: #ebe5da;
+  --surface3: #ddd5c7;
+  --line: #ddd5c7;
+  --fg: #1f1c18;
+  --muted: #665e52;
+  --accent: #a83c26;
+  --accent-2: #c9603f;
+  --accent-fg: #fbf8f2;
+  --keen: #a8741a;
+  --maybe: #8a8275;
+  --ok: #5b7a3a;
+  --glass: rgba(243, 239, 231, 0.86);
+  --shadow: none;
+  --ink: #1f1c18;
+  --paper: #f3efe7;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --bg: #141412;
+  --surface: #1a1917;
+  --surface2: #22211e;
+  --surface3: #2e2c28;
+  --line: #2e2c28;
+  --fg: #ece8df;
+  --muted: #a39d91;
+  --accent: #a3b876;
+  --accent-2: #b7c98e;
+  --accent-fg: #141412;
+  --keen: #d4ad55;
+  --maybe: #8d877b;
+  --ok: #a3b876;
+  --glass: rgba(20, 20, 18, 0.86);
+  --shadow: none;
+  --ink: #ece8df;
+  --paper: #141412;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+  color-scheme: dark;
+  --bg: #141412;
+  --surface: #1a1917;
+  --surface2: #22211e;
+  --surface3: #2e2c28;
+  --line: #2e2c28;
+  --fg: #ece8df;
+  --muted: #a39d91;
+  --accent: #a3b876;
+  --accent-2: #b7c98e;
+  --accent-fg: #141412;
+  --keen: #d4ad55;
+  --maybe: #8d877b;
+  --ok: #a3b876;
+  --glass: rgba(20, 20, 18, 0.86);
+  --shadow: none;
+  --ink: #ece8df;
+  --paper: #141412;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface2);
+  --color-surface3: var(--surface3);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-fg: var(--accent-fg);
+  --color-keen: var(--keen);
+  --color-maybe: var(--maybe);
+  --color-ok: var(--ok);
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+}
+
+html,
+body,
+#root {
+  min-height: 100dvh;
+}
+
+/* running text may break anywhere; labels and pills must keep their width, which `anywhere` would shrink to one letter */
+p,
+li,
+h1,
+h2,
+h3,
+h4,
+blockquote {
+  overflow-wrap: anywhere;
+}
+
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  /* a long unbroken word or link must wrap, never push the page wider: a wide page makes a phone zoom out and look like a desktop */
+  overflow-wrap: break-word;
+  font-family: var(--font-sans);
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-transparent px-4 text-[15px] font-medium text-fg transition select-none active:scale-[0.98] active:opacity-70 disabled:opacity-40;
+  }
+  .btn[data-on='true'] {
+    @apply border-fg bg-fg text-bg;
+  }
+  .btn-primary,
+  .btn-white {
+    @apply border-transparent bg-fg font-medium text-bg;
+  }
+  .btn-accent {
+    @apply border-transparent bg-accent font-medium text-accent-fg;
+  }
+  .btn-ghost {
+    @apply border-transparent bg-transparent;
+  }
+  .btn-sm {
+    @apply min-h-9 gap-1.5 px-3.5 text-sm;
+  }
+  .btn-icon {
+    @apply min-h-10 w-10 rounded-full px-0;
+  }
+  .input {
+    @apply min-h-12 w-full rounded-xl border border-line bg-surface px-4 text-base text-fg outline-none transition placeholder:text-muted focus:border-fg focus:ring-2 focus:ring-fg/10;
+  }
+  select.input {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23857d70' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+    background-size: 1.1rem;
+  }
+  .chip {
+    @apply inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-line bg-transparent px-3.5 text-sm whitespace-nowrap text-muted transition select-none active:scale-95;
+  }
+  .chip[data-on='true'] {
+    @apply border-fg bg-fg text-bg;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-surface;
+  }
+  /* the one feature block on a page: paper a shade deeper, ink text */
+  .hero {
+    @apply rounded-3xl border border-line bg-surface2 text-fg;
+  }
+  /* an editorial row: hairline underneath, no box */
+  .rule {
+    @apply border-b border-line;
+  }
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(18px) saturate(1.2);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  }
+  .label {
+    @apply mb-2 block text-[11px] font-medium tracking-[0.14em] text-muted uppercase;
+  }
+  .kicker {
+    @apply text-[11px] font-medium tracking-[0.16em] text-muted uppercase;
+  }
+  .display {
+    font-family: var(--font-display);
+    font-variation-settings: 'opsz' 96;
+    letter-spacing: -0.02em;
+  }
+  .kanji {
+    font-family: var(--font-display);
+    font-feature-settings: normal;
+  }
+  .scroll-x {
+    @apply flex gap-2 overflow-x-auto pb-1;
+    scrollbar-width: none;
+  }
+  .scroll-x::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Headings stay light and quiet. Unlayered, so it wins over font-semibold on display text. */
+.display {
+  font-weight: 360;
+}
+
+@keyframes orb-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-14px, 10px) scale(1.06);
+  }
+}
+@keyframes pop {
+  from {
+    transform: translateY(6px) scale(0.96);
+    opacity: 0.4;
+  }
+}
+
+@keyframes season-fall {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(var(--sway), 50vh, 0) rotate(180deg);
+  }
+  100% {
+    transform: translate3d(calc(var(--sway) * -0.6), 108vh, 0) rotate(360deg);
+  }
+}
+.season-bit {
+  animation-name: season-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* Print: only the itinerary sheet, on white, with the app around it hidden. */
+@media print {
+  @page {
+    margin: 0;
+  }
+  html,
+  body,
+  #root {
+    background: #fff !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-sheet,
+  .print-sheet * {
+    visibility: visible;
+  }
+  .print-sheet {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    padding: 14mm !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Grid items may shrink below their content, so one long title cannot stretch a whole page past the screen. */
+@layer base {
+  .grid > * {
+    min-width: 0;
+  }
+}
+
+@keyframes kenburns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08) translate(-1%, -1%);
+  }
+}
+
+button,
+a,
+select,
+summary,
+[role='button'] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Demo guests only look: add and edit controls are hidden while an anonymous guest is signed in. */
+html[data-guest] .guest-hide {
+  display: none !important;
+}
+
+html[data-guest] .guest-inert {
+  pointer-events: none;
+}
