@@ -34,15 +34,12 @@ export default function Handy() {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-5 lg:mx-0">
-      <div className="card flex items-center gap-3 p-4">
-        <span className="text-3xl" aria-hidden>
+      <p className="flex items-start gap-3 text-muted">
+        <span className="text-2xl leading-none" aria-hidden>
           {country ? flag(country.code) : '🧭'}
         </span>
-        <div className="min-w-0 flex-1">
-          <h2 className="display text-xl font-semibold">{pack?.handyTitle ?? (country ? `Handy info: ${country.name}` : 'Handy info')}</h2>
-          <p className="text-sm text-muted">{pack?.handyBlurb ?? 'Local time, sunset, money, plugs, emergency numbers and what is nearby.'}</p>
-        </div>
-      </div>
+        {pack?.handyBlurb ?? 'Local time, sunset, money, plugs, emergency numbers and what is nearby.'}
+      </p>
 
       {cities.length > 0 && (
         <div className="scroll-x">

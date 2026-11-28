@@ -6,6 +6,7 @@ Tabi is MIT licensed. It ships with these open source components under other lic
 | --- | --- | --- |
 | [heic-to](https://github.com/hoppergee/heic-to) (libheif and libde265) | LGPL-3.0 | Converts iPhone HEIC photos in the browser. Shipped unmodified as its own file (`assets/heic-to-*.js`), loaded only when needed, so it can be replaced with any compatible build. Source: https://github.com/hoppergee/heic-to |
 | [Inter](https://rsms.me/inter/) and [Fraunces](https://github.com/undercasetype/Fraunces) via Fontsource | SIL Open Font License 1.1 | Typefaces |
+| [Noto Serif JP](https://fonts.google.com/noto/specimen/Noto+Serif+JP) | SIL Open Font License 1.1 | The 旅 outline in the logo and app icons |
 
 Map data © OpenStreetMap contributors (ODbL), tiles from OpenFreeMap, satellite imagery from Esri, rail overlay from OpenRailwayMap, place photos and text from Wikipedia and Wikimedia Commons under their own licences.
 

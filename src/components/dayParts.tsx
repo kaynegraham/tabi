@@ -1,3 +1,4 @@
+import { colourFor, withAlpha } from '../lib/palette'
 import { useState } from 'react'
 import {
   DndContext,
@@ -41,8 +42,7 @@ import { isOutdoors } from '../lib/outdoors'
 import type { Idea, Train } from '../types'
 
 // A stable colour per city, used on the calendar and in the legend.
-const cityHue = (city: string) => [...city.toLowerCase()].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 17)
-export const cityColor = (city: string, alpha = 1) => (city ? `hsl(${cityHue(city)} 65% 58% / ${alpha})` : `rgba(140,150,160,${alpha})`)
+export const cityColor = (city: string, alpha = 1) => (city ? withAlpha(colourFor(city), alpha) : `rgba(140,150,160,${alpha})`)
 
 const outdoors = isOutdoors
 // a long map name like "Cat Cafe Mocha Lounge Ikebukuro East Store, 4F 1 Chome…" is just its first part
