@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## 1.0.0 (2026-11-28)
 
 The first public release.
 
@@ -11,5 +11,7 @@ The first public release.
 - A demo with three example trips that runs entirely in your browser: no sign-up, change anything, and it is gone when you leave.
 - Runs on Vercel, or anywhere with Docker. Guided setup with `npm run setup`.
 - Map styles: Paper or Ink to match the app, Street, Satellite and 3D.
+- A sidebar grouped into sections, and a full-width calendar on desktop.
+- Input checks on every form: amounts like 12,50, trip and stay dates, flight times across time zones, web links and length limits that match the database rules.
 - Security: rewritten Firestore rules with tests, enforced CSP, App Check support, secret scanning in CI.
 - Accessibility: no axe violations on the main screens in light or dark; Lighthouse accessibility and SEO 100.
