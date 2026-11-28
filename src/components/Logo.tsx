@@ -11,3 +11,12 @@ export default function Logo({ size = 36 }: { size?: number }) {
     </svg>
   )
 }
+
+// The 旅 outline on its own, in the current text colour, for large decorative use.
+export function TabiGlyph({ className }: { className?: string }) {
+  return (
+    <svg viewBox="90 60 320 320" className={className} aria-hidden>
+      <path d={TABI_PATH} transform={TABI_TRANSFORM} fill="currentColor" />
+    </svg>
+  )
+}
