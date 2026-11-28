@@ -49,6 +49,9 @@ export const operatorName = env(rt.operatorName) ?? env(import.meta.env.VITE_OPE
 // Which optional extras this copy has switched on (set at /config). Unknown means on, so `npm run dev` shows everything.
 export const plugins = rt.plugins ?? { ai: true, flights: true, photos: true, google: Boolean(env(import.meta.env.VITE_GOOGLE_CLIENT_ID)), discover: true }
 
+// The main address of this copy, used for links in emails so www and the bare domain do not split sign-ins.
+export const appUrl = env(rt.appUrl) ?? env(import.meta.env.VITE_APP_URL) ?? (typeof window !== 'undefined' ? window.location.origin : 'https://tabi.com.au')
+
 export const repoUrl = env(rt.repoUrl) ?? 'https://github.com/kaynegraham/tabi'
 
 // Emulators for local development and tests (npm run dev:emulators)
