@@ -17,6 +17,7 @@ import {
   type User,
 } from 'firebase/auth'
 import { auth } from './firebase'
+import { appUrl } from './config'
 
 interface AuthState {
   user: User | null
@@ -24,6 +25,9 @@ interface AuthState {
   error: string
   signInGoogle: () => Promise<void>
   signInDemo: () => Promise<void>
+  // a sign-in link was opened where the email is not known, so the person confirms it
+  pendingLink: string
+  finishLink: (email: string) => Promise<void>
   sendLink: (email: string) => Promise<void>
   signUp: (email: string, password: string, name: string) => Promise<void>
   signIn: (email: string, password: string) => Promise<void>
@@ -66,21 +70,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
+  const [pendingLink, setPendingLink] = useState('')
+
+  const finish = async (email: string, href: string) => {
+    setError('')
+    try {
+      await signInWithEmailLink(auth, email, href)
+      setPendingLink('')
+      try {
+        localStorage.removeItem(EMAIL_KEY)
+      } catch {
+        // storage unavailable
+      }
+    } catch (e) {
+      if (!auth.currentUser) setError(friendly(e))
+      throw e
+    }
+  }
+  const finishLink = (email: string) => finish(email, pendingLink)
 
   useEffect(() => {
     const href = window.location.href
     if (handledLink !== href && isSignInWithEmailLink(auth, href)) {
       handledLink = href
-      const email = localStorage.getItem(EMAIL_KEY) || window.prompt('Confirm your email to finish signing in')
       // strip the one-time code straight away so a re-render or reload cannot submit it twice
       window.history.replaceState(null, '', window.location.pathname)
-      if (email) {
-        signInWithEmailLink(auth, email, href)
-          .then(() => localStorage.removeItem(EMAIL_KEY))
-          .catch((e) => {
-            if (!auth.currentUser) setError(friendly(e))
-          })
+      let email: string | null = null
+      try {
+        email = localStorage.getItem(EMAIL_KEY)
+      } catch {
+        // storage unavailable: ask for the email instead
       }
+      // opened on another device or browser: the sign-in screen asks for the email
+      if (email) finish(email, href).catch(() => {})
+      else setPendingLink(href)
     }
     return onAuthStateChanged(auth, (u) => {
       setUser(u)
@@ -107,7 +130,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const sendLink = async (email: string) => {
     setError('')
     try {
-      await sendSignInLinkToEmail(auth, email, { url: window.location.href.split('?')[0], handleCodeInApp: true })
+      // always come back to the main address, so www and bare domains do not split the saved email
+      await sendSignInLinkToEmail(auth, email, { url: `${appUrl.replace(/\/$/, '')}${window.location.pathname}`, handleCodeInApp: true })
       localStorage.setItem(EMAIL_KEY, email)
     } catch (e) {
       setError(friendly(e))
@@ -137,7 +161,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const resetPassword = (email: string) => run(() => sendPasswordResetEmail(auth, email))
 
   return (
-    <Ctx.Provider value={{ user, ready, error, signInGoogle, signInDemo, sendLink, signUp, signIn, resetPassword, signOut: () => fbSignOut(auth) }}>
+    <Ctx.Provider value={{ user, ready, error, pendingLink, finishLink, signInGoogle, signInDemo, sendLink, signUp, signIn, resetPassword, signOut: () => fbSignOut(auth) }}>
       {children}
     </Ctx.Provider>
   )

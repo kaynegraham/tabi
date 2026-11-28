@@ -22,7 +22,8 @@ const Google = () => (
 )
 
 export default function Login() {
-  const { signInGoogle, signInDemo, sendLink, signUp, signIn, resetPassword, error } = useAuth()
+  const { signInGoogle, signInDemo, sendLink, signUp, signIn, resetPassword, error, pendingLink, finishLink } = useAuth()
+  const [confirmEmail, setConfirmEmail] = useState('')
   const [showSignIn, setShowSignIn] = useState(!demoMode)
   const [mode, setMode] = useState<'password' | 'link'>('password')
   const [creating, setCreating] = useState(false)
@@ -109,6 +110,41 @@ export default function Login() {
             <h2 className="display text-4xl font-semibold">{creating && mode === 'password' ? 'Create account' : 'Welcome'}</h2>
             <p className="mt-2 text-muted">Sign in to start planning.</p>
           </div>
+
+          {pendingLink && (
+            <form
+              className="mb-10 flex flex-col gap-3 border-y border-line py-6"
+              onSubmit={async (e) => {
+                e.preventDefault()
+                setBusy(true)
+                await finishLink(confirmEmail.trim()).catch(() => {})
+                setBusy(false)
+              }}
+            >
+              <span className="kicker">Almost there</span>
+              <h2 className="display text-3xl leading-tight">Confirm your email</h2>
+              <p className="text-sm text-muted">This sign-in link was opened in a different browser or device, so type the email you asked for it with.</p>
+              <label className="sr-only" htmlFor="confirm-email">
+                Email
+              </label>
+              <input
+                id="confirm-email"
+                className="input"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                required
+                autoFocus
+                placeholder="you@example.com"
+                value={confirmEmail}
+                onChange={(e) => setConfirmEmail(e.target.value)}
+              />
+              <button className="btn btn-primary min-h-12" type="submit" disabled={busy || !confirmEmail.trim()}>
+                {busy ? 'Signing in…' : 'Finish signing in'}
+              </button>
+              {error && <p className="text-sm text-accent">{error}</p>}
+            </form>
+          )}
 
           {demoMode && (
             <div className="mb-8 flex flex-col gap-3">
