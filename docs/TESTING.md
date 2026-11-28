@@ -114,7 +114,7 @@ docker compose up -d --build
 In your private ops repo (see [BACKUPS.md](BACKUPS.md)):
 
 - [ ] Actions > **Firestore backup** > Run workflow. It goes green.
-- [ ] The run summary shows the project id and row counts for `trips` and `trips/ideas`.
+- [ ] The run summary shows row counts for `trips` and `trips/ideas`, and the export step names your live project.
 - [ ] If you set up the email, it arrives with the encrypted file attached.
 
 If all three runs pass, it is ready to go live.
