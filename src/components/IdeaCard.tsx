@@ -32,7 +32,7 @@ export default function IdeaCard({
 
   return (
     <div className="relative border-b border-line py-4">
-      <button className="flex w-full items-start gap-3.5 text-left" onClick={onEdit} aria-label={`Open ${idea.title}`}>
+      <button className="flex w-full items-start gap-3.5 text-left" onClick={onEdit}>
         {photo ? (
           <img src={photo} alt="" loading="lazy" onError={() => setBad(true)} className="h-14 w-14 shrink-0 rounded-xl object-cover" />
         ) : (
@@ -70,7 +70,7 @@ export default function IdeaCard({
             </a>
           )}
           {card && idea.lat !== undefined && idea.lon !== undefined && (
-            <button className="btn btn-sm shrink-0 px-2.5 text-[13px]" onClick={() => setJa(true)} aria-label={card.label}>
+            <button className="btn btn-sm shrink-0 px-2.5 text-[13px]" onClick={() => setJa(true)} aria-label={`${card.short}: ${card.label.toLowerCase()}`}>
               {card.short}
             </button>
           )}

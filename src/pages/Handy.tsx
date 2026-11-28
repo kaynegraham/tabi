@@ -84,7 +84,7 @@ function Facts() {
   ]
   return (
     <section className="card p-4">
-      <h3 className="mb-3 font-semibold">Good to know in {country.name}</h3>
+      <h2 className="mb-3 font-semibold">Good to know in {country.name}</h2>
       <dl className="grid gap-2 sm:grid-cols-2">
         {rows.map(([icon, label, value]) => (
           <div key={label} className="rounded-2xl bg-surface2 px-3 py-2">
@@ -157,7 +157,7 @@ function SunCard({ city, date }: { city: string; date: string }) {
   }, [city, date])
   return (
     <section className="card p-4">
-      <h3 className="mb-3 font-semibold">🌇 Light in {city || 'your city'} · {fmtDay(date)}</h3>
+      <h2 className="mb-3 font-semibold">🌇 Light in {city || 'your city'} · {fmtDay(date)}</h2>
       {sun === undefined && <p className="text-sm text-muted">Loading…</p>}
       {sun === null && <p className="text-sm text-muted">Could not load sun times.</p>}
       {sun && (
@@ -211,7 +211,7 @@ function Nearby({ at, kinds }: { at: Coords | null; kinds: NearbyKind[] }) {
   return (
     <section className="card p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h3 className="font-semibold">📍 Nearest essentials</h3>
+        <h2 className="font-semibold">📍 Nearest essentials</h2>
         <button className="btn btn-sm" onClick={locate}>
           <Icon name="pin" className="h-4 w-4" /> {here ? 'Located' : 'Use my location'}
         </button>

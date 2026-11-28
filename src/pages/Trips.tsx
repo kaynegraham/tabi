@@ -59,7 +59,7 @@ export default function Trips() {
   const name = displayName(user!)
 
   return (
-    <div className="mx-auto min-h-dvh max-w-5xl px-5 pb-16 pt-[calc(1rem+env(safe-area-inset-top))] lg:px-10">
+    <main className="mx-auto min-h-dvh max-w-5xl px-5 pb-16 pt-[calc(1rem+env(safe-area-inset-top))] lg:px-10">
       <header className="flex items-center justify-between py-3 lg:py-6">
         <div className="flex items-center gap-3">
           <Logo size={38} />
@@ -152,7 +152,7 @@ export default function Trips() {
           committed.catch(() => {})
           nav(`/t/${id}`)
         }} />}
-    </div>
+    </main>
   )
 }
 

@@ -22,7 +22,7 @@ export default function Votes({ idea }: { idea: Idea }) {
         mine === v ? 'border-accent/60 bg-accent/15 text-fg' : 'border-line bg-surface2 text-muted'
       }`}
       onClick={() => cast(v)}
-      aria-label={v === 1 ? 'Keen' : 'Not keen'}
+      aria-label={`${v === 1 ? 'Keen' : 'Not keen'}${n > 0 ? `, ${n}` : ''}`}
       aria-pressed={mine === v}
     >
       {icon}

@@ -31,7 +31,7 @@ export function TrainRow({ train: t, onOpen }: { train: Train; onOpen: () => voi
         <Icon name="edit" className="h-4 w-4 shrink-0 text-muted" />
       </button>
       {t.time && (
-        <button className="flex shrink-0 items-center gap-1 border-l border-line px-3 text-xs font-semibold text-accent active:bg-surface3" onClick={() => setTracking(true)} aria-label={`Follow ${t.from} to ${t.to} on the map`}>
+        <button className="flex shrink-0 items-center gap-1 border-l border-line px-3 text-xs font-semibold text-accent active:bg-surface3" onClick={() => setTracking(true)} aria-label={`Track ${t.from} to ${t.to} on the map`}>
           📡 Track
         </button>
       )}
