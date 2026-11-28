@@ -8,7 +8,7 @@ import { diffDays, fmtDay, fmtRange } from '../lib/dates'
 import IdeaForm, { type IdeaPrefill } from '../components/IdeaForm'
 import InviteSheet from '../components/InviteSheet'
 import EditTripSheet from '../components/EditTripSheet'
-import Icon, { type IconName } from '../components/Icon'
+import Icon from '../components/Icon'
 import Logo from '../components/Logo'
 import Avatar from '../components/Avatar'
 import CalendarBanner from '../components/CalendarBanner'
@@ -43,7 +43,7 @@ function Shell() {
   const guest = Boolean(user?.isAnonymous)
   const { pack, country, money } = useTrip()
   const pages = tripPages({ pack, country })
-  const tabs: { to: string; label: string; icon: IconName }[] = [...pages.filter((p) => p.tab), { to: 'more', label: 'More', icon: 'more' }]
+  const tabs: { to: string; label: string; kanji: string }[] = [...pages.filter((p) => p.tab), { to: 'more', label: 'More', kanji: '他' }]
   const online = useOnline()
   const { pathname } = useLocation()
   const [params, setParams] = useSearchParams()
@@ -64,6 +64,7 @@ function Shell() {
   const defaultCity = cityOn(today) || lastCity || stops[0]?.city || ''
 
   const page = pathname.split('/').filter(Boolean).pop() ?? 'today'
+  const pageKanji = page === 'more' ? '他' : pages.find((t) => t.to === page)?.kanji
   const planned = ideas.filter((i) => i.scheduledDay).length
   const subtitle: Record<string, string> = {
     today: fmtDay(today),
@@ -101,14 +102,14 @@ function Shell() {
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[18rem_1fr]">
-      <aside className="glass sticky top-0 hidden h-dvh flex-col gap-6 border-r border-line p-5 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-line bg-bg p-6 lg:flex">
         <Link to="/" className="flex items-center gap-3 rounded-2xl p-1 transition lg:hover:opacity-80">
           <Logo size={34} />
           <span className="display text-2xl font-semibold">Tabi</span>
         </Link>
 
-        <div className="rounded-2xl border border-line bg-surface p-4">
-          <div className="text-[11px] font-semibold tracking-[0.12em] text-muted uppercase">Trip</div>
+        <div className="border-y border-line py-4">
+          <div className="kicker">Trip</div>
           <div className="mt-1 flex items-start justify-between gap-2">
             <div className="display text-xl leading-tight font-semibold">{trip.name}</div>
             {!guest && (
@@ -128,12 +129,12 @@ function Shell() {
               key={t.to}
               to={t.to}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-2xl px-4 py-3 font-medium transition ${
-                  isActive ? 'bg-accent/12 text-accent' : 'text-muted lg:hover:bg-surface2 lg:hover:text-fg'
-                }`
+                `group flex items-center gap-3 rounded-lg px-2 py-2 transition ${isActive ? 'text-fg' : 'text-muted lg:hover:text-fg'}`
               }
             >
-              <Icon name={t.icon} />
+              <span className="kanji w-6 text-center text-lg leading-none text-muted group-aria-[current=page]:text-accent" aria-hidden>
+                {t.kanji}
+              </span>
               {t.label}
             </NavLink>
           ))}
@@ -164,19 +165,19 @@ function Shell() {
       </aside>
 
       <div className="min-w-0">
-        <header className="glass sticky top-0 z-30 flex items-center gap-3 border-b border-line px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] lg:hidden">
-          <Link to="/" className="btn btn-icon btn-sm" aria-label="All trips">
+        <header className="glass sticky top-0 z-30 flex items-center gap-2 border-b border-line px-3 pb-2.5 pt-[calc(0.6rem+env(safe-area-inset-top))] lg:hidden">
+          <Link to="/" className="btn btn-icon btn-ghost btn-sm" aria-label="All trips">
             <Icon name="back" className="h-5 w-5" />
           </Link>
           <button className="min-w-0 flex-1 text-left" onClick={() => !guest && setEditing(true)} aria-label={guest ? undefined : 'Edit trip details'}>
-            <div className="display truncate text-lg leading-tight font-semibold">{trip.name}</div>
+            <div className="truncate text-[15px] leading-tight font-medium">{trip.name}</div>
             <div className="flex items-center gap-1 text-xs text-muted">
               {fmtRange(trip.startDate, trip.endDate)}
               {!guest && <Icon name="edit" className="h-3 w-3" />}
             </div>
           </button>
           {!guest && (
-            <button className="btn btn-icon btn-sm" onClick={() => setSharing(true)} aria-label="Invite">
+            <button className="btn btn-icon btn-ghost btn-sm" onClick={() => setSharing(true)} aria-label="Invite">
               <Icon name="userPlus" className="h-4 w-4" />
             </button>
           )}
@@ -184,37 +185,39 @@ function Shell() {
 
         <CalendarBanner />
 
-        <main className="mx-auto w-full max-w-2xl px-4 pb-44 pt-5 lg:max-w-none lg:px-10 lg:pb-16 lg:pt-10">
-          <div className="mb-6 lg:mb-8">
-            <h1 className="display text-4xl font-semibold lg:text-5xl">{title}</h1>
-            <p className="mt-1 text-muted">{subtitle[page]}</p>
+        <main className="mx-auto w-full max-w-2xl px-5 pb-44 pt-7 lg:max-w-3xl lg:px-12 lg:pb-16 lg:pt-12">
+          <div className="mb-7 lg:mb-10">
+            <h1 className="display flex items-baseline gap-3 text-[2.6rem] leading-none lg:text-6xl">
+              {title}
+              {pageKanji && (
+                <span className="kanji text-xl text-muted lg:text-2xl" aria-hidden>
+                  {pageKanji}
+                </span>
+              )}
+            </h1>
+            <p className="mt-2 text-sm text-muted">{subtitle[page]}</p>
           </div>
           <Outlet />
         </main>
       </div>
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-2xl justify-end px-4 lg:hidden" hidden={!canAddIdea.includes(page) || user?.isAnonymous}>
-        <button
-          className="btn btn-primary pointer-events-auto h-14 rounded-full pr-6 pl-5 text-base shadow-xl"
-          onClick={() => setAdding(true)}
-        >
-          <Icon name="plus" className="h-6 w-6" /> Add
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.6rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-2xl justify-end px-4 lg:hidden" hidden={!canAddIdea.includes(page) || user?.isAnonymous}>
+        <button className="btn btn-primary pointer-events-auto h-12 pr-5 pl-4 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.45)]" onClick={() => setAdding(true)}>
+          <Icon name="plus" className="h-5 w-5" /> Add an idea
         </button>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(0.6rem+env(safe-area-inset-bottom))] lg:hidden">
-        <div className="glass mx-auto grid max-w-md grid-cols-5 rounded-[1.75rem] border border-line p-1.5 shadow-2xl">
+      <nav className="glass fixed inset-x-0 bottom-0 z-40 border-t border-line pb-[calc(0.35rem+env(safe-area-inset-bottom))] lg:hidden" aria-label="Trip">
+        <div className="mx-auto grid max-w-md grid-cols-5 pt-1.5">
           {tabs.map((t) => (
             <NavLink
               key={t.to}
               to={t.to}
-              className={({ isActive }) =>
-                `flex flex-col items-center gap-0.5 rounded-2xl py-2 text-[11px] font-semibold transition active:scale-95 ${
-                  isActive ? 'bg-accent/15 text-accent' : 'text-muted'
-                }`
-              }
+              className={({ isActive }) => `group flex flex-col items-center gap-0.5 py-1.5 text-[10.5px] tracking-wide transition active:scale-95 ${isActive ? 'text-fg' : 'text-muted'}`}
             >
-              <Icon name={t.icon} className="h-[22px] w-[22px]" />
+              <span className="kanji text-[19px] leading-6 group-aria-[current=page]:text-accent" aria-hidden>
+                {t.kanji}
+              </span>
               {t.label}
             </NavLink>
           ))}

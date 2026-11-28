@@ -5,8 +5,29 @@ import { cached, remember } from './geo'
 export const OFM = 'https://tiles.openfreemap.org'
 export const MAP_CACHE = 'tabi-map'
 export type MapTheme = 'dark' | 'light'
+// 'light' and 'dark' are the calm paper and ink maps that match the app; 'street' is the colourful OpenFreeMap style.
+export type MapLook = MapTheme | 'street'
+export const MAP_LOOKS: MapLook[] = ['light', 'dark', 'street']
 
-export const styleUrl = (_theme: MapTheme) => `${OFM}/styles/liberty`
+const BASE: Record<MapLook, string> = { light: 'positron', dark: 'dark', street: 'liberty' }
+export const styleUrl = (look: MapLook) => `${OFM}/styles/${BASE[look]}`
+
+// Washi and Sumi colours laid over the quiet base styles, by layer id, so the map sits in the page instead of on it.
+const TINT: Record<MapTheme, { bg: string; water: string; green: string; building: string }> = {
+  light: { bg: '#efe9de', water: '#d3dadb', green: '#e2e3d1', building: '#e6dfd2' },
+  dark: { bg: '#161614', water: '#1c2326', green: '#1b1f19', building: '#21201c' },
+}
+
+function tint(style: StyleSpecification, theme: MapTheme) {
+  const t = TINT[theme]
+  for (const layer of style.layers) {
+    const paint = ((layer as { paint?: Record<string, unknown> }).paint ??= {})
+    if (layer.type === 'background') paint['background-color'] = t.bg
+    else if (layer.type === 'fill' && /water|ocean|lake|river/.test(layer.id)) paint['fill-color'] = t.water
+    else if (layer.type === 'fill' && /park|wood|forest|grass|landcover|landuse_(park|cemetery)/.test(layer.id)) paint['fill-color'] = t.green
+    else if (layer.type === 'fill' && /building/.test(layer.id)) paint['fill-color'] = t.building
+  }
+}
 
 export interface TileJson {
   tiles: string[]
@@ -43,7 +64,7 @@ export async function cachedFetch(url: string): Promise<Response> {
 
 // The style, with English place names first (so it needs far fewer fonts offline) and, when offline, the
 // tile source pinned to the version that was downloaded so cached tiles match.
-export async function loadStyle(theme: MapTheme, offline: boolean): Promise<StyleSpecification> {
+export async function loadStyle(theme: MapLook, offline: boolean): Promise<StyleSpecification> {
   const style = (await (await cachedFetch(styleUrl(theme))).json()) as StyleSpecification & { sources: Record<string, { type: string; url?: string; tiles?: string[]; minzoom?: number; maxzoom?: number }> }
   const pack = readPack()
   if (offline && pack) {
@@ -60,10 +81,11 @@ export async function loadStyle(theme: MapTheme, offline: boolean): Promise<Styl
       ;(layer.layout as Record<string, unknown>)['text-field'] = ['coalesce', ['get', 'name:en'], ['get', 'name:latin'], ['get', 'name']]
     }
   }
+  if (theme !== 'street') tint(style, theme)
   return style
 }
 
-export type MapKind = 'map' | 'satellite'
+export type MapKind = 'map' | 'street' | 'satellite'
 
 const IMAGERY = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
 

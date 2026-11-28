@@ -115,7 +115,7 @@ export default function Ideas() {
           <p className="text-muted">{filtered ? 'Try different words, or clear a filter.' : 'Tap Add to drop in a place, a meal, anything you might do.'}</p>
         </div>
       ) : (
-        <div className="grid gap-3 lg:grid-cols-2 lg:gap-4 2xl:grid-cols-3">
+        <div className="grid border-t border-line lg:grid-cols-2 lg:gap-x-10">
           {shown.map((i) => (
             <IdeaCard
               key={i.id}

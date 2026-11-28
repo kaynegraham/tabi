@@ -3,9 +3,9 @@ import { useMemo } from 'react'
 const KEY = 'tabi:season'
 export const seasonOn = () => {
   try {
-    return localStorage.getItem(KEY) !== 'off'
+    return localStorage.getItem(KEY) === 'on'
   } catch {
-    return true
+    return false
   }
 }
 export const setSeason = (on: boolean) => {

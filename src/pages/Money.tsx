@@ -40,7 +40,7 @@ export default function Money() {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-8">
       <div className="flex flex-col gap-6">
-        <div className="relative overflow-hidden rounded-[2rem] p-6 text-white" style={{ background: 'linear-gradient(135deg, var(--accent), var(--accent-2))' }}>
+        <div className="hero relative overflow-hidden p-6">
           <div className="text-sm font-semibold tracking-[0.14em] uppercase opacity-80">Spent so far</div>
           <div className="display mt-1 text-6xl leading-none font-semibold">{fmtHome(totalHome)}</div>
           {!same && <div className="mt-1 text-lg opacity-85">{fmtLocal(totalLocal)}</div>}
@@ -205,7 +205,7 @@ function Budget({ total, budget, left, onSet }: { total: number; budget?: number
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl bg-black/20 px-3 py-2">
+    <div className="rounded-2xl bg-fg/[0.07] px-3 py-2">
       <div className="text-xs opacity-75">{label}</div>
       <div className="text-[13px] font-semibold whitespace-nowrap sm:text-sm">{value}</div>
     </div>

@@ -1,5 +1,5 @@
 import type { Coords } from './geo'
-import { MAP_CACHE, OFM, PACK_KEY, cachedFetch, readPack, savePack, styleUrl, type Pack, type TileJson } from './mapStyle'
+import { MAP_CACHE, MAP_LOOKS, OFM, PACK_KEY, cachedFetch, readPack, savePack, styleUrl, type Pack, type TileJson } from './mapStyle'
 
 const tileXY = (lat: number, lon: number, z: number) => {
   const n = 2 ** z
@@ -72,7 +72,7 @@ export async function downloadPack(points: Coords[], detail: Detail, onProgress:
   const cache = await caches.open(MAP_CACHE)
 
   const urls: string[] = []
-  for (const theme of ['dark', 'light'] as const) {
+  for (const theme of MAP_LOOKS) {
     const style = (await (await cachedFetch(styleUrl(theme))).json()) as StyleJson
     if (style.sprite) for (const s of ['.json', '.png', '@2x.json', '@2x.png']) urls.push(style.sprite + s)
     if (style.glyphs) {

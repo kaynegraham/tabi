@@ -5,15 +5,12 @@ import '@fontsource-variable/fraunces'
 import './index.css'
 import { registerSW } from 'virtual:pwa-register'
 import { isConfigured } from './config'
+import { applySavedTheme } from './lib/theme'
 
 // with autoUpdate this also reloads the page once a new version has been installed
 registerSW({ immediate: true })
 
-try {
-  if (localStorage.getItem('tabi:theme') === 'light') document.documentElement.classList.add('light')
-} catch {
-  // storage unavailable
-}
+applySavedTheme()
 
 const root = createRoot(document.getElementById('root')!)
 

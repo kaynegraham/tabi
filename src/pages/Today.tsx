@@ -26,8 +26,6 @@ import { useRate } from '../lib/fx'
 import { distanceKm, fmtDistance, type Coords } from '../lib/geo'
 import type { Idea, Train } from '../types'
 
-const hero = { background: 'linear-gradient(135deg, var(--accent), var(--accent-2))', boxShadow: '0 24px 50px -24px color-mix(in srgb, var(--accent) 80%, transparent)' }
-
 export default function Today() {
   const { trip, ideas, days, today, cityOn, staysOn, weatherOn, flights, trains, pack, money } = useTrip()
   const [booking, setBooking] = useState<Train | null>(null)
@@ -68,6 +66,8 @@ export default function Today() {
   const plan = itemsOn(ideas, today)
   const doneCount = plan.filter((i) => i.done).length
   const w = weatherOn(today)
+  // the weekday in the local language, when the destination pack has one (土曜日 in Japan)
+  const localDay = pack?.phrases ? new Intl.DateTimeFormat(pack.phrases.speech, { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${today}T12:00:00Z`)) : ''
   const hello = pack?.greeting?.(Number(new Intl.DateTimeFormat('en-GB', { timeZone: trip.timezone, hour: '2-digit', hour12: false }).format(new Date())) % 24)
   const nearby = unscheduled
     .filter((i) => !city || i.city === city)
@@ -83,50 +83,46 @@ export default function Today() {
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10">
       <div className="flex flex-col gap-8">
-        <div className="relative overflow-hidden rounded-[2rem] p-6 text-white lg:p-8" style={hero}>
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <div className="text-sm font-semibold tracking-[0.14em] uppercase opacity-80">Day</div>
-              <div className="display text-7xl leading-none font-semibold lg:text-8xl">
-                {dayNo}
-                <span className="text-3xl font-medium opacity-70 lg:text-4xl"> / {days.length}</span>
-              </div>
-            </div>
-            {city && <span className="rounded-full bg-black/25 px-4 py-1.5 text-sm font-semibold backdrop-blur">{city}</span>}
+        <section className="relative" aria-label={`Day ${dayNo} of ${days.length}`}>
+          <div className="flex items-baseline justify-between gap-3 text-sm text-muted">
+            <span className="kicker">{localDay ? <span className="kanji text-sm normal-case tracking-normal">{localDay}</span> : 'Day'}</span>
+            {city && <span className="text-fg">{city}</span>}
           </div>
-          <div className="mt-3 flex items-center gap-3 text-sm">
-            {hello && (
-              <span title={`${hello.reading}, ${hello.meaning}`}>
-                <b className="text-base">{hello.text}</b> <span className="opacity-80">{hello.reading}</span>
-              </span>
-            )}
+          <div className="mt-1 flex items-end gap-3">
+            <span className="display text-[8.5rem] leading-[0.82] lg:text-[10rem]">{dayNo}</span>
+            <span className="pb-3">
+              <span className="display block text-3xl text-muted">of {days.length}</span>
+              {hello && (
+                <span className="mt-1 block text-sm text-muted" title={`${hello.reading}, ${hello.meaning}`}>
+                  <span className="kanji text-fg">{hello.text}</span> {hello.reading}
+                </span>
+              )}
+            </span>
+          </div>
+          {plan.length > 0 && doneCount === plan.length && (
+            <span className="kanji absolute top-6 right-0 flex h-14 w-14 rotate-[-8deg] items-center justify-center rounded-md border-2 border-accent text-2xl text-accent" title="All done today">
+              完
+            </span>
+          )}
+          <div className="mt-5 h-px bg-line">
+            <div className="h-px bg-accent" style={{ width: `${(dayNo / days.length) * 100}%` }} />
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
+            {w && <WeatherChip w={w} className="text-sm" />}
+            {w?.wet && <span>Rain likely</span>}
             {TodaySheet && (
-              <button className="rounded-full bg-black/25 px-3 py-1 text-xs font-semibold backdrop-blur" onClick={() => setSlip(true)}>
+              <button className="chip min-h-8" onClick={() => setSlip(true)}>
                 {pack!.todayButton!.label}
               </button>
             )}
           </div>
-          {plan.length > 0 && doneCount === plan.length && (
-            <span className="absolute right-5 bottom-5 flex h-16 w-16 rotate-[-12deg] items-center justify-center rounded-lg border-4 border-white/90 text-3xl font-bold text-white/95 [text-shadow:0_0_1px_#fff]" title="All done today">
-              完
-            </span>
-          )}
-          <div className="mt-6 h-1.5 overflow-hidden rounded-full bg-black/25">
-            <div className="h-full rounded-full bg-white" style={{ width: `${(dayNo / days.length) * 100}%` }} />
-          </div>
-          {w && (
-            <div className="mt-4 flex items-center gap-3">
-              <WeatherChip w={w} className="text-sm" />
-              {w.wet && <span className="rounded-full bg-black/25 px-3 py-1 text-xs font-semibold">Rain likely</span>}
-            </div>
-          )}
           {stays.map((st) => (
-            <div key={st.id} className="mt-3 flex items-center gap-2 text-sm opacity-90">
-              <StayLink name={st.accommodation!} icon="h-4 w-4" className="font-semibold underline-offset-2 hover:underline lg:hover:text-white" />
-              {st.address && <span className="min-w-0 truncate">{st.address}</span>}
+            <div key={st.id} className="mt-3 flex items-center gap-2 text-sm">
+              <StayLink name={st.accommodation!} icon="h-4 w-4" className="font-medium underline-offset-2 hover:underline" />
+              {st.address && <span className="min-w-0 truncate text-muted">{st.address}</span>}
             </div>
           ))}
-        </div>
+        </section>
 
         <TravellingWith />
 

@@ -86,7 +86,7 @@ export default function DatePicker({
               className={`aspect-square rounded-2xl text-base font-medium transition active:scale-90 disabled:opacity-25 ${
                 on ? 'text-accent-fg' : date === today ? 'border border-accent/60' : 'lg:hover:bg-surface2'
               }`}
-              style={on ? { background: 'linear-gradient(135deg, var(--accent), var(--accent-2))' } : undefined}
+              style={on ? { background: 'var(--fg)', color: 'var(--bg)' } : undefined}
               onClick={() => {
                 onPick(date)
                 onClose()

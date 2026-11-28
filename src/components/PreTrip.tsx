@@ -20,11 +20,6 @@ import IdeaForm from './IdeaForm'
 import IdeaThumb from './IdeaThumb'
 import type { Idea } from '../types'
 
-const hero = {
-  background: 'linear-gradient(135deg, var(--accent), var(--accent-2))',
-  boxShadow: '0 24px 50px -24px color-mix(in srgb, var(--accent) 80%, transparent)',
-}
-
 export default function PreTrip() {
   const { trip, ideas, days, flights, stops, stopsFull, stopOn, cityOn } = useTrip()
   const upcoming = flights.find((f) => depInstant(f) > Date.now())
@@ -70,16 +65,14 @@ export default function PreTrip() {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-8">
       <div className="flex min-w-0 flex-col gap-6">
         {/* countdown */}
-        <div className="relative overflow-hidden rounded-[2rem] p-6 text-white lg:p-8" style={hero}>
-          <div className="pointer-events-none absolute -top-16 -right-16 h-64 w-64 animate-[orb-drift_9s_ease-in-out_infinite] rounded-full bg-white/15 blur-sm" />
-          <div className="pointer-events-none absolute -right-4 top-10 h-28 w-28 animate-[orb-drift_7s_ease-in-out_infinite] rounded-full bg-white/20" />
+        <div className="hero relative overflow-hidden p-6 lg:p-8">
           <div className="relative">
             <div className="mb-5 flex gap-2">
-              <button className={`rounded-full px-4 py-1.5 text-xs font-semibold tracking-wide transition ${!flightMode ? 'bg-white text-black' : 'bg-black/20'}`} onClick={() => setMode('trip')}>
+              <button className={`rounded-full px-4 py-1.5 text-xs font-semibold tracking-wide transition ${!flightMode ? 'bg-fg text-bg' : 'bg-fg/[0.07]'}`} onClick={() => setMode('trip')}>
                 Trip starts
               </button>
               {upcoming && (
-                <button className={`rounded-full px-4 py-1.5 text-xs font-semibold tracking-wide transition ${flightMode ? 'bg-white text-black' : 'bg-black/20'}`} onClick={() => setMode('flight')}>
+                <button className={`rounded-full px-4 py-1.5 text-xs font-semibold tracking-wide transition ${flightMode ? 'bg-fg text-bg' : 'bg-fg/[0.07]'}`} onClick={() => setMode('flight')}>
                   Your flight
                 </button>
               )}
@@ -93,7 +86,7 @@ export default function PreTrip() {
                 ? `Departs ${fmtDay((depAt(upcoming!) ?? upcoming!.date).slice(0, 10))}${depAt(upcoming!) ? ` at ${clock(depAt(upcoming!))}` : ''}${upcoming!.fromCity ? `, ${upcoming!.fromCity} time` : ''}`
                 : `Starts ${fmtDay(trip.startDate)} · ${days.length} days · ${segments.map((g) => g.city).filter((c, i, a) => a.indexOf(c) === i).join(', ') || 'route not set yet'}`}
             </p>
-            <button className="mt-3 rounded-full bg-black/20 px-3.5 py-1.5 text-xs font-semibold" onClick={() => setEditingTrip(true)}>
+            <button className="mt-3 rounded-full bg-fg/[0.07] px-3.5 py-1.5 text-xs font-semibold" onClick={() => setEditingTrip(true)}>
               Edit dates
             </button>
           </div>

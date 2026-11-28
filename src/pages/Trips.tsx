@@ -14,12 +14,12 @@ import Avatar from '../components/Avatar'
 import { deleteAccount } from '../lib/account'
 import Season, { currentSeason, seasonOn, setSeason } from '../components/Season'
 import { toast } from '../lib/toast'
+import { toggleTheme } from '../lib/theme'
 import { COUNTRIES, CURRENCIES, country, flag, homeCountry } from '../destinations/countries'
+import { countryCode } from '../destinations'
 
 const COUNTRIES_BY_NAME = [...COUNTRIES].sort((a, b) => a.name.localeCompare(b.name))
 import type { Trip } from '../types'
-
-const hue = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 11)
 
 function status(t: Trip) {
   const today = todayIn(t.timezone)
@@ -54,14 +54,7 @@ export default function Trips() {
     )
   }, [user])
 
-  const toggleTheme = () => {
-    const light = document.documentElement.classList.toggle('light')
-    try {
-      localStorage.setItem('tabi:theme', light ? 'light' : 'dark')
-    } catch {
-      // storage unavailable
-    }
-  }
+
 
   const name = displayName(user!)
 
@@ -85,7 +78,7 @@ export default function Trips() {
 
       <section className="mt-6 mb-8 lg:mt-12 lg:mb-10">
         <p className="text-muted">G'day, {name.split(' ')[0]}</p>
-        <h1 className="display text-4xl font-semibold lg:text-6xl">{user!.isAnonymous ? 'Example trips' : 'Your trips'}</h1>
+        <h1 className="display text-[2.8rem] leading-none lg:text-6xl">{user!.isAnonymous ? 'Example trips' : 'Your trips'}</h1>
       </section>
 
       {trips === null ? (
@@ -95,38 +88,36 @@ export default function Trips() {
           ))}
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid border-t border-line sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-3">
           {trips.map((t) => {
             const s = status(t)
-            const h = hue(t.name)
+            const code = countryCode(t)
             return (
-              <Link key={t.id} to={`/t/${t.id}`} className="card group overflow-hidden transition active:scale-[0.98] lg:hover:-translate-y-1">
-                <div
-                  className={`relative p-4 ${t.coverUrl ? 'h-36' : 'h-24'}`}
-                  style={
-                    t.coverUrl
-                      ? { background: `linear-gradient(to top, rgba(0,0,0,.55), rgba(0,0,0,.05) 60%), url(${t.coverUrl}) center / cover` }
-                      : { background: `linear-gradient(135deg, hsl(${h} 70% 48%), hsl(${(h + 45) % 360} 80% 42%))` }
-                  }
-                >
-                  <span className={`inline-flex items-center gap-1.5 rounded-full bg-black/30 px-3 py-1 text-xs font-semibold text-white backdrop-blur ${s.live ? 'ring-1 ring-white/60' : ''}`}>
-                    {s.live && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />}
+              <Link key={t.id} to={`/t/${t.id}`} className="group flex items-center gap-4 border-b border-line py-5 transition active:opacity-70">
+                <span className="min-w-0 flex-1">
+                  <span className={`kicker flex items-center gap-2 ${s.live ? 'text-accent' : ''}`}>
+                    {s.live && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />}
                     {s.label}
                   </span>
-                </div>
-                <div className="p-4">
-                  <h2 className="display text-2xl font-semibold">{t.name}</h2>
-                  <p className="mt-1 text-sm text-muted">
+                  <span className="display mt-1.5 block text-[1.9rem] leading-tight lg:group-hover:underline lg:group-hover:decoration-1 lg:group-hover:underline-offset-4">{t.name}</span>
+                  <span className="mt-1 block text-sm text-muted">
                     {fmtRange(t.startDate, t.endDate)} · {t.memberIds.length} {t.memberIds.length === 1 ? 'person' : 'people'}
-                  </p>
-                </div>
+                  </span>
+                </span>
+                {t.coverUrl ? (
+                  <img src={t.coverUrl} alt="" className="h-16 w-16 shrink-0 rounded-xl object-cover opacity-90" loading="lazy" />
+                ) : (
+                  <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-line text-2xl" aria-hidden>
+                    {code ? flag(code) : '🧭'}
+                  </span>
+                )}
               </Link>
             )
           })}
 
           {!user!.isAnonymous && (
             <button
-              className="card flex min-h-44 flex-col items-center justify-center gap-2 border-dashed text-muted transition active:scale-[0.98] lg:hover:text-fg"
+              className="flex items-center gap-4 border-b border-line py-5 text-left text-muted transition active:opacity-70 lg:hover:text-fg"
               onClick={() => setCreating(true)}
             >
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-surface2">

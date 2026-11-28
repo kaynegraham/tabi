@@ -17,11 +17,6 @@ import Icon from './Icon'
 import Sheet from './Sheet'
 import type { Idea, Photo } from '../types'
 
-const hero = {
-  background: 'linear-gradient(135deg, var(--accent), var(--accent-2))',
-  boxShadow: '0 24px 50px -24px color-mix(in srgb, var(--accent) 80%, transparent)',
-}
-
 // A different line for each trip, so it does not feel like a form letter.
 const CONSOLATIONS = [
   'The best part of a trip is that it makes you start planning the next one.',
@@ -79,12 +74,12 @@ export default function TripOver() {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6 lg:mx-0">
-      <div className="relative overflow-hidden rounded-[2rem] p-6 text-white lg:p-8" style={hero}>
+      <div className="hero relative overflow-hidden p-6 lg:p-8">
         <div className="text-xs font-semibold tracking-[0.16em] uppercase opacity-85">{since <= 1 ? 'Welcome home' : `${since} days ago`}</div>
         <h2 className="display mt-2 text-4xl leading-tight font-semibold lg:text-5xl">That is a wrap on {trip.name}</h2>
         <p className="mt-2 text-lg opacity-90">{fmtRange(trip.startDate, trip.endDate)}</p>
         <p className="mt-4 max-w-md text-base opacity-95">{line}</p>
-        <button className="btn mt-5 min-h-12 border-0 bg-white font-semibold text-black" onClick={() => setPlanning(true)}>
+        <button className="btn btn-primary mt-5 min-h-12" onClick={() => setPlanning(true)}>
           <Icon name="plus" className="h-5 w-5" /> Start planning the next one
         </button>
       </div>

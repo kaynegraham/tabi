@@ -61,7 +61,9 @@ export default function Login() {
   return (
     <main className="min-h-dvh lg:grid lg:grid-cols-[1.1fr_1fr]">
       <aside className="relative hidden overflow-hidden border-r border-line lg:flex lg:flex-col lg:justify-between lg:p-14">
-        <div className="pointer-events-none absolute -right-32 -top-32 h-[34rem] w-[34rem] rounded-full opacity-30 blur-3xl" style={{ background: 'linear-gradient(135deg, var(--accent), var(--accent-2))' }} />
+        <div className="kanji pointer-events-none absolute -right-10 -bottom-24 text-[26rem] leading-none text-fg/[0.05] select-none" aria-hidden>
+          旅
+        </div>
         <div className="relative flex items-center gap-3">
           <Logo size={44} />
           <span className="display text-3xl font-semibold">Tabi</span>
@@ -90,12 +92,18 @@ export default function Login() {
       </aside>
 
       <main className="relative flex min-h-dvh flex-col justify-center px-6 py-10 pt-[calc(2.5rem+env(safe-area-inset-top))]">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-64 opacity-60 lg:hidden" style={{ background: 'radial-gradient(60% 100% at 50% 0%, color-mix(in srgb, var(--accent) 30%, transparent), transparent)' }} />
         <div className="relative mx-auto w-full max-w-sm">
-          <div className="mb-8 lg:hidden">
-            <Logo size={56} />
-            <h1 className="display mt-5 text-5xl font-semibold">Tabi</h1>
-            <p className="mt-2 text-lg text-muted">Plan trips together. Add ideas now, pick days later.</p>
+          <div className="mb-10 lg:hidden">
+            <div className="flex items-end gap-4">
+              <span className="kanji text-[7.5rem] leading-[0.8] text-fg" aria-hidden>
+                旅
+              </span>
+              <span className="pb-1">
+                <h1 className="display text-5xl leading-none">Tabi</h1>
+                <span className="kicker mt-2 block">a journey, planned together</span>
+              </span>
+            </div>
+            <p className="mt-8 text-lg leading-snug text-muted">Collect ideas with your friends now. Decide the days later. Use it on the street, even offline.</p>
           </div>
           <div className="mb-8 hidden lg:block">
             <h2 className="display text-4xl font-semibold">{creating && mode === 'password' ? 'Create account' : 'Welcome'}</h2>
