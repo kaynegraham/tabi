@@ -10,6 +10,7 @@ import { scheduleIdea } from '../lib/db'
 import { findStay } from '../lib/places'
 import { locateIdeas } from '../lib/locate'
 import { loadSatellite, loadStyle, type MapKind, type MapTheme } from '../lib/mapStyle'
+import { useDark } from '../lib/theme'
 import { mapsLink, searchUrl } from '../lib/maps'
 import { useOnline } from '../lib/useOnline'
 import { usePhotos } from '../lib/usePhotos'
@@ -35,16 +36,7 @@ const small = typeof window !== 'undefined' && window.innerWidth < 640
 const pinSize = small ? { must: 38, keen: 31, maybe: 25 } : { must: 46, keen: 36, maybe: 28 }
 const KIND_KEY = 'tabi:map-kind'
 
-const useTheme = (): MapTheme => {
-  const read = () => (document.documentElement.classList.contains('light') ? 'light' : 'dark')
-  const [theme, setTheme] = useState<MapTheme>(read)
-  useEffect(() => {
-    const o = new MutationObserver(() => setTheme(read()))
-    o.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-    return () => o.disconnect()
-  }, [])
-  return theme
-}
+const useTheme = (): MapTheme => (useDark() ? 'dark' : 'light')
 
 const node = (html: string, css: string) => {
   const d = document.createElement('div')
@@ -100,7 +92,7 @@ export default function MapPage() {
   const [locating, setLocating] = useState('')
   const { photos } = usePhotos(trip.id, withPhotos)
 
-  const kind: MapKind = online ? kindPref : 'map'
+  const kind: MapKind = online || kindPref !== 'satellite' ? kindPref : 'map'
   const styleKey = `${kind}:${theme}:${online}`
 
   const pinned = useMemo(() => ideas.filter((i) => i.lat !== undefined && i.lon !== undefined), [ideas])
@@ -150,7 +142,7 @@ export default function MapPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stayKey])
 
-  const styleFor = useCallback((k: MapKind, t: MapTheme, on: boolean) => (k === 'satellite' ? loadSatellite(!on) : loadStyle(t, !on)), [])
+  const styleFor = useCallback((k: MapKind, t: MapTheme, on: boolean) => (k === 'satellite' ? loadSatellite(!on) : loadStyle(k === 'street' ? 'street' : t, !on)), [])
 
   // the path layer lives in the style, so it is put back whenever the style changes
   const drawRoute = useCallback(() => {
@@ -320,7 +312,7 @@ export default function MapPage() {
         z: on ? 6 : i.priority === 'must' ? 4 : i.priority === 'keen' ? 3 : 2,
       })
     })
-    const light = kind === 'map'
+    const light = kind !== 'satellite'
     const named = pickLabels(m, specs, bubbles, zoom)
     specs.forEach((sp) => {
       const e = put(sp.key, JSON.stringify([sp.title, sp.icon, sp.color, sp.size, sp.on, sp.done, sp.hotel, light]), () => makePin(sp, named.has(sp.key), light), sp, sp.onClick, sp.z, 'bottom')
@@ -420,7 +412,7 @@ export default function MapPage() {
     toast(n ? `Found ${n} ${n === 1 ? 'location' : 'locations'}` : 'No matches found. Add places from search or Discover instead.', n ? 'ok' : 'error')
   }
 
-  const pill = (on: boolean) => `min-h-8 rounded-lg px-2.5 text-xs font-semibold transition lg:min-h-9 lg:rounded-xl lg:px-3 lg:text-sm ${on ? 'bg-accent text-accent-fg' : 'text-fg'}`
+  const pill = (on: boolean) => `min-h-8 rounded-lg px-2.5 text-xs font-semibold transition lg:min-h-9 lg:rounded-xl lg:px-3 lg:text-sm ${on ? 'bg-fg text-bg' : 'text-fg'}`
 
   return (
     <div className="flex flex-col gap-3">
@@ -471,8 +463,11 @@ export default function MapPage() {
         <div ref={box} className="h-[68dvh] overflow-hidden rounded-3xl border border-line bg-surface2 lg:h-[calc(100dvh-14rem)]" />
 
         <div className="glass absolute top-2.5 left-2.5 flex gap-0.5 rounded-xl border border-line p-0.5 lg:top-3 lg:left-3 lg:gap-1 lg:rounded-2xl lg:p-1">
-          <button className={pill(kind === 'map')} onClick={() => choose('map')}>
-            Map
+          <button className={pill(kind === 'map')} onClick={() => choose('map')} aria-pressed={kind === 'map'}>
+            {theme === 'dark' ? 'Ink' : 'Paper'}
+          </button>
+          <button className={pill(kind === 'street')} onClick={() => choose('street')} aria-pressed={kind === 'street'}>
+            Street
           </button>
           <button className={`${pill(kind === 'satellite')} disabled:opacity-40`} disabled={!online} onClick={() => choose('satellite')}>
             Satellite

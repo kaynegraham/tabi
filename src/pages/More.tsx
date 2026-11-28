@@ -16,18 +16,20 @@ export default function More() {
   const { trip, pack, country } = useTrip()
   const tools = tripPages({ pack, country }).filter((p) => !p.tab)
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid border-t border-line md:grid-cols-2 md:gap-x-10">
       {tools.map((t) => (
-        <Link key={t.to} to={`/t/${trip.id}/${t.to}`} className="card flex items-start gap-4 p-5 transition active:scale-[0.99] lg:hover:-translate-y-0.5">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent/12 text-2xl">{t.emoji}</span>
-          <span className="min-w-0 flex-1">
-            <span className="display block text-xl font-semibold">{t.title}</span>
-            <span className="block text-sm text-muted">{t.text}</span>
+        <Link key={t.to} to={`/t/${trip.id}/${t.to}`} className="group flex items-start gap-4 border-b border-line py-4 transition active:opacity-70">
+          <span className="kanji w-9 shrink-0 pt-0.5 text-center text-[1.6rem] leading-none text-muted transition group-hover:text-accent" aria-hidden>
+            {t.kanji}
           </span>
-          <Icon name="arrow" className="mt-1 h-5 w-5 text-muted" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[17px] font-medium">{t.title}</span>
+            <span className="mt-0.5 block text-sm leading-snug text-muted">{t.text}</span>
+          </span>
+          <Icon name="arrow" className="mt-1 h-4 w-4 shrink-0 text-muted" />
         </Link>
       ))}
-      <div className="col-span-full mt-2 flex items-center justify-between gap-3 rounded-2xl border border-line p-4 text-sm text-muted">
+      <div className="col-span-full mt-6 flex items-center justify-between gap-3 text-sm text-muted">
         <span>Version {__BUILD__}</span>
         <button className="btn btn-sm" onClick={refreshApp}>
           Check for update

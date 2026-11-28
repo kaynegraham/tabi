@@ -182,7 +182,7 @@ function Cell({ date, inTrip, selected, desktop, onSelect }: { date: string; inT
     >
       <span className="absolute inset-x-0 top-0 h-1" style={{ background: cityColor(city, city ? 1 : 0.2) }} />
       <div className="mt-0.5 flex items-start justify-between gap-1">
-        <span className={`flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-sm font-bold ${isToday ? 'text-white' : ''}`} style={isToday ? { background: 'linear-gradient(135deg, var(--accent), var(--accent-2))' } : undefined}>
+        <span className={`flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-sm font-bold ${isToday ? 'bg-fg text-bg' : ''}`}>
           {+date.slice(8, 10)}
         </span>
         {desktop ? (

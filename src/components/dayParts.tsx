@@ -171,7 +171,7 @@ export function DayCard({ day, refEl, className = '' }: { day: string; refEl?: R
       <div className="mb-3 flex items-center gap-3">
         <span
           className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-2xl leading-none ${isToday ? 'text-white' : 'bg-surface2'}`}
-          style={isToday ? { background: 'linear-gradient(135deg, var(--accent), var(--accent-2))' } : undefined}
+          style={isToday ? { background: 'var(--fg)', color: 'var(--bg)' } : undefined}
         >
           <span className="text-[9px] font-bold tracking-widest opacity-70">DAY</span>
           <span className="display text-xl font-semibold">{diffDays(trip.startDate, day) + 1}</span>

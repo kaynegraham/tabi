@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import maplibregl from '../lib/maplibre'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { loadStyle } from '../lib/mapStyle'
+import { isDark } from '../lib/theme'
 import { useOnline } from '../lib/useOnline'
 import { fmtDay } from '../lib/dates'
 import type { Photo } from '../types'
@@ -29,7 +30,7 @@ export default function PhotoMap({ photos, onOpen }: { photos: Photo[]; onOpen: 
   useEffect(() => {
     if (!all.length || !box.current) return
     let gone = false
-    const dark = matchMedia('(prefers-color-scheme: dark)').matches
+    const dark = isDark()
     loadStyle(dark ? 'dark' : 'light', !online)
       .then((style) => {
         if (gone || !box.current) return
