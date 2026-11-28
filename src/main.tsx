@@ -4,13 +4,26 @@ import '@fontsource-variable/inter'
 import '@fontsource-variable/fraunces'
 import './index.css'
 import { registerSW } from 'virtual:pwa-register'
-import { isConfigured } from './config'
+import { analytics, isConfigured } from './config'
 import { applySavedTheme } from './lib/theme'
 
 // with autoUpdate this also reloads the page once a new version has been installed
 registerSW({ immediate: true })
 
 applySavedTheme()
+
+// Page counts only, from Vercel Web Analytics (no cookies). Trip, share and invite codes are taken out of the address
+// before anything is sent.
+if (analytics) {
+  type Va = (...args: unknown[]) => void
+  const w = window as Window & { va?: Va; vaq?: unknown[] }
+  w.va = (...args: unknown[]) => (w.vaq = w.vaq ?? []).push(args)
+  w.va('beforeSend', (e: { url: string }) => ({ ...e, url: e.url.replace(/\/(t|s|join)\/[^/?#]+/, '/$1/[id]').replace(/[?#].*$/, '') }))
+  const script = document.createElement('script')
+  script.src = '/_vercel/insights/script.js'
+  script.defer = true
+  document.head.appendChild(script)
+}
 
 const root = createRoot(document.getElementById('root')!)
 

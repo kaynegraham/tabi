@@ -54,7 +54,7 @@ export default defineConfig(({ mode }) => {
       },
       workbox: {
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/__\//, /^\/api\//],
+        navigateFallbackDenylist: [/^\/__\//, /^\/api\//, /^\/_vercel\//, /\.(xml|txt)$/],
         // the Latin fonts are part of the app shell; the other scripts download only if a page needs them
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}', 'assets/*-latin-wght-normal-*.woff2'],
         // The HEIC decoder is 3 MB and only needed when a HEIC photo is added in a browser that cannot show it, so it

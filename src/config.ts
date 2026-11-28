@@ -10,6 +10,7 @@ interface RuntimeEnv {
   operatorName?: string
   appUrl?: string
   repoUrl?: string
+  analytics?: string
   plugins?: { ai: boolean; flights: boolean; photos: boolean; google: boolean; discover: boolean }
 }
 
@@ -51,6 +52,9 @@ export const plugins = rt.plugins ?? { ai: true, flights: true, photos: true, go
 
 // The main address of this copy, used for links in emails so www and the bare domain do not split sign-ins.
 export const appUrl = env(rt.appUrl) ?? env(import.meta.env.VITE_APP_URL) ?? (typeof window !== 'undefined' ? window.location.origin : 'https://tabi.com.au')
+
+// Cookie-free page counts from Vercel Web Analytics. Off unless ANALYTICS=vercel.
+export const analytics = env(rt.analytics) === 'vercel' || flag(import.meta.env.VITE_ANALYTICS === 'vercel')
 
 export const repoUrl = env(rt.repoUrl) ?? 'https://github.com/kaynegraham/tabi'
 

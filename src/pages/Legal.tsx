@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { contactEmail, operatorName, plugins } from '../config'
+import { analytics, contactEmail, operatorName, plugins } from '../config'
 import Logo from '../components/Logo'
 
 const UPDATED = '19 November 2026'
@@ -47,6 +47,7 @@ export default function Legal({ kind }: { kind: 'privacy' | 'terms' }) {
 
           <Section title="Cookies and storage">
             <p>Tabi sets no advertising or analytics cookies. It keeps your sign-in and a copy of your trips in your browser's own storage so the app works offline. Clearing site data removes them.</p>
+            {analytics && <p>To see which pages get used, this copy counts page views with Vercel Web Analytics. It uses no cookies and does not identify you, and trip, share and invite codes are removed from addresses before they are counted.</p>}
           </Section>
 
           <Section title="Who runs this">

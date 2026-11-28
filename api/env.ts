@@ -21,6 +21,7 @@ export function publicEnv() {
     operatorName: pick('OPERATOR_NAME', 'VITE_OPERATOR_NAME'),
     appUrl: pick('APP_URL', 'VITE_APP_URL'),
     repoUrl: pick('REPO_URL') || 'https://github.com/kaynegraham/tabi',
+    analytics: pick('ANALYTICS'),
   }
 }
 
