@@ -16,7 +16,7 @@ export default function Trains() {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4 lg:mx-0">
-      <button className="guest-hide btn btn-primary min-h-12" onClick={() => setEditing('new')}>
+      <button className="btn btn-primary min-h-12" onClick={() => setEditing('new')}>
         <Icon name="plus" className="h-5 w-5" /> Add a train, bus or booking
       </button>
 

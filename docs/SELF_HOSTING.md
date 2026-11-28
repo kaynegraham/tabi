@@ -65,7 +65,7 @@ docker run -d --name tabi --env-file .env -p 3000:3000 --restart unless-stopped 
 2. Before the first deploy, open **Environment Variables** and add every line from your `.env` (name on the left, value on the right). Apply them to Production, and to Preview if you use preview deployments.
 3. Deploy. Vercel gives you a `*.vercel.app` address; add your own domain under **Settings > Domains** if you have one.
 
-**Preview deployments.** Vercel builds a preview for every branch and pull request, and by default previews get the same variables as production, so they would read and write your real trips. Either give the Preview environment its own Firebase project (a second set of `FIREBASE_*` values and its own service account), or set `DEMO_MODE=true` for Preview so previews are read-only. Also add the preview domain to Authorized domains only if you want to sign in on previews.
+**Preview deployments.** Vercel builds a preview for every branch and pull request, and by default previews get the same variables as production, so they would read and write your real trips. Either give the Preview environment its own Firebase project (a second set of `FIREBASE_*` values and its own service account), or set `DEMO_MODE=true` for Preview so previews only offer the demo. Also add the preview domain to Authorized domains only if you want to sign in on previews.
 
 **Moving to a new domain.** In Vercel, add the new domain, then open the old one under **Settings > Domains**, choose **Edit**, and set it to redirect to the new domain with a 308 (permanent) redirect. With Docker behind Caddy, a block like `old.example.com { redir https://new.example.com{uri} permanent }` does the same. Keep the old domain in Firebase Authorized domains until everyone has the new address, then update `APP_URL`.
 
@@ -136,20 +136,8 @@ Then run `docker compose up -d --build`, or let Vercel redeploy.
 
 **Photos fail to upload with full-size storage on.** The R2 bucket needs a CORS rule that allows `GET` and `PUT` from your site's address and exposes the `ETag` header.
 
-## Running a public demo
+## The demo
 
-There are two ways. To add "Try the demo" next to normal sign-up on your own copy, enable **Anonymous** sign-in as well, seed the trips (step 3 below) and set `DEMO_BUTTON=true`. For a copy that is only a demo:
+"Try the demo" sits under the sign-in form and opens three example trips. They live only in the visitor's browser: there is no sign-in, nothing is saved to your Firebase project, and it all disappears when they leave. There is nothing to set up. To hide the button, set `DEMO_BUTTON=false`.
 
-Use a separate Firebase project for this, never the one with your real trips.
-
-1. In that project, enable only **Anonymous** under Authentication > Sign-in method.
-2. Set `DEMO_MODE=true`.
-3. Seed the example trips:
-
-   ```bash
-   npm run seed:demo -- --project <demo-project-id>
-   ```
-
-   Run the same command again to reset the demo whenever you like.
-
-Guests can browse the example trips but cannot change anything, and they cannot use the AI, flight or photo storage features.
+For a copy that is only the demo, with no sign-up, set `DEMO_MODE=true`.

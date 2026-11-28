@@ -45,9 +45,6 @@ beforeEach(async () => {
     await setDoc(doc(db, 'trips', 'alice-trip'), trip('alice'))
     await setDoc(doc(db, 'invites', 'code-alice'), { tripId: 'alice-trip', tripName: 'Test trip', ownerId: 'alice' })
     await setDoc(doc(db, 'trips', 'alice-trip', 'ideas', 'i1'), idea)
-    await setDoc(doc(db, 'trips', 'demo-japan'), trip('seed', { memberIds: [], demo: true, inviteCode: 'none' }))
-    await setDoc(doc(db, 'trips', 'demo-japan', 'ideas', 'd1'), idea)
-    await setDoc(doc(db, 'trips', 'demo-japan', 'members', 'seed'), { name: 'Mia' })
     await setDoc(doc(db, 'settings', 'plugins'), { aiKey: 'secret' })
     await setDoc(doc(db, 'settings', 'public'), { ai: true })
     await setDoc(doc(db, 'shares', 'tok'), { ownerId: 'alice', tripId: 'alice-trip', updatedAt: 1, data: {} })
@@ -57,7 +54,6 @@ beforeEach(async () => {
 describe('signed out', () => {
   it('cannot read or create trips', async () => {
     await assertFails(getDoc(doc(nobody(), 'trips', 'alice-trip')))
-    await assertFails(getDoc(doc(nobody(), 'trips', 'demo-japan')))
     await assertFails(setDoc(doc(nobody(), 'trips', 'x'), trip('alice')))
   })
 
@@ -67,35 +63,18 @@ describe('signed out', () => {
   })
 })
 
-describe('demo guest', () => {
-  it('can read demo trips and their contents', async () => {
+describe('anonymous tokens', () => {
+  it('can read and write nothing, even a trip that lists them', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'trips', 'anon-trip'), trip('alice', { memberIds: ['alice', 'guest'], inviteCode: 'none' }))
+    })
     const db = guest()
-    await assertSucceeds(getDoc(doc(db, 'trips', 'demo-japan')))
-    await assertSucceeds(getDocs(query(collection(db, 'trips'), where('demo', '==', true))))
-    await assertSucceeds(getDocs(collection(db, 'trips', 'demo-japan', 'ideas')))
-    await assertSucceeds(getDocs(collection(db, 'trips', 'demo-japan', 'members')))
-  })
-
-  it('cannot read anyone else\'s trip', async () => {
-    await assertFails(getDoc(doc(guest(), 'trips', 'alice-trip')))
-    await assertFails(getDocs(collection(guest(), 'trips', 'alice-trip', 'ideas')))
-    await assertFails(getDocs(collection(guest(), 'trips')))
-  })
-
-  it('cannot write anywhere', async () => {
-    const db = guest()
-    await assertFails(setDoc(doc(db, 'trips', 'demo-japan', 'ideas', 'new'), idea))
-    await assertFails(updateDoc(doc(db, 'trips', 'demo-japan', 'ideas', 'd1'), { done: true }))
-    await assertFails(deleteDoc(doc(db, 'trips', 'demo-japan', 'ideas', 'd1')))
-    await assertFails(updateDoc(doc(db, 'trips', 'demo-japan'), { name: 'Mine now' }))
-    await assertFails(deleteDoc(doc(db, 'trips', 'demo-japan')))
+    await assertFails(getDoc(doc(db, 'trips', 'anon-trip')))
+    await assertFails(getDocs(collection(db, 'trips', 'anon-trip', 'ideas')))
+    await assertFails(setDoc(doc(db, 'trips', 'anon-trip', 'ideas', 'new'), idea))
     await assertFails(setDoc(doc(db, 'trips', 'guest-trip'), trip('guest')))
     await assertFails(setDoc(doc(db, 'users', 'guest'), { name: 'Guest' }))
-    await assertFails(setDoc(doc(db, 'trips', 'demo-japan', 'members', 'guest'), { name: 'Guest' }))
-  })
-
-  it('cannot join a trip with its invite', async () => {
-    await assertFails(updateDoc(doc(guest(), 'trips', 'alice-trip'), { memberIds: ['alice', 'guest'] }))
+    await assertFails(updateDoc(doc(db, 'trips', 'alice-trip'), { memberIds: ['alice', 'guest'] }))
   })
 })
 
@@ -129,9 +108,20 @@ describe('signed-in users', () => {
     await assertFails(setDoc(doc(user('bob'), 'invites', 'code-alice-2'), { tripId: 'alice-trip', tripName: 'x', ownerId: 'bob' }))
   })
 
-  it('cannot mark a trip as a demo', async () => {
-    await assertFails(setDoc(doc(user('carol'), 'trips', 'carol-trip'), trip('carol', { demo: true })))
-    await assertFails(updateDoc(doc(user('alice'), 'trips', 'alice-trip'), { demo: true }))
+  it('rejects bad dates, amounts and budgets', async () => {
+    const alice = user('alice')
+    await assertFails(updateDoc(doc(alice, 'trips', 'alice-trip'), { endDate: '2027-03-01' }))
+    await assertFails(updateDoc(doc(alice, 'trips', 'alice-trip'), { startDate: '1/4/2027' }))
+    await assertFails(updateDoc(doc(alice, 'trips', 'alice-trip'), { budgetAud: -5 }))
+    await assertSucceeds(updateDoc(doc(alice, 'trips', 'alice-trip'), { budgetAud: 5000, endDate: '2027-04-01' }))
+    const spend = { title: 'Ramen', amount: 1200, currency: 'JPY', paidBy: 'alice', split: ['alice'], date: '2027-04-02', createdAt: 1 }
+    await assertSucceeds(setDoc(doc(alice, 'trips', 'alice-trip', 'expenses', 'e1'), spend))
+    await assertFails(setDoc(doc(alice, 'trips', 'alice-trip', 'expenses', 'e2'), { ...spend, amount: -1 }))
+    await assertFails(setDoc(doc(alice, 'trips', 'alice-trip', 'expenses', 'e3'), { ...spend, amount: 1e12 }))
+    await assertFails(setDoc(doc(alice, 'trips', 'alice-trip', 'expenses', 'e4'), { ...spend, amount: '12' }))
+    const stop = { city: 'Kyoto', startDate: '2027-04-03', endDate: '2027-04-05' }
+    await assertSucceeds(setDoc(doc(alice, 'trips', 'alice-trip', 'stops', 's1'), stop))
+    await assertFails(setDoc(doc(alice, 'trips', 'alice-trip', 'stops', 's2'), { ...stop, endDate: '2027-04-02' }))
   })
 
   it('cannot change owner or membership of a trip they are in', async () => {

@@ -6,8 +6,8 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Demo guests sign in anonymously. They can read demo trips and nothing else, and can never write.
-    // Self-hosted copies leave Anonymous sign-in turned off, so this only matters on a demo deployment.
+    // Tabi never signs anyone in anonymously (the demo runs in the browser), so an anonymous token can only be someone
+    // poking at the project. It can read nothing and write nothing.
     function isGuest() {
       return request.auth.token.get('firebase', {}).get('sign_in_provider', '') == 'anonymous';
     }
@@ -21,15 +21,11 @@ service cloud.firestore {
     }
 
     function isMember(tripId) {
-      return signedIn() && request.auth.uid in trip(tripId).memberIds;
-    }
-
-    function isDemo(tripId) {
-      return signedIn() && trip(tripId).demo == true;
+      return canWrite() && request.auth.uid in trip(tripId).memberIds;
     }
 
     function canRead(tripId) {
-      return isMember(tripId) || isDemo(tripId);
+      return isMember(tripId);
     }
 
     // getAfter sees the trip as it will be once the whole batch commits, so a trip and its first ideas and stops
@@ -57,6 +53,26 @@ service cloud.firestore {
 
     function num(k) {
       return data()[k] is number;
+    }
+
+    // a finite number from 0 up to (not including) a billion; NaN and Infinity fail both checks
+    function amount(k) {
+      return num(k) && data()[k] >= 0 && data()[k] < 1000000000;
+    }
+
+    function optAmount(k) {
+      return !data().keys().hasAny([k]) || data()[k] == null || amount(k);
+    }
+
+    function isDate(k) {
+      return data()[k] is string && data()[k].matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    // start and end are both optional, but if both are there the end is not before the start
+    function optDateRange(start, end) {
+      return (!data().keys().hasAny([start]) || data()[start] == null || isDate(start))
+        && (!data().keys().hasAny([end]) || data()[end] == null || isDate(end))
+        && (!data().keys().hasAll([start, end]) || data()[start] == null || data()[end] == null || data()[start] <= data()[end]);
     }
 
     function optList(k, max) {
@@ -111,8 +127,9 @@ service cloud.firestore {
       function validTrip() {
         return fieldCount(20)
           && str('name', 200)
-          && str('startDate', 10)
-          && str('endDate', 10)
+          && isDate('startDate')
+          && isDate('endDate')
+          && data().startDate <= data().endDate
           && str('timezone', 64)
           && str('inviteCode', 32)
           && data().memberIds is list
@@ -122,22 +139,22 @@ service cloud.firestore {
           && optStr('lastTrain', 200)
           && optStr('country', 2)
           && optStr('currency', 3)
-          && optStr('homeCurrency', 3);
+          && optStr('homeCurrency', 3)
+          && optAmount('budgetAud')
+          && (!data().keys().hasAny(['dayNotes']) || (data().dayNotes is map && data().dayNotes.size() <= 400));
       }
 
-      // `demo` is only ever set by the seed script, which uses admin access and skips these rules.
-      allow read: if signedIn() && (request.auth.uid in resource.data.memberIds || resource.data.demo == true);
+      allow read: if canWrite() && request.auth.uid in resource.data.memberIds;
 
       allow create: if canWrite()
         && validTrip()
-        && !data().keys().hasAny(['demo'])
         && data().ownerId == request.auth.uid
         && data().memberIds == [request.auth.uid];
 
       allow update: if canWrite() && validTrip() && (
-        // members can edit everything except ownership, invite code, membership and the demo flag
+        // members can edit everything except ownership, invite code and membership
         (request.auth.uid in resource.data.memberIds
-          && !data().diff(resource.data).affectedKeys().hasAny(['ownerId', 'inviteCode', 'memberIds', 'demo']))
+          && !data().diff(resource.data).affectedKeys().hasAny(['ownerId', 'inviteCode', 'memberIds']))
         // anyone with a valid invite can add themselves, and only themselves
         || (!(request.auth.uid in resource.data.memberIds)
           && data().diff(resource.data).affectedKeys().hasOnly(['memberIds'])
@@ -173,6 +190,7 @@ service cloud.firestore {
         allow create, update: if canWriteIn(tripId)
           && fieldCount(20)
           && str('city', 120)
+          && optDateRange('startDate', 'endDate')
           && optStr('accommodation', 300)
           && optStr('address', 500)
           && optStr('bookingRef', 100);
@@ -194,7 +212,7 @@ service cloud.firestore {
         allow create, update: if canWriteIn(tripId)
           && fieldCount(20)
           && str('title', 300)
-          && num('amount')
+          && amount('amount')
           && optStr('currency', 3)
           && optList('split', 50);
       }

@@ -20,7 +20,6 @@ const host = (u: string) => {
 export default function Tips() {
   const { trip, tips, pack, country } = useTrip()
   const { user } = useAuth()
-  const guest = Boolean(user?.isAnonymous)
   const packs: TipPack[] = pack?.tipPacks ?? [{ id: 'general', emoji: '🧭', title: country ? `Starter tips for ${country.name}` : 'Starter tips', blurb: 'Money, staying connected, health and safety.', tips: GENERAL_TIPS }]
   const [first, ...more] = packs
   const [cat, setCat] = useState('')
@@ -39,7 +38,7 @@ export default function Tips() {
     <div className="mx-auto flex max-w-2xl flex-col gap-4 lg:mx-0">
       <div className="flex gap-2">
         <input className="input" placeholder="Search tips" value={q} onChange={(e) => setQ(e.target.value)} />
-        <button className="guest-hide btn btn-primary shrink-0" onClick={() => setEditing('new')}>
+        <button className="btn btn-primary shrink-0" onClick={() => setEditing('new')}>
           <Icon name="plus" className="h-4 w-4" /> Add
         </button>
       </div>
@@ -62,17 +61,14 @@ export default function Tips() {
           <span className="text-5xl">💡</span>
           <h2 className="display text-2xl font-semibold">Tips and advice</h2>
           <p className="max-w-sm text-muted">Keep the helpful stuff in one place: train advice, which review site to trust, eSIM links, the anti-hangover list. Sort it by category and you both see it.</p>
-          {!guest && (
-            <button className="btn btn-primary" onClick={() => addTips(trip.id, user!, first.tips)}>
-              {first.emoji} {first.title} ({first.tips.length} tips)
-            </button>
-          )}
+          <button className="btn btn-primary" onClick={() => addTips(trip.id, user!, first.tips)}>
+            {first.emoji} {first.title} ({first.tips.length} tips)
+          </button>
           <p className="text-xs text-muted">You can edit or delete any of them.</p>
         </div>
       )}
 
-      {!guest &&
-        tips.length > 0 &&
+      {tips.length > 0 &&
         more
           .filter((p) => !p.unless || tips.filter((t) => t.category === p.unless!.category).length < p.unless.atLeast)
           .map((p) => (
@@ -106,7 +102,7 @@ export default function Tips() {
                         </a>
                       )}
                     </div>
-                    <button className="guest-hide btn btn-icon btn-ghost btn-sm shrink-0" onClick={() => setEditing(t)} aria-label={`Edit ${t.title}`}>
+                    <button className="btn btn-icon btn-ghost btn-sm shrink-0" onClick={() => setEditing(t)} aria-label={`Edit ${t.title}`}>
                       <Icon name="edit" className="h-4 w-4" />
                     </button>
                   </div>

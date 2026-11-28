@@ -1,5 +1,5 @@
 import { arrayRemove, arrayUnion, collection, deleteField, doc, getDoc, getDocs } from 'firebase/firestore'
-import { setDoc, updateDoc, deleteDoc, writeBatch } from './readOnly'
+import { setDoc, updateDoc, deleteDoc, writeBatch } from './writes'
 import type { User } from 'firebase/auth'
 import { db } from '../store'
 import { displayName } from '../auth'

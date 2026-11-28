@@ -61,7 +61,7 @@ export default function Packing() {
                       <span className={mine ? 'text-muted line-through' : ''}>{p.text}</span>
                     </button>
                     {p.doneBy.filter((u) => u !== uid).length > 0 && <span className="text-xs text-muted">{p.doneBy.length > 1 && mine ? 'both' : 'other'} ✓</span>}
-                    <button className="guest-hide p-2 text-muted" onClick={() => setEditing(p)} aria-label={`Edit ${p.text}`}>
+                    <button className="p-2 text-muted" onClick={() => setEditing(p)} aria-label={`Edit ${p.text}`}>
                       <Icon name="edit" className="h-4 w-4" />
                     </button>
                     <button className="p-2 text-muted" onClick={() => removePackItem(trip.id, p.id)} aria-label="Remove">
@@ -76,7 +76,7 @@ export default function Packing() {
 
       {packing.length === 0 && <p className="px-1 text-muted">Your list is empty. Add what you need to pack, or pick from the suggestions below. You each tick your own, and anything you add is shared.</p>}
 
-      <div className="guest-hide flex gap-2">
+      <div className="flex gap-2">
         <input className="input" placeholder="Add an item" aria-label="Add an item" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
         <select className="input w-auto" value={group} onChange={(e) => setGroup(e.target.value)} aria-label="Group">
           {[...new Set([...groups, ...starter.map((g) => g.group), 'Other'])].map((g) => (
@@ -89,7 +89,7 @@ export default function Packing() {
       </div>
 
       {suggestions.length > 0 && (
-        <section className="guest-hide card flex flex-col gap-4 p-4">
+        <section className="card flex flex-col gap-4 p-4">
           <div>
             <h2 className="display text-lg font-semibold">Suggestions{country ? ` for ${country.name}` : ''}</h2>
             <p className="text-sm text-muted">Tap an item to add it to your list.</p>

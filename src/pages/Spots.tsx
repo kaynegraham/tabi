@@ -52,7 +52,7 @@ export default function Spots() {
         ))}
       </div>
 
-      <button className="guest-hide btn btn-primary min-h-14 text-base" onClick={() => setAdding(true)}>
+      <button className="btn btn-primary min-h-14 text-base" onClick={() => setAdding(true)}>
         <Icon name="camera" /> Spot a car
       </button>
 

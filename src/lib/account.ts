@@ -1,5 +1,5 @@
 import { doc } from 'firebase/firestore'
-import { deleteDoc } from './readOnly'
+import { deleteDoc } from './writes'
 import { deleteUser } from 'firebase/auth'
 import { auth } from '../firebase'
 import { db } from '../store'

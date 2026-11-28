@@ -43,8 +43,10 @@ Tick each one as it works. Note anything odd with the page name and what you tap
 - [ ] Add an idea offline; it syncs when you reconnect
 
 **Demo**
-- [ ] "Try the demo" opens three example trips with the banner
-- [ ] No add or edit buttons; tapping a vote or a packing item changes nothing
+- [ ] "Try the demo" opens three example trips with the banner, with no sign-in
+- [ ] Add an idea, vote, tick a packing item: it all works
+- [ ] Reload: you are back on the sign-in screen and the changes are gone
+- [ ] Nothing new appears in your Firebase console (Authentication users or Firestore data)
 
 ## Run 2: Docker
 

@@ -39,7 +39,7 @@ export default function Trips() {
   const [account, setAccount] = useState(false)
 
   useEffect(() => {
-    const q = user!.isAnonymous ? query(collection(db, 'trips'), where('demo', '==', true)) : query(collection(db, 'trips'), where('memberIds', 'array-contains', user!.uid))
+    const q = query(collection(db, 'trips'), where('memberIds', 'array-contains', user!.uid))
     return onSnapshot(
       q,
       (snap) => {
@@ -81,7 +81,7 @@ export default function Trips() {
           <p className="text-muted">G'day, {name.split(' ')[0]}</p>
           <h1 className="display text-[2.8rem] leading-none lg:text-6xl">{user!.isAnonymous ? 'Example trips' : 'Your trips'}</h1>
         </div>
-        {!user!.isAnonymous && Boolean(trips?.length) && (
+        {Boolean(trips?.length) && (
           <button className="btn btn-primary min-h-12 px-5" onClick={() => setCreating(true)}>
             <Icon name="plus" className="h-5 w-5" /> New trip
           </button>

@@ -12,7 +12,6 @@
     "test:rules": "firebase emulators:exec --only firestore --project demo-tabi \"vitest run\"",
     "build:server": "rolldown -c rolldown.server.config.mjs",
     "start": "node --env-file-if-exists=.env dist-server/server.mjs",
-    "seed:demo": "node --env-file-if-exists=.env scripts/seed-demo.mjs",
     "dev:emulators": "firebase emulators:start --only auth,firestore --project demo-tabi",
     "setup": "node scripts/setup.mjs",
     "lint": "oxlint src api server scripts tests",

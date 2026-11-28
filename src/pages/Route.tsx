@@ -46,7 +46,7 @@ export default function Route() {
       <section>
         <div className="mb-3 flex items-end justify-between">
           <h2 className="display text-2xl font-semibold">Flights</h2>
-          <button className="guest-hide btn btn-sm" onClick={() => setAddingFlight(true)}>
+          <button className="btn btn-sm" onClick={() => setAddingFlight(true)}>
             <Icon name="plus" className="h-4 w-4" /> Add flight
           </button>
         </div>

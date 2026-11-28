@@ -46,9 +46,11 @@ The browser reads its Firebase config and flags from `/env.js`, which the server
 
 ## Demo mode
 
-Guests sign in anonymously. The rules let them read trips marked `demo: true` (set only by `scripts/seed-demo.mjs`, which uses admin access) and refuse every write. The app hides add and edit controls while a guest is signed in, and stops writes before they reach the local cache (`src/lib/readOnly.ts`), so nothing appears to save and then vanish. The `/api` routes refuse anonymous tokens, so guests cannot spend plugin quota.
+The demo never touches Firebase. "Try the demo" starts a second Firestore instance with an in-memory cache, for a project that does not exist (`demo-tabi`), and turns its network off before first use (`startDemo` in `src/store.ts`). It writes the example trips from `src/demo/seed.ts` into that memory and the app reads and writes there as a local guest, with no sign-in. Offline writes never settle, so `src/lib/writes.ts` settles them straight away in the demo. `apiFetch` refuses to call the server, and the plugins are switched off. Reloading or closing the tab throws it all away.
 
-`DEMO_MODE=true` makes a copy demo-only. `DEMO_BUTTON=true` adds "Try the demo" next to normal sign-up.
+The rules refuse anonymous tokens entirely, and so do the `/api` routes, since Tabi never signs anyone in anonymously.
+
+The button shows by default; `DEMO_BUTTON=false` hides it. `DEMO_MODE=true` makes a copy demo-only.
 
 ## Plugins
 

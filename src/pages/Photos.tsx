@@ -196,7 +196,7 @@ export default function Photos() {
       }}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <button className="guest-hide btn btn-primary min-h-11" onClick={() => input.current?.click()}>
+        <button className="btn btn-primary min-h-11" onClick={() => input.current?.click()}>
           <Icon name="plus" className="h-5 w-5" /> Add photos
         </button>
         <input ref={input} type="file" accept={bucket ? ACCEPT : 'image/*'} multiple className="hidden" onChange={(e) => (e.target.files?.length && pick([...e.target.files]), (e.target.value = ''))} />

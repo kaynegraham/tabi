@@ -15,6 +15,7 @@ import CalendarBanner from '../components/CalendarBanner'
 import { saveMember } from '../lib/db'
 import { useOnline } from '../lib/useOnline'
 import { tripPages } from '../lib/nav'
+import { isDemo } from '../lib/demo'
 
 // Pages where adding an idea makes sense. Elsewhere (packing, money, backup and so on) the button would be out of place.
 const canAddIdea = ['today', 'ideas', 'days', 'map']
@@ -40,7 +41,7 @@ function Broadcast({ tripId }: { tripId: string }) {
 function Shell() {
   const { trip, today, cityOn, stops, ideas, days, members } = useTrip()
   const { user, signOut } = useAuth()
-  const guest = Boolean(user?.isAnonymous)
+  const guest = isDemo()
   const { pack, country, money } = useTrip()
   const pages = tripPages({ pack, country })
   const tabs: { to: string; label: string; kanji: string }[] = [...pages.filter((p) => p.tab), { to: 'more', label: 'More', kanji: '他' }]
@@ -96,7 +97,7 @@ function Shell() {
   const me = members.find((m) => m.id === user!.uid)
   useEffect(() => prefetchTabs(), [])
   useEffect(() => {
-    if (!user!.isAnonymous && (!me?.saved || (!me.nick && me.name !== name))) saveMember(trip.id, user!.uid, name)
+    if (!guest && (!me?.saved || (!me.nick && me.name !== name))) saveMember(trip.id, user!.uid, name)
   }, [me?.saved, me?.name, me?.nick, name, trip.id, user])
   const length = diffDays(trip.startDate, trip.endDate) + 1
 
@@ -112,11 +113,9 @@ function Shell() {
           <div className="kicker">Trip</div>
           <div className="mt-1 flex items-start justify-between gap-2">
             <div className="display text-xl leading-tight font-semibold">{trip.name}</div>
-            {!guest && (
-              <button className="btn btn-icon btn-ghost btn-sm -mt-1 -mr-2 shrink-0" onClick={() => setEditing(true)} aria-label="Edit trip details">
-                <Icon name="edit" className="h-4 w-4" />
-              </button>
-            )}
+            <button className="btn btn-icon btn-ghost btn-sm -mt-1 -mr-2 shrink-0" onClick={() => setEditing(true)} aria-label="Edit trip details">
+              <Icon name="edit" className="h-4 w-4" />
+            </button>
           </div>
           <div className="mt-1 text-sm text-muted">
             {fmtRange(trip.startDate, trip.endDate)} · {length} days
@@ -141,7 +140,7 @@ function Shell() {
         </nav>
 
         <div className="mt-auto flex flex-col gap-2">
-          {canAddIdea.includes(page) && !user?.isAnonymous && (
+          {canAddIdea.includes(page) && (
             <button className="btn btn-primary min-h-12" onClick={() => setAdding(true)}>
               <Icon name="plus" /> Add idea
             </button>
@@ -157,7 +156,7 @@ function Shell() {
               <div className="truncate text-sm font-medium">{name}</div>
               <div className="text-xs text-muted">{online ? 'Online' : 'Offline'}</div>
             </div>
-            <button className="btn btn-icon btn-ghost btn-sm" onClick={signOut} aria-label="Sign out">
+            <button className="btn btn-icon btn-ghost btn-sm" onClick={signOut} aria-label={guest ? 'Leave the demo' : 'Sign out'}>
               <Icon name="logout" className="h-4 w-4" />
             </button>
           </div>
@@ -169,11 +168,11 @@ function Shell() {
           <Link to="/" className="btn btn-icon btn-ghost btn-sm" aria-label="All trips">
             <Icon name="back" className="h-5 w-5" />
           </Link>
-          <button className="min-w-0 flex-1 text-left" onClick={() => !guest && setEditing(true)} aria-label={guest ? undefined : 'Edit trip details'}>
+          <button className="min-w-0 flex-1 text-left" onClick={() => setEditing(true)} aria-label="Edit trip details">
             <div className="truncate text-[15px] leading-tight font-medium">{trip.name}</div>
             <div className="flex items-center gap-1 text-xs text-muted">
               {fmtRange(trip.startDate, trip.endDate)}
-              {!guest && <Icon name="edit" className="h-3 w-3" />}
+              <Icon name="edit" className="h-3 w-3" />
             </div>
           </button>
           {!guest && (
@@ -201,7 +200,7 @@ function Shell() {
         </main>
       </div>
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.6rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-2xl justify-end px-4 lg:hidden" hidden={!canAddIdea.includes(page) || user?.isAnonymous}>
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.6rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-2xl justify-end px-4 lg:hidden" hidden={!canAddIdea.includes(page)}>
         <button className="btn btn-primary pointer-events-auto h-12 pr-5 pl-4 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.45)]" onClick={() => setAdding(true)}>
           <Icon name="plus" className="h-5 w-5" /> Add an idea
         </button>

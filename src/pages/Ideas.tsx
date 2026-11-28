@@ -66,7 +66,7 @@ export default function Ideas() {
         <button className="btn shrink-0 lg:order-last" onClick={() => setDiscovering(true)}>
           <Icon name="sparkle" className="h-4 w-4 text-accent" /> Discover
         </button>
-        <button className="guest-hide btn btn-primary shrink-0 lg:order-last" onClick={() => setAdding(true)}>
+        <button className="btn btn-primary shrink-0 lg:order-last" onClick={() => setAdding(true)}>
           <Icon name="plus" className="h-4 w-4" /> Add
         </button>
         </div>
@@ -122,7 +122,7 @@ export default function Ideas() {
               idea={i}
               onEdit={() => setEditing(i)}
               actions={
-                <button className="guest-hide btn btn-sm" onClick={() => setScheduling(i)}>
+                <button className="btn btn-sm" onClick={() => setScheduling(i)}>
                   <Icon name="calendar" className="h-4 w-4" />
                   {i.scheduledDay ? 'Move' : 'Add to day'}
                 </button>

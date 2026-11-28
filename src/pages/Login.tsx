@@ -156,7 +156,7 @@ export default function Login() {
                 {busy ? 'Opening the demo…' : 'Try the demo'}
               </button>
               <p className="text-sm text-muted">
-                Look around three example trips with no sign-up. Nothing can be changed in the demo. Tabi is free and open source:{' '}
+                Play with three example trips, no sign-up. Nothing is saved: it all disappears when you leave. Tabi is free and open source:{' '}
                 <a className="underline" href={`${repoUrl}#readme`} target="_blank" rel="noreferrer">
                   host your own copy
                 </a>{' '}
@@ -264,6 +264,7 @@ export default function Login() {
               {busy ? 'Opening the demo…' : 'Just looking? Try the demo'}
             </button>
           )}
+          {demoButton && <p className="mt-2 text-center text-xs text-muted">No sign-up. Nothing is saved.</p>}
           </>)}
           <p className="mt-8 text-center text-xs text-muted">
             Free to use. By continuing you agree to the <Link className="underline" to="/terms">Terms</Link> and <Link className="underline" to="/privacy">Privacy</Link>.

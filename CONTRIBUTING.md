@@ -18,19 +18,13 @@ Start the Auth and Firestore emulators in one terminal:
 npm run dev:emulators
 ```
 
-Fill them with the three example trips in a second terminal:
-
-```bash
-FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npm run seed:demo -- --project demo-tabi
-```
-
-Run the app in a third terminal:
+Run the app in a second terminal:
 
 ```bash
 VITE_USE_EMULATORS=true FIREBASE_API_KEY=demo FIREBASE_PROJECT_ID=demo-tabi FIREBASE_AUTH_DOMAIN=demo-tabi.firebaseapp.com FIREBASE_APP_ID=demo npm run dev
 ```
 
-Open http://localhost:5173. Add `DEMO_BUTTON=true` to that last command to get the "Try the demo" button, or `DEMO_MODE=true` for the read-only demo.
+Open http://localhost:5173. "Try the demo" on the sign-in screen opens the example trips without touching the emulators.
 
 The `/api` routes (plugins, flights, AI) are served by the Node server, which `npm run dev` forwards to. To use them locally, build and start it in another terminal, pointing at the emulators:
 

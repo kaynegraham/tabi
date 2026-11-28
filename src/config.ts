@@ -37,11 +37,11 @@ export const appCheckSiteKey = env(rt.appCheckSiteKey) ?? env(import.meta.env.VI
 
 export const googleClientId = env(rt.googleClientId) ?? env(import.meta.env.VITE_GOOGLE_CLIENT_ID)
 
-// A public demo: guests sign in anonymously and can only look around.
+// A demo-only copy. The demo runs in the browser with no sign-in and saves nothing.
 export const demoMode = rt.demo ?? flag(import.meta.env.VITE_DEMO_MODE)
 export const demoAllowSignIn = rt.demoAllowSignIn ?? false
-// A normal copy that also offers "Try the demo" next to sign-up (needs Anonymous sign-in and seeded demo trips).
-export const demoButton = !demoMode && (rt.demoButton ?? flag(import.meta.env.VITE_DEMO_BUTTON))
+// "Try the demo" next to sign-up. On unless DEMO_BUTTON=false.
+export const demoButton = !demoMode && (rt.demoButton ?? !/^(0|false|no)$/i.test(String(import.meta.env.VITE_DEMO_BUTTON ?? '')))
 
 // Shown on the privacy and terms pages of your own copy.
 export const contactEmail = env(rt.contactEmail) ?? env(import.meta.env.VITE_CONTACT_EMAIL) ?? ''

@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { collection, doc, onSnapshot } from 'firebase/firestore'
-import { updateDoc } from './lib/readOnly'
+import { updateDoc } from './lib/writes'
 import { db } from './store'
 import { eachDay, stopForDay, todayIn } from './lib/dates'
 import { editIdea, saveFlight } from './lib/db'

@@ -12,12 +12,12 @@ import {
   sendEmailVerification,
   signInWithPopup,
   signInWithRedirect,
-  signInAnonymously,
   signOut as fbSignOut,
   type User,
 } from 'firebase/auth'
 import { auth } from './firebase'
 import { appUrl } from './config'
+import { DEMO_UID, isDemo } from './lib/demo'
 
 interface AuthState {
   user: User | null
@@ -40,6 +40,9 @@ const Ctx = createContext<AuthState>(null!)
 export const useAuth = () => useContext(Ctx)
 
 export const displayName = (u: User) => u.displayName || u.email?.split('@')[0] || (u.isAnonymous ? 'Guest' : 'Someone')
+
+// The demo guest never signs in, so nothing it does is tied to an account.
+const GUEST = { uid: DEMO_UID, displayName: 'You', email: null, emailVerified: false, isAnonymous: true, providerData: [], getIdToken: async () => '' } as unknown as User
 
 const EMAIL_KEY = 'tabi:email'
 let handledLink = ''
@@ -106,6 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       else setPendingLink(href)
     }
     return onAuthStateChanged(auth, (u) => {
+      if (isDemo()) return
       setUser(u)
       setReady(true)
       document.documentElement.toggleAttribute('data-guest', Boolean(u?.isAnonymous))
@@ -156,12 +160,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await sendEmailVerification(cred.user).catch(() => {})
       setUser({ ...cred.user, displayName: name || cred.user.displayName } as User)
     })
-  const signInDemo = () => run(() => signInAnonymously(auth))
+  const signInDemo = () =>
+    run(async () => {
+      const { startDemo } = await import('./store')
+      await startDemo()
+      document.documentElement.toggleAttribute('data-guest', true)
+      setUser(GUEST)
+    })
+  // leaving the demo reloads the page, which drops everything it held
+  const signOut = () => (isDemo() ? Promise.resolve(window.location.assign('/')) : fbSignOut(auth))
   const signIn = (email: string, password: string) => run(() => signInWithEmailAndPassword(auth, email, password))
   const resetPassword = (email: string) => run(() => sendPasswordResetEmail(auth, email))
 
   return (
-    <Ctx.Provider value={{ user, ready, error, pendingLink, finishLink, signInGoogle, signInDemo, sendLink, signUp, signIn, resetPassword, signOut: () => fbSignOut(auth) }}>
+    <Ctx.Provider value={{ user, ready, error, pendingLink, finishLink, signInGoogle, signInDemo, sendLink, signUp, signIn, resetPassword, signOut }}>
       {children}
     </Ctx.Provider>
   )

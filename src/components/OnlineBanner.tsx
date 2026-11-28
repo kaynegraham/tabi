@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useOnline } from '../lib/useOnline'
 import { toast } from '../lib/toast'
-import { auth } from '../firebase'
+import { isDemo } from '../lib/demo'
 
 export default function OnlineBanner() {
   const online = useOnline()
@@ -17,7 +17,7 @@ export default function OnlineBanner() {
     <div className="pointer-events-none fixed inset-x-0 top-0 z-[70] flex justify-center px-4 pt-[calc(0.5rem+env(safe-area-inset-top))]">
       <div className="pointer-events-auto flex animate-[sheet-up_.2s_ease-out] items-center gap-2 rounded-full bg-keen px-4 py-2 text-sm font-semibold text-black shadow-xl">
         <span className="h-2 w-2 animate-pulse rounded-full bg-black/70" />
-        {auth.currentUser?.isAnonymous ? 'You are offline. The demo still works from what has loaded.' : 'You are offline. Changes save on this device and sync later.'}
+        {isDemo() ? 'You are offline. The demo keeps working.' : 'You are offline. Changes save on this device and sync later.'}
       </div>
     </div>
   )

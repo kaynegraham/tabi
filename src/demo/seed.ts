@@ -1,43 +1,37 @@
-// Wipes and recreates the example trips that demo guests can browse. Every name here is made up; the places are real.
-//
-//   npm run seed:demo -- --project <project-id>
-//
-// Needs FIREBASE_SERVICE_ACCOUNT (JSON, or FIREBASE_SERVICE_ACCOUNT_FILE pointing at the file) for the demo project.
-// --project must match the service account, so a demo can never be seeded into the wrong project by accident.
-// With FIRESTORE_EMULATOR_HOST set it seeds the emulator instead and needs no service account.
-// Dates are relative to today, so the Japan trip is always on day 4 and the other two are upcoming and just finished.
-import { readFileSync } from 'node:fs'
-import { initializeApp, cert } from 'firebase-admin/app'
-import { getFirestore } from 'firebase-admin/firestore'
+// The example trips the demo opens with. Every name is made up; the places are real. Dates are relative to today, so the
+// Japan trip is always on day 4 and the other two are upcoming and just finished.
+import { collection, doc, writeBatch, type Firestore } from 'firebase/firestore'
+import { DEMO_UID } from '../lib/demo'
 
-const arg = (name) => {
-  const i = process.argv.indexOf(`--${name}`)
-  return i > -1 ? process.argv[i + 1] : undefined
+type Row = any[] // oxlint-disable-line no-explicit-any
+interface Person {
+  id: string
+  name: string
+}
+interface DemoTrip {
+  id: string
+  trip: { name: string; start: number; days: number; timezone: string; country: string; currency: string; rate: number; budgetAud: number }
+  members: Person[]
+  stops: Row[]
+  ideas: Row[]
+  trains: Row[]
+  expenses: Row[]
+  packing: Row[]
+  tips: Row[]
+  phrases: Row[]
+  journal: Row[]
+  dayNotes: Record<string, string>
 }
 
-const emulator = process.env.FIRESTORE_EMULATOR_HOST
-const raw = process.env.FIREBASE_SERVICE_ACCOUNT || (process.env.FIREBASE_SERVICE_ACCOUNT_FILE && readFileSync(process.env.FIREBASE_SERVICE_ACCOUNT_FILE, 'utf8'))
-const account = raw ? JSON.parse(raw.trim().startsWith('{') ? raw : Buffer.from(raw, 'base64').toString('utf8')) : null
-const project = arg('project')
-
-if (!emulator) {
-  if (!account) throw new Error('Set FIREBASE_SERVICE_ACCOUNT for the demo project')
-  if (!project || project !== account.project_id) {
-    throw new Error(`Pass --project ${account.project_id} to confirm this is the demo project. It must match the service account.`)
-  }
-}
-
-initializeApp(account ? { credential: cert(account), projectId: account.project_id } : { projectId: project ?? 'demo-tabi' })
-const db = getFirestore()
-
-const day = (n) => {
+const day = (n: number) => {
   const d = new Date()
   d.setUTCHours(0, 0, 0, 0)
   d.setUTCDate(d.getUTCDate() + n)
   return d.toISOString().slice(0, 10)
 }
 
-const people = [
+const you: Person = { id: DEMO_UID, name: 'You' }
+const people: Person[] = [
   { id: 'demo-mia', name: 'Mia' },
   { id: 'demo-jordan', name: 'Jordan' },
   { id: 'demo-priya', name: 'Priya' },
@@ -46,7 +40,7 @@ const [mia, jordan, priya] = people
 const now = Date.now()
 
 // [title, city, category, priority, day offset or null, time, lat, lon, notes]
-const japan = {
+const japan: DemoTrip = {
   id: 'demo-japan',
   trip: { name: '10 days in Japan', start: -3, days: 10, timezone: 'Asia/Tokyo', country: 'JP', currency: 'JPY', rate: 97, budgetAud: 6000 },
   members: people,
@@ -125,7 +119,7 @@ const japan = {
   dayNotes: { [day(-1)]: 'Rain forecast in the afternoon. Museums as a backup.' },
 }
 
-const wa = {
+const wa: DemoTrip = {
   id: 'demo-wa-road-trip',
   trip: { name: 'Perth to Margaret River', start: 21, days: 5, timezone: 'Australia/Perth', country: 'AU', currency: 'AUD', rate: 1, budgetAud: 1500 },
   members: [mia, priya],
@@ -164,7 +158,7 @@ const wa = {
   dayNotes: {},
 }
 
-const sg = {
+const sg: DemoTrip = {
   id: 'demo-singapore',
   trip: { name: 'Singapore long weekend', start: -20, days: 3, timezone: 'Asia/Singapore', country: 'SG', currency: 'SGD', rate: 0.88, budgetAud: 1200 },
   members: [jordan, priya],
@@ -177,7 +171,7 @@ const sg = {
     ['Marina Bay Sands SkyPark', 'Singapore', 'sight', 'keen', 1, '18:30', 1.2834, 103.8607, null],
     ['Haji Lane', 'Singapore', 'shopping', 'keen', 2, '10:00', 1.3006, 103.8589, null],
     ['Sentosa', 'Singapore', 'other', 'maybe', null, null, 1.2494, 103.8303, null],
-  ].map((i) => ({ i, done: i[4] !== null })),
+  ],
   trains: [],
   expenses: [
     ['Hawker dinner', 34, 'SGD', 0, jordan.id, 'food'],
@@ -190,19 +184,14 @@ const sg = {
   journal: [[2, jordan, 'Three days, eleven hawker meals. No regrets.', '🍢']],
   dayNotes: {},
 }
-sg.ideas = sg.ideas.map(({ i }) => i)
 
-async function wipe() {
-  const old = await db.collection('trips').where('demo', '==', true).get()
-  for (const d of old.docs) await db.recursiveDelete(d.ref)
-  return old.size
-}
-
-async function seed(t) {
+function seed(db: Firestore, t: DemoTrip) {
   const start = day(t.trip.start)
   const end = day(t.trip.start + t.trip.days - 1)
-  const ref = db.collection('trips').doc(t.id)
-  const batch = db.batch()
+  const ref = doc(db, 'trips', t.id)
+  const sub = (name: string, id: string) => doc(collection(ref, name), id)
+  const members = [you, ...t.members]
+  const batch = writeBatch(db)
   batch.set(ref, {
     name: t.trip.name,
     startDate: start,
@@ -212,22 +201,21 @@ async function seed(t) {
     currency: t.trip.currency,
     homeCurrency: 'AUD',
     ownerId: t.members[0].id,
-    memberIds: t.members.map((m) => m.id),
+    memberIds: members.map((m) => m.id),
     inviteCode: `demo-${t.id}`,
     budgetAud: t.trip.budgetAud,
     dayNotes: t.dayNotes,
-    demo: true,
   })
-  for (const m of t.members) batch.set(ref.collection('members').doc(m.id), { name: m.name, saved: true })
+  for (const m of members) batch.set(sub('members', m.id), { name: m.name, saved: true })
   t.stops.forEach(([city, from, to, accommodation], n) =>
-    batch.set(ref.collection('stops').doc(`s${n}`), { city, startDate: day(t.trip.start + from), endDate: day(t.trip.start + to), accommodation }),
+    batch.set(sub('stops', `s${n}`), { city, startDate: day(t.trip.start + from), endDate: day(t.trip.start + to), accommodation }),
   )
-  const perDay = {}
+  const perDay: Record<string, number> = {}
   t.ideas.forEach(([title, city, category, priority, d, time, lat, lon, notes], n) => {
     const by = t.members[n % t.members.length]
     const scheduledDay = d === null ? null : day(t.trip.start + d)
     const votes = Object.fromEntries(t.members.filter((_, k) => (n + k) % 3 !== 0).map((m) => [m.id, priority === 'maybe' && m !== by ? -1 : 1]))
-    batch.set(ref.collection('ideas').doc(`i${n}`), {
+    batch.set(sub('ideas', `i${n}`), {
       title,
       city,
       category,
@@ -246,33 +234,35 @@ async function seed(t) {
     })
   })
   t.trains.forEach(([d, time, from, to, kind, line, notes], n) =>
-    batch.set(ref.collection('trains').doc(`t${n}`), { kind, date: day(t.trip.start + d), time, from, to, ...(line ? { line } : {}), ...(notes ? { notes } : {}), createdAt: now }),
+    batch.set(sub('trains', `t${n}`), { kind, date: day(t.trip.start + d), time, from, to, ...(line ? { line } : {}), ...(notes ? { notes } : {}), createdAt: now }),
   )
   t.expenses.forEach(([title, amount, currency, d, paidBy, kind], n) =>
-    batch.set(ref.collection('expenses').doc(`e${n}`), {
+    batch.set(sub('expenses', `e${n}`), {
       title,
       amount,
       currency,
       rate: t.trip.rate,
       paidBy,
-      split: t.members.map((m) => m.id),
+      split: members.map((m) => m.id),
       date: day(t.trip.start + d),
       kind,
       createdAt: now - n * 60_000,
     }),
   )
-  t.packing.forEach(([text, group, doneBy], n) => batch.set(ref.collection('packing').doc(`p${n}`), { text, group, doneBy, createdAt: now + n }))
+  t.packing.forEach(([text, group, doneBy], n) => batch.set(sub('packing', `p${n}`), { text, group, doneBy, createdAt: now + n }))
   t.tips.forEach(([title, body, category], n) =>
-    batch.set(ref.collection('tips').doc(`tip${n}`), { title, body, category, addedBy: t.members[0].id, addedByName: t.members[0].name, createdAt: now + n }),
+    batch.set(sub('tips', `tip${n}`), { title, body, category, addedBy: t.members[0].id, addedByName: t.members[0].name, createdAt: now + n }),
   )
-  t.phrases.forEach(([group, en, ja, romaji], n) => batch.set(ref.collection('phrases').doc(`ph${n}`), { group, en, ja, romaji }))
+  t.phrases.forEach(([group, en, ja, romaji], n) => batch.set(sub('phrases', `ph${n}`), { group, en, ja, romaji }))
   t.journal.forEach(([d, who, text, mood]) => {
     const date = day(t.trip.start + d)
-    batch.set(ref.collection('journal').doc(`${date}_${who.id}`), { day: date, authorId: who.id, authorName: who.name, text, mood, photos: [], createdAt: now })
+    batch.set(sub('journal', `${date}_${who.id}`), { day: date, authorId: who.id, authorName: who.name, text, mood, photos: [], createdAt: now })
   })
-  await batch.commit()
+  // offline writes never finish, but they are applied to the local copy straight away
+  batch.commit().catch(() => {})
 }
 
-const removed = await wipe()
-for (const t of [japan, wa, sg]) await seed(t)
-console.log(`Removed ${removed} old demo trips and created 3 in ${emulator ? 'the emulator' : account.project_id}.`)
+
+export function seedDemo(db: Firestore) {
+  for (const t of [japan, wa, sg]) seed(db, t)
+}

@@ -153,7 +153,7 @@ export default function People() {
       </button>
       <p className="text-sm text-muted">Everyone in the trip can add ideas, plan days, log spending and share photos.</p>
       {isOwner && (
-        <section className="card p-5">
+        <section className="guest-hide card p-5">
           <h2 className="display text-xl font-semibold">Share a read-only link</h2>
           <p className="mt-1 text-sm text-muted">Anyone with the link can see the days, places and flights, without signing in. Money, photos, notes and people stay private. Refresh it after you change the plan.</p>
           {link ? (
@@ -189,7 +189,7 @@ export default function People() {
 
       <section className="flex flex-col gap-2 pt-2">
         {members.length > 1 && (
-          <button className="btn text-red-400" onClick={leave}>
+          <button className="guest-hide btn text-red-400" onClick={leave}>
             Leave this trip
           </button>
         )}
