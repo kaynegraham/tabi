@@ -65,6 +65,10 @@ docker run -d --name tabi --env-file .env -p 3000:3000 --restart unless-stopped 
 2. Before the first deploy, open **Environment Variables** and add every line from your `.env` (name on the left, value on the right). Apply them to Production, and to Preview if you use preview deployments.
 3. Deploy. Vercel gives you a `*.vercel.app` address; add your own domain under **Settings > Domains** if you have one.
 
+**Preview deployments.** Vercel builds a preview for every branch and pull request, and by default previews get the same variables as production, so they would read and write your real trips. Either give the Preview environment its own Firebase project (a second set of `FIREBASE_*` values and its own service account), or set `DEMO_MODE=true` for Preview so previews are read-only. Also add the preview domain to Authorized domains only if you want to sign in on previews.
+
+**Moving to a new domain.** In Vercel, add the new domain, then open the old one under **Settings > Domains**, choose **Edit**, and set it to redirect to the new domain with a 308 (permanent) redirect. With Docker behind Caddy, a block like `old.example.com { redir https://new.example.com{uri} permanent }` does the same. Keep the old domain in Firebase Authorized domains until everyone has the new address, then update `APP_URL`.
+
 ### Option C: plain Node
 
 ```bash
@@ -88,6 +92,8 @@ Create an account with one of your admin emails, then open **Account > Plugins a
 | Discover nearby | Suggestions from OpenStreetMap and Wikipedia | Nothing, on by default |
 
 Keys saved on that page are stored in a part of Firestore that the security rules keep away from every browser. Only the server can read them. If you prefer environment variables, the names are in `.env.example`.
+
+Each plugin has an on/off switch, and the paid ones have an optional monthly limit per person, which is worth setting on a copy other people sign up to. More detail: [Google Calendar and Drive](GOOGLE.md), [full-size photos](PHOTO_STORAGE.md), and [backups](BACKUPS.md).
 
 ## Keeping costs at zero
 
@@ -131,6 +137,8 @@ Then run `docker compose up -d --build`, or let Vercel redeploy.
 **Photos fail to upload with full-size storage on.** The R2 bucket needs a CORS rule that allows `GET` and `PUT` from your site's address and exposes the `ETag` header.
 
 ## Running a public demo
+
+There are two ways. To add "Try the demo" next to normal sign-up on your own copy, enable **Anonymous** sign-in as well, seed the trips (step 3 below) and set `DEMO_BUTTON=true`. For a copy that is only a demo:
 
 Use a separate Firebase project for this, never the one with your real trips.
 
