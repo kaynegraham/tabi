@@ -1,0 +1,8 @@
+services:
+  tabi:
+    build: .
+    image: tabi
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file: .env

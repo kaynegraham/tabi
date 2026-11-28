@@ -1,0 +1,17 @@
+node_modules
+dist
+dist-server
+dev-dist
+.git
+.github
+.env
+.env.*
+!.env.example
+*.log
+*.json.key
+serviceAccount*.json
+service-account*.json
+*-firebase-adminsdk-*.json
+RELEASE_AUDIT.md
+tests
+docs

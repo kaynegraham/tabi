@@ -1,0 +1,64 @@
+import type { Photo } from '../types'
+
+const DULL = new Set(['Signs & menus', 'Other', 'Photos', 'RAW'])
+
+// a steady number between 0 and 1 for a photo and a shuffle, so the same shuffle gives the same picks
+const jitter = (id: string, seed: number) => {
+  let h = 2166136261 ^ seed
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619)
+  return ((h >>> 0) % 1000) / 1000
+}
+
+const score = (p: Photo, seed: number) =>
+  (p.fav ? 100 : 0) + (p.caption ? 8 : 0) + (p.place ? 5 : 0) + (p.lat !== undefined ? 3 : 0) + (DULL.has(p.category) ? 0 : 4) + jitter(p.id, seed) * 6
+
+// The best few, spread across the days instead of all from one afternoon: hearted photos first, then the best of each day in turn.
+// Photos taken within a minute of one already chosen are skipped, so a burst of the same shot counts once.
+export function topPicks(photos: Photo[], n: number, seed = 0, skip: Set<string> = new Set()): Photo[] {
+  const pool = photos.filter((p) => !p.video && !p.undated && !skip.has(p.id) && (p.thumb || p.src || p.previewKey || p.key))
+  const picked: Photo[] = []
+  const near = (p: Photo) => picked.some((q) => Math.abs(q.takenAt - p.takenAt) < 60_000)
+
+  for (const p of pool.filter((x) => x.fav).sort((a, b) => a.takenAt - b.takenAt)) {
+    if (picked.length >= n) break
+    if (!near(p)) picked.push(p)
+  }
+
+  const days = new Map<string, Photo[]>()
+  for (const p of pool) if (!p.fav) days.set(p.day, [...(days.get(p.day) ?? []), p])
+  const queues = [...days.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, list]) => list.sort((a, b) => score(b, seed) - score(a, seed)))
+  while (picked.length < n && queues.some((q) => q.length)) {
+    for (const q of queues) {
+      while (q.length && near(q[0])) q.shift()
+      const next = q.shift()
+      if (next && picked.length < n) picked.push(next)
+    }
+  }
+  return picked.sort((a, b) => a.takenAt - b.takenAt)
+}
+
+export interface Stats {
+  photos: number
+  videos: number
+  days: number
+  places: number
+  busiest?: { day: string; count: number }
+  device?: string
+}
+
+export function statsOf(photos: Photo[]): Stats {
+  const dated = photos.filter((p) => !p.undated)
+  const perDay = new Map<string, number>()
+  dated.forEach((p) => perDay.set(p.day, (perDay.get(p.day) ?? 0) + 1))
+  const busiest = [...perDay].sort((a, b) => b[1] - a[1])[0]
+  const devices = new Map<string, number>()
+  photos.forEach((p) => p.camera && devices.set(p.camera, (devices.get(p.camera) ?? 0) + 1))
+  return {
+    photos: photos.filter((p) => !p.video).length,
+    videos: photos.filter((p) => p.video).length,
+    days: perDay.size,
+    places: new Set(photos.map((p) => p.city).filter(Boolean)).size,
+    busiest: busiest ? { day: busiest[0], count: busiest[1] } : undefined,
+    device: [...devices].sort((a, b) => b[1] - a[1])[0]?.[0],
+  }
+}

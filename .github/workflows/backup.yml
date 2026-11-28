@@ -1,0 +1,214 @@
+name: Firestore backup
+
+# Deliberately no `schedule:` here. GitHub's scheduler is best-effort and can start runs hours late.
+# An external scheduler calls /api/cron/backup, which dispatches this workflow. One scheduler only,
+# so a run is never doubled.
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        description: Send the result email now (use this to test Resend)
+        type: boolean
+        default: false
+      photos:
+        description: Also copy photos to the photo backup repo now
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firestore-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install age and jq
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age jq
+
+      - name: Export Firestore to JSON
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          # Photos make the export large. Frequent backups leave the image data out; the daily run on Sundays
+          # and on the 1st of the month includes it, so GitHub's artifact storage lasts.
+          BACKUP_IMAGES=false
+          hour="$(date -u +%H)"
+          if [ "$hour" = "22" ] || [ "$hour" = "23" ]; then
+            if [ "$(date -u +%u)" = "7" ] || [ "$(date -u +%d)" = "01" ]; then BACKUP_IMAGES=true; fi
+          fi
+          export BACKUP_IMAGES
+          node scripts/backup.mjs backup.json
+          # an empty export is worse than none, because it gets mistaken for a backup
+          test "$(wc -c < backup.json)" -gt 500
+
+      - name: Encrypt (one way, to a public key)
+        id: enc
+        env:
+          AGE_PUBLIC_KEY: ${{ secrets.BACKUP_AGE_PUBLIC_KEY }}
+        run: |
+          if printf '%s' "$AGE_PUBLIC_KEY" | grep -q 'AGE-SECRET-KEY'; then
+            echo "::error::BACKUP_AGE_PUBLIC_KEY contains a PRIVATE key. Delete the secret, generate a new key pair with age-keygen, and store only the age1... public key here."
+            exit 1
+          fi
+          # accept the bare key, or a whole age-keygen file pasted in by mistake (the public key is in a comment line)
+          recipient="$(printf '%s' "$AGE_PUBLIC_KEY" | grep -oE 'age1[a-z0-9]{58}' | head -1 || true)"
+          if [ -z "$recipient" ]; then
+            echo "::error::BACKUP_AGE_PUBLIC_KEY must contain an age public key (a 62 character string starting with age1)."
+            exit 1
+          fi
+          stamp="$(date -u +%Y-%m-%dT%H%MZ)"
+          name="tabi-backup-${stamp}.json.age"
+          age --encrypt -r "$recipient" -o "$name" backup.json
+          shred -u backup.json
+          # keep recent copies briefly, one a day for a month, one a month for the longest GitHub allows
+          hour="$(date -u +%H)"; dom="$(date -u +%d)"
+          days=3; daily=false
+          if [ "$hour" = "22" ] || [ "$hour" = "23" ]; then days=30; daily=true; fi
+          if [ "$daily" = true ] && [ "$dom" = "01" ]; then days=90; fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "stamp=$stamp" >> "$GITHUB_OUTPUT"
+          echo "days=$days" >> "$GITHUB_OUTPUT"
+          echo "daily=$daily" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.enc.outputs.name }}
+          path: ${{ steps.enc.outputs.name }}
+          retention-days: ${{ steps.enc.outputs.days }}
+          if-no-files-found: error
+
+      # Photos are copied out as real image files into a separate private repo, once a day. It only adds files,
+      # so a photo deleted in the app is still there, and the repo grows by just the new photos.
+      - name: Photo backup configured?
+        id: photocfg
+        if: steps.enc.outputs.daily == 'true' || inputs.photos == true
+        env:
+          TOKEN: ${{ secrets.PHOTO_BACKUP_TOKEN }}
+          REPO: ${{ vars.PHOTO_BACKUP_REPO }}
+        run: |
+          if [ -n "$TOKEN" ] && [ -n "$REPO" ]; then echo "on=true" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Photo backup is not set up (needs the PHOTO_BACKUP_TOKEN secret and PHOTO_BACKUP_REPO variable). See README, Backups."; fi
+
+      - name: Check out the photo backup repo
+        if: steps.photocfg.outputs.on == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.PHOTO_BACKUP_REPO }}
+          token: ${{ secrets.PHOTO_BACKUP_TOKEN }}
+          path: photo-backup
+
+      - name: Copy photos and push
+        if: steps.photocfg.outputs.on == 'true'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          node scripts/backup-photos.mjs photo-backup/data
+          cd photo-backup
+          git config user.name "tabi-backup"
+          git config user.email "tabi-backup@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No new photos."; else
+            git commit -qm "Photos $(date -u +%F)"
+            git push
+          fi
+
+      # Email after every backup run, success or failure, so a missing email means the backups stopped.
+      # The encrypted file is attached, which gives a copy outside GitHub.
+      - name: Email result
+        if: always()
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_TO: ${{ secrets.BACKUP_EMAIL_TO }}
+          EMAIL_FROM: ${{ secrets.BACKUP_EMAIL_FROM }}
+          RESULT: ${{ job.status }}
+          NAME: ${{ steps.enc.outputs.name }}
+          STAMP: ${{ steps.enc.outputs.stamp }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$RESEND_API_KEY" ] || [ -z "$EMAIL_TO" ] || [ -z "$EMAIL_FROM" ]; then echo "email secrets not set, skipping email"; exit 0; fi
+          label=OK; [ "$RESULT" = success ] || label=FAILED
+          counts="$(sed 's/^/  /' backup.json.counts.txt 2>/dev/null || echo '  (not available)')"
+          size="n/a"; : > att.b64
+          if [ -n "$NAME" ] && [ -f "$NAME" ]; then
+            size="$(wc -c < "$NAME") bytes"
+            [ "$(wc -c < "$NAME")" -lt 5000000 ] && base64 -w0 "$NAME" > att.b64
+          fi
+          body="Result: $RESULT
+          Time: ${STAMP:-unknown}
+          Object: ${NAME:-none}
+          Encrypted size: $size
+
+          Row counts:
+          $counts
+
+          Run: $RUN_URL
+
+          Restoring needs the age private key. See README, Backups."
+          jq -n \
+            --arg from "$EMAIL_FROM" --arg to "$EMAIL_TO" \
+            --arg subject "Tabi backup $label: ${STAMP:-$(date -u +%FT%H%MZ)}" \
+            --arg text "$body" --arg name "$NAME" --rawfile att att.b64 \
+            '{from: $from,
+              to: ($to | split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(length > 0)) | unique_by(ascii_downcase)),
+              subject: $subject, text: $text}
+             + (if ($att | length) > 0 then {attachments: [{filename: $name, content: $att}]} else {} end)' > mail.json
+          code="$(curl -sS -o resend.json -w '%{http_code}' https://api.resend.com/emails \
+            -H "Authorization: Bearer $RESEND_API_KEY" -H "Content-Type: application/json" \
+            -d @mail.json)"
+          echo "Resend answered $code: $(cat resend.json)"
+          case "$code" in 2*) ;; *) echo "::error::Resend refused the email ($code). Check the domain is verified and the API key is right."; exit 1 ;; esac
+
+      # Optional phone push (free, no account): set the secret NTFY_TOPIC to a long random word, then subscribe to
+      # that topic in the ntfy app. Sent on the daily run and on any failure.
+      - name: Push notification
+        if: always() && (failure() || steps.enc.outputs.daily == 'true' || inputs.email == true)
+        env:
+          TOPIC: ${{ secrets.NTFY_TOPIC }}
+          RESULT: ${{ job.status }}
+          STAMP: ${{ steps.enc.outputs.stamp }}
+        run: |
+          [ -n "$TOPIC" ] || { echo "NTFY_TOPIC not set, skipping"; exit 0; }
+          title="Tabi backup OK"; prio=default
+          [ "$RESULT" = success ] || { title="Tabi backup FAILED"; prio=urgent; }
+          curl -sS -H "Title: $title" -H "Priority: $prio" -d "Run ${STAMP:-unknown}: $RESULT" "https://ntfy.sh/$TOPIC" > /dev/null || true
+
+      # Optional dead-man's switch (healthchecks.io, free): set the secret HEALTHCHECK_URL to the check's ping URL
+      # and set its schedule to expect a ping every 3 hours. If backups stop running at all (scheduler dead, token
+      # expired), it emails you, which no step inside this job can do.
+      - name: Ping health check
+        if: always()
+        env:
+          URL: ${{ secrets.HEALTHCHECK_URL }}
+          RESULT: ${{ job.status }}
+        run: |
+          [ -n "$URL" ] || { echo "HEALTHCHECK_URL not set, skipping"; exit 0; }
+          if [ "$RESULT" = success ]; then curl -fsS -m 10 --retry 3 "$URL" > /dev/null || true
+          else curl -fsS -m 10 --retry 3 "$URL/fail" > /dev/null || true; fi
+
+      - name: Run summary
+        if: always()
+        env:
+          NAME: ${{ steps.enc.outputs.name }}
+          RESULT: ${{ job.status }}
+        run: |
+          {
+            echo "### Tabi backup: $RESULT"
+            echo "File: ${NAME:-none}"
+            echo '```'
+            cat backup.json.counts.txt 2>/dev/null || echo "(no row counts)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
