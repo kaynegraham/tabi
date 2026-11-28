@@ -35,9 +35,10 @@ export default defineConfig(({ mode }) => {
       manifest: {
         name: 'Tabi',
         short_name: 'Tabi',
-        description: 'Shared trip planner',
-        theme_color: '#0e1013',
-        background_color: '#0e1013',
+        description: 'Plan a trip with friends: one shared pool of ideas, a day by day plan, and it works offline.',
+        theme_color: '#f3efe7',
+        background_color: '#f3efe7',
+        categories: ['travel', 'productivity'],
         display: 'standalone',
         start_url: '/',
         share_target: {
@@ -47,7 +48,8 @@ export default defineConfig(({ mode }) => {
         },
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {

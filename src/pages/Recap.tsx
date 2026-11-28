@@ -12,7 +12,7 @@ import { viewBlob } from '../lib/photoStore'
 // The Yamanote Line loop around Tokyo is 34.5 km
 const YAMANOTE_KM = 34.5
 
-const tint = (h: number) => ({ background: `linear-gradient(145deg, hsl(${h} 70% 46%), hsl(${h + 28} 78% 58%))` })
+const tint = (h: number) => ({ background: `linear-gradient(160deg, hsl(${h} 26% 30%), hsl(${h + 18} 24% 42%))` })
 
 function Slide({ hue, kicker, children }: { hue: number; kicker: string; children: React.ReactNode }) {
   return (
