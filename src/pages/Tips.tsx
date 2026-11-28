@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { clean, LIMITS, normalizeUrl } from '../lib/validate'
 import { useAuth, displayName } from '../auth'
 import { useTrip } from '../trip'
 import { findDupe } from '../lib/dupes'
@@ -131,14 +132,16 @@ function TipSheet({ existing, categories, onClose }: { existing: Tip | null; cat
 
   const dupe = findDupe(tips, title, existing?.id)
 
+  const goodLink = normalizeUrl(link)
+
   const save = () => {
+    if (goodLink === null || !title.trim()) return
     const id = existing?.id ?? newTipRef(trip.id).id
-    const l = link.trim()
     saveTip(trip.id, id, {
-      title: title.trim(),
-      body: body.trim(),
-      category: custom.trim() || category,
-      ...(l ? { link: /^https?:\/\//i.test(l) ? l : `https://${l}` } : {}),
+      title: clean(title, LIMITS.title),
+      body: body.trim().slice(0, LIMITS.tipBody),
+      category: clean(custom, LIMITS.category) || category,
+      ...(goodLink ? { link: goodLink } : {}),
       addedBy: existing?.addedBy ?? user!.uid,
       addedByName: existing?.addedByName ?? displayName(user!),
       createdAt: existing?.createdAt ?? Date.now(),
@@ -149,9 +152,9 @@ function TipSheet({ existing, categories, onClose }: { existing: Tip | null; cat
   return (
     <Sheet title={existing ? 'Edit tip' : 'Add a tip'} onClose={onClose}>
       <div className="flex flex-col gap-4">
-        <input className="input min-h-13 text-lg font-medium" autoFocus placeholder="The tip, in a line" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <input maxLength={LIMITS.title} className="input min-h-13 text-lg font-medium" autoFocus placeholder="The tip, in a line" value={title} onChange={(e) => setTitle(e.target.value)} />
         {dupe && <p className="rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-sm">Already in your tips: “{dupe.title}”</p>}
-        <textarea className="input min-h-28 py-3" placeholder="More detail (optional)" value={body} onChange={(e) => setBody(e.target.value)} />
+        <textarea maxLength={LIMITS.tipBody} className="input min-h-28 py-3" placeholder="More detail (optional)" value={body} onChange={(e) => setBody(e.target.value)} />
         <div>
           <span className="label">Category</span>
           <div className="flex flex-wrap gap-2">
@@ -161,15 +164,16 @@ function TipSheet({ existing, categories, onClose }: { existing: Tip | null; cat
               </button>
             ))}
           </div>
-          <input className="input mt-2" placeholder="Or make a new category" value={custom} onChange={(e) => setCustom(e.target.value)} />
+          <input maxLength={LIMITS.category} className="input mt-2" placeholder="Or make a new category" value={custom} onChange={(e) => setCustom(e.target.value)} />
         </div>
-        <input className="input" inputMode="url" placeholder="Link (optional), like tabelog.com" value={link} onChange={(e) => setLink(e.target.value)} />
+        <input maxLength={LIMITS.url} className="input" inputMode="url" placeholder="Link (optional), like tabelog.com" value={link} onChange={(e) => setLink(e.target.value)} />
         <div className="grid grid-cols-[auto_1fr] gap-2">
           {existing && (
             <button
               className="btn btn-icon"
               aria-label="Delete tip"
               onClick={() => {
+                if (!confirm(`Delete "${existing.title}"?`)) return
                 removeTip(trip.id, existing.id)
                 onClose()
               }}
@@ -177,7 +181,8 @@ function TipSheet({ existing, categories, onClose }: { existing: Tip | null; cat
               <Icon name="trash" className="h-5 w-5" />
             </button>
           )}
-          <button className="btn btn-primary min-h-12 col-start-2" disabled={!title.trim()} onClick={save}>
+          {goodLink === null && <p className="col-span-2 text-sm text-accent">The link does not look like a web address.</p>}
+          <button className="btn btn-primary min-h-12 col-start-2" disabled={!title.trim() || goodLink === null} onClick={save}>
             {dupe ? 'Add anyway' : 'Save'}
           </button>
         </div>

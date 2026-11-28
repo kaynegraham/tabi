@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { LIMITS } from '../lib/validate'
 import { useAuth, displayName } from '../auth'
 import { useTrip } from '../trip'
 import { fmtLong } from '../lib/dates'
@@ -212,7 +213,7 @@ function WriteSheet({ day, existing, onClose }: { day: string; existing?: Entry;
             </button>
           ))}
         </div>
-        <textarea className="input min-h-36 py-3" autoFocus placeholder="What happened today? Best bite, wrong turn, something funny…" value={text} onChange={(e) => setText(e.target.value)} />
+        <textarea maxLength={LIMITS.journal} className="input min-h-36 py-3" autoFocus placeholder="What happened today? Best bite, wrong turn, something funny…" value={text} onChange={(e) => setText(e.target.value)} />
         <div className="grid grid-cols-3 gap-2">
           {photos.map((p, n) => (
             <div key={n} className="relative aspect-square overflow-hidden rounded-2xl">

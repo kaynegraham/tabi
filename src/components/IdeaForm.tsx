@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { clean, isBlank, LIMITS, normalizeUrl } from '../lib/validate'
 import { useAuth } from '../auth'
 import { useTrip } from '../trip'
 import { addIdea, editIdea, removeIdea } from '../lib/db'
@@ -177,19 +178,32 @@ export default function IdeaForm({
 
   const dupe = findDupe(ideas, title, idea?.id)
 
+  const goodLink = normalizeUrl(link)
+  const goodMaps = looksLikeUrl(placeName.trim()) ? placeName.trim() : normalizeUrl(mapsUrl)
+  const problem = isBlank(title)
+    ? 'Give it a name.'
+    : isBlank(city)
+      ? 'Which city is it in?'
+      : goodLink === null
+        ? 'The link does not look like a web address.'
+        : goodMaps === null
+          ? 'The map link does not look like a web address.'
+          : ''
+
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    const place = placeName.trim()
+    if (problem) return
+    const place = clean(placeName, LIMITS.url)
     const pastedMaps = looksLikeUrl(place)
     const data = {
-      title: title.trim(),
-      city: city.trim(),
+      title: clean(title, LIMITS.title),
+      city: clean(city, LIMITS.city),
       category: cat,
       priority: prio,
-      placeName: pastedMaps ? '' : place,
-      mapsUrl: pastedMaps ? place : mapsUrl.trim(),
-      link: link.trim(),
-      notes: notes.trim(),
+      placeName: pastedMaps ? '' : place.slice(0, LIMITS.placeName),
+      mapsUrl: pastedMaps ? place : (goodMaps ?? ''),
+      link: goodLink ?? '',
+      notes: notes.trim().slice(0, LIMITS.notes),
       lat: coords.lat,
       lon: coords.lon,
       ...(photo && !idea ? { imageUrl: photo, imageTried: true } : {}),
@@ -229,6 +243,7 @@ export default function IdeaForm({
           <input
             className="input min-h-14 text-lg font-medium"
             required
+            maxLength={LIMITS.url}
             autoFocus={!idea}
             placeholder="What is it? Start typing a place"
             value={title}
@@ -308,7 +323,7 @@ export default function IdeaForm({
 
         <div>
           <label className="label" htmlFor="ideaform-1">City</label>
-          <input id="ideaform-1" className="input" required placeholder="City" value={city} onChange={(e) => setCity(e.target.value)} />
+          <input id="ideaform-1" className="input" required maxLength={LIMITS.city} placeholder="City" value={city} onChange={(e) => setCity(e.target.value)} />
           {cities.length > 0 && (
             <div className="scroll-x mt-2">
               {cities.map((c) => (
@@ -356,15 +371,15 @@ export default function IdeaForm({
           <div className="flex flex-col gap-3">
             <div>
               <label className="label" htmlFor="ideaform-2">Place name, address or Google Maps link</label>
-              <input id="ideaform-2" className="input" value={placeName} onChange={(e) => setPlace(e.target.value)} />
+              <input id="ideaform-2" className="input" maxLength={LIMITS.url} value={placeName} onChange={(e) => setPlace(e.target.value)} />
             </div>
             <div>
               <label className="label" htmlFor="ideaform-3">Maps URL (optional, one is generated from the place if empty)</label>
-              <input id="ideaform-3" className="input" inputMode="url" value={mapsUrl} onChange={(e) => setMaps(e.target.value)} />
+              <input id="ideaform-3" className="input" inputMode="url" maxLength={LIMITS.url} value={mapsUrl} onChange={(e) => setMaps(e.target.value)} />
             </div>
             <div>
               <label className="label" htmlFor="ideaform-4">Link</label>
-              <input id="ideaform-4" className="input" inputMode="url" value={link} onChange={(e) => setLink(e.target.value)} />
+              <input id="ideaform-4" className="input" inputMode="url" maxLength={LIMITS.url} placeholder="example.com" value={link} onChange={(e) => setLink(e.target.value)} />
             </div>
             <div>
               <label className="label" htmlFor="ideaform-5">Time</label>
@@ -372,7 +387,7 @@ export default function IdeaForm({
             </div>
             <div>
               <label className="label" htmlFor="ideaform-6">Notes</label>
-              <textarea id="ideaform-6" className="input py-3" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
+              <textarea id="ideaform-6" className="input py-3" rows={3} maxLength={LIMITS.notes} value={notes} onChange={(e) => setNotes(e.target.value)} />
             </div>
           </div>
         ) : (
@@ -381,7 +396,8 @@ export default function IdeaForm({
           </button>
         )}
 
-        <button className="btn btn-primary min-h-13 text-base" type="submit">
+        {problem && (title || city) && <p className="text-sm text-accent">{problem}</p>}
+        <button className="btn btn-primary min-h-13 text-base" type="submit" disabled={Boolean(problem)}>
           {idea ? 'Save' : dupe ? 'Add anyway' : 'Add idea'}
         </button>
         {idea && (

@@ -2,7 +2,9 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useTrip } from '../trip'
 import { newFlightRef, removeFlight, saveFlight } from '../lib/db'
 import { AIRPORT_TZ } from '../lib/airports'
-import { clock, durationMinutes, fmtDuration, lookupFlight, normalizeNumber, statusInfo, validNumber, type Lookup } from '../lib/flights'
+import { clock, durationMinutes, fmtDuration, lookupFlight, normalizeNumber, statusInfo, validNumber, zonedToUtc, type Lookup } from '../lib/flights'
+import { clean, LIMITS } from '../lib/validate'
+import { addDays } from '../lib/dates'
 import { toast } from '../lib/toast'
 import DateField from './DateField'
 import Icon from './Icon'
@@ -60,10 +62,25 @@ export default function FlightSheet({ flight, onClose }: { flight?: Flight; onCl
   const needFromTz = manual && from.length === 3 && !AIRPORT_TZ[from.toUpperCase()]
   const needToTz = manual && to.length === 3 && !AIRPORT_TZ[to.toUpperCase()]
 
+  // Times are local to each airport, so the check works in real time: a flight west can land "before" it took off.
+  const problem = (() => {
+    if (!manual) return ''
+    const bad = [from, to].find((c) => c.trim() && !/^[A-Za-z]{3}$/.test(c.trim()))
+    if (bad) return `${bad.toUpperCase()} is not an airport code. Codes are three letters, like PER or NRT.`
+    const fz = tzOf(from, fromTz)
+    const tz = tzOf(to, toTz)
+    if (!date || !depTime || !arrTime || !fz || !tz) return ''
+    const minutes = (zonedToUtc(`${arrDate || date}T${arrTime}`, tz) - zonedToUtc(`${date}T${depTime}`, fz)) / 6e4
+    if (minutes <= 0) return 'It lands before it takes off. Check the times, and set the arrival date if it lands the next day.'
+    if (minutes > 24 * 60) return `That is a ${fmtDuration(Math.round(minutes))} flight. Check the arrival date and times.`
+    return ''
+  })()
+
   const submit = (e: FormEvent) => {
     e.preventDefault()
+    if (problem) return
     const n = normalizeNumber(number)
-    const base = { number: n, date, bookingRef: bookingRef.trim(), notes: notes.trim() }
+    const base = { number: n, date, bookingRef: clean(bookingRef, LIMITS.bookingRef), notes: notes.trim().slice(0, LIMITS.flightNotes) }
     if (looked) {
       saveFlight(trip.id, flight?.id ?? newFlightRef(trip.id).id, { ...looked, ...base, depRevised: looked.depRevised ?? '', arrRevised: looked.arrRevised ?? '', checkedAt: Date.now() })
     } else {
@@ -172,7 +189,7 @@ export default function FlightSheet({ flight, onClose }: { flight?: Flight; onCl
               <label className="label" htmlFor="flightsheet-3">Departs (local time)</label>
               <input id="flightsheet-3" className="input" type="time" value={depTime} onChange={(e) => setDepTime(e.target.value)} />
             </div>
-            <DateField label="Arrives (local date)" value={arrDate || date} min={date} start={date} onChange={setArrDate} />
+            <DateField label="Arrives (local date)" value={arrDate || date} min={date ? addDays(date, -1) : undefined} max={date ? addDays(date, 2) : undefined} start={date} onChange={setArrDate} />
             <div>
               <label className="label" htmlFor="flightsheet-4">Arrives (local time)</label>
               <input id="flightsheet-4" className="input" type="time" value={arrTime} onChange={(e) => setArrTime(e.target.value)} />
@@ -185,16 +202,17 @@ export default function FlightSheet({ flight, onClose }: { flight?: Flight; onCl
           <label className="label" htmlFor="fl-ref">
             Booking reference
           </label>
-          <input id="fl-ref" className="input font-mono uppercase" placeholder="e.g. 4XK9PQ" value={bookingRef} onChange={(e) => setRef(e.target.value)} />
+          <input id="fl-ref" className="input font-mono uppercase" maxLength={LIMITS.bookingRef} placeholder="e.g. 4XK9PQ" value={bookingRef} onChange={(e) => setRef(e.target.value)} />
         </div>
         <div>
           <label className="label" htmlFor="fl-notes">
             Notes
           </label>
-          <textarea id="fl-notes" className="input py-3" rows={2} placeholder={homeCity ? `Seats, baggage, ${homeCity} transfer…` : 'Seats, baggage…'} value={notes} onChange={(e) => setNotes(e.target.value)} />
+          <textarea id="fl-notes" className="input py-3" rows={2} maxLength={LIMITS.flightNotes} placeholder={homeCity ? `Seats, baggage, ${homeCity} transfer…` : 'Seats, baggage…'} value={notes} onChange={(e) => setNotes(e.target.value)} />
         </div>
 
-        <button className="btn btn-primary min-h-13 text-base" type="submit" disabled={!validNumber(number) || !date || state === 'searching'}>
+        {problem && <p className="text-sm text-accent">{problem}</p>}
+        <button className="btn btn-primary min-h-13 text-base" type="submit" disabled={!validNumber(number) || !date || state === 'searching' || Boolean(problem)}>
           Save flight
         </button>
         {flight && (

@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "prepare": "git config core.hooksPath scripts/hooks || true",
     "typecheck": "tsc -b",
+    "test": "vitest run tests/validate.test.ts",
     "test:rules": "firebase emulators:exec --only firestore --project demo-tabi \"vitest run\"",
     "build:server": "rolldown -c rolldown.server.config.mjs",
     "start": "node --env-file-if-exists=.env dist-server/server.mjs",

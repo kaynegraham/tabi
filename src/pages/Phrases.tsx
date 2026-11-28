@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { LIMITS } from '../lib/validate'
 import type { Phrase, PhraseGroup } from '../destinations/types'
 import { useTrip } from '../trip'
 import { newPhraseRef, removePhrase, savePhrase } from '../lib/db'
@@ -175,9 +176,9 @@ function PhraseSheet({ row, group, onClose }: { row: Row | null; group: string; 
   return (
     <Sheet title={row ? 'Edit phrase' : 'Add a phrase'} onClose={onClose}>
       <div className="flex flex-col gap-4">
-        <input className="input min-h-13 text-lg font-medium" autoFocus={!row} placeholder="In English" value={en} onChange={(e) => setEn(e.target.value)} />
-        <input className="input text-lg" lang={book.speech} placeholder={`In ${book.language}`} value={ja} onChange={(e) => setJa(e.target.value)} />
-        <input className="input" placeholder="How to say it" value={romaji} onChange={(e) => setRomaji(e.target.value)} />
+        <input maxLength={LIMITS.phrase} className="input min-h-13 text-lg font-medium" autoFocus={!row} placeholder="In English" value={en} onChange={(e) => setEn(e.target.value)} />
+        <input maxLength={LIMITS.phrase} className="input text-lg" lang={book.speech} placeholder={`In ${book.language}`} value={ja} onChange={(e) => setJa(e.target.value)} />
+        <input maxLength={LIMITS.phrase} className="input" placeholder="How to say it" value={romaji} onChange={(e) => setRomaji(e.target.value)} />
         <div className="scroll-x">
           {PHRASES.map((x) => (
             <button key={x.key} type="button" className="chip" data-on={g === x.key} onClick={() => setG(x.key)}>

@@ -14,9 +14,8 @@ import type { CustomPhrase, Entry, Expense, Flight, Photo, Spot, Tip, Train, Ide
 // and the local cache already reflects them.
 const fire = (p: Promise<unknown>) => {
   p.catch((e) => {
-    if (e?.code === 'read-only') return
     console.error(e)
-    toast(e?.code === 'permission-denied' ? 'Not allowed. Check the Firestore rules are deployed.' : 'Could not save that change.', 'error')
+    toast(e?.code === 'permission-denied' ? "That didn't save. Something in it is too long or not allowed." : "That didn't save. Try again in a moment.", 'error')
   })
 }
 

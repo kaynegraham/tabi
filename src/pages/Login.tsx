@@ -30,6 +30,7 @@ export default function Login() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -198,7 +199,7 @@ export default function Login() {
 
           <form onSubmit={submit} className="flex flex-col gap-3">
             {mode === 'password' && creating && (
-              <input className="input" autoComplete="name" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} />
+              <input className="input" autoComplete="name" maxLength={100} placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} />
             )}
             <input
               className="input"
@@ -211,16 +212,27 @@ export default function Login() {
               onChange={(e) => setEmail(e.target.value)}
             />
             {mode === 'password' && (
-              <input
-                className="input"
-                type="password"
-                autoComplete={creating ? 'new-password' : 'current-password'}
-                required
-                minLength={6}
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
+              <div className="relative">
+                <input
+                  className="input pr-16"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete={creating ? 'new-password' : 'current-password'}
+                  required
+                  minLength={6}
+                  maxLength={4096}
+                  placeholder={creating ? 'Password (6 or more characters)' : 'Password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="absolute inset-y-0 right-0 px-4 text-sm text-muted"
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
             )}
             <button className="btn btn-primary min-h-13 text-base" type="submit" disabled={busy}>
               {mode === 'link' ? 'Email me a sign-in link' : creating ? 'Create account' : 'Sign in'}

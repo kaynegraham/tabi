@@ -14,6 +14,7 @@ import PlaceCard, { usePlaceCardLabel } from '../components/PlaceCard'
 import { findStay } from '../lib/places'
 import { useCityImage } from '../lib/useCityImage'
 import { routeSegments } from '../lib/segments'
+import { clean, isBlank, LIMITS } from '../lib/validate'
 import type { Stop } from '../types'
 
 export default function Route() {
@@ -151,7 +152,7 @@ function StopCard({ stop: s, n, onEdit, onDiscover, onJapanese }: { stop: Stop; 
 }
 
 function StopForm({ stop, onClose }: { stop?: Stop; onClose: () => void }) {
-  const { trip } = useTrip()
+  const { trip, stops } = useTrip()
   const [city, setCity] = useState(stop?.city ?? '')
   const [startDate, setStart] = useState(stop?.startDate ?? trip.startDate)
   const [endDate, setEnd] = useState(stop?.endDate ?? trip.endDate)
@@ -161,17 +162,29 @@ function StopForm({ stop, onClose }: { stop?: Stop; onClose: () => void }) {
   const [checkIn, setCheckIn] = useState(stop?.checkIn ?? '')
   const [checkOut, setCheckOut] = useState(stop?.checkOut ?? '')
 
+  const problem = isBlank(city)
+    ? ''
+    : endDate < startDate
+      ? 'It ends before it starts.'
+      : startDate < trip.startDate || endDate > trip.endDate
+        ? `Keep it within the trip, ${fmtRange(trip.startDate, trip.endDate)}. Change the trip dates first if you need more.`
+        : ''
+  // sharing a changeover day is normal; a real overlap is worth a look but not worth refusing
+  const clash = stops.find((o) => o.id !== stop?.id && o.startDate < endDate && startDate < o.endDate)
+
   const submit = (e: FormEvent) => {
     e.preventDefault()
+    if (isBlank(city) || problem) return
+    const stay = clean(accommodation, LIMITS.accommodation)
     saveStop(trip.id, stop?.id ?? newStopRef(trip.id).id, {
-      city: city.trim(),
+      city: clean(city, LIMITS.city),
       startDate,
-      endDate: endDate < startDate ? startDate : endDate,
-      accommodation: accommodation.trim(),
-      address: address.trim(),
-      bookingRef: bookingRef.trim(),
-      checkIn: accommodation.trim() ? checkIn : '',
-      checkOut: accommodation.trim() ? checkOut : '',
+      endDate,
+      accommodation: stay,
+      address: clean(address, LIMITS.address),
+      bookingRef: clean(bookingRef, LIMITS.bookingRef),
+      checkIn: stay ? checkIn : '',
+      checkOut: stay ? checkOut : '',
     })
     onClose()
   }
@@ -186,14 +199,14 @@ function StopForm({ stop, onClose }: { stop?: Stop; onClose: () => void }) {
   return (
     <Sheet title={stop ? 'Edit stop' : 'Add stop'} onClose={onClose}>
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <input className="input min-h-14 text-lg font-medium" required autoFocus={!stop} placeholder="City" value={city} onChange={(e) => setCity(e.target.value)} />
+        <input className="input min-h-14 text-lg font-medium" required maxLength={LIMITS.city} autoFocus={!stop} placeholder="City" value={city} onChange={(e) => setCity(e.target.value)} />
         <div className="flex flex-col gap-3">
-          <DateField label="From" value={startDate} onChange={(v) => { setStart(v); if (endDate < v) setEnd(v) }} />
-          <DateField label="To" value={endDate} min={startDate} onChange={setEnd} />
+          <DateField label="From" value={startDate} min={trip.startDate} max={trip.endDate} onChange={(v) => { setStart(v); if (endDate < v) setEnd(v) }} />
+          <DateField label="To" value={endDate} min={startDate} max={trip.endDate} onChange={setEnd} />
         </div>
-        <input className="input" placeholder="Accommodation (optional)" value={accommodation} onChange={(e) => setAcc(e.target.value)} />
-        <input className="input" placeholder="Address" value={address} onChange={(e) => setAddr(e.target.value)} />
-        <input className="input" placeholder="Booking ref" value={bookingRef} onChange={(e) => setRef(e.target.value)} />
+        <input className="input" maxLength={LIMITS.accommodation} placeholder="Accommodation (optional)" value={accommodation} onChange={(e) => setAcc(e.target.value)} />
+        <input className="input" maxLength={LIMITS.address} placeholder="Address" value={address} onChange={(e) => setAddr(e.target.value)} />
+        <input className="input" maxLength={LIMITS.bookingRef} placeholder="Booking ref" value={bookingRef} onChange={(e) => setRef(e.target.value)} />
         {accommodation.trim() && (
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -206,7 +219,9 @@ function StopForm({ stop, onClose }: { stop?: Stop; onClose: () => void }) {
             </div>
           </div>
         )}
-        <button className="btn btn-primary min-h-13 text-base" type="submit">
+        {problem && <p className="text-sm text-accent">{problem}</p>}
+        {!problem && clash && <p className="text-sm text-muted">This overlaps {clash.city} ({fmtRange(clash.startDate, clash.endDate)}). Fine if that is on purpose.</p>}
+        <button className="btn btn-primary min-h-13 text-base" type="submit" disabled={isBlank(city) || Boolean(problem)}>
           Save
         </button>
         {stop && (

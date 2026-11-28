@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { useAuth } from '../auth'
 import { useTrip } from '../trip'
-import { fmtDay } from '../lib/dates'
+import { addDays, fmtDay } from '../lib/dates'
 import { newExpenseRef, removeExpense, saveExpense, setBudget } from '../lib/db'
 import { useRate } from '../lib/fx'
 import { KINDS, balances, kind, nameOf, settle, symbol } from '../lib/money'
 import { CURRENCIES } from '../destinations/countries'
 import { setTripCurrencies } from '../lib/db'
 import DateField from '../components/DateField'
+import AskSheet from '../components/AskSheet'
+import { clean, LIMITS, MAX_AMOUNT, parseAmount } from '../lib/validate'
 import Sheet from '../components/Sheet'
 import Icon from '../components/Icon'
 import Avatar from '../components/Avatar'
@@ -170,17 +172,33 @@ export default function Money() {
 function Budget({ total, budget, left, onSet }: { total: number; budget?: number; left: number; onSet: (v: number | null) => void }) {
   const { money: m } = useTrip()
   const fmtHome = m.home
-  const ask = () => {
-    const v = prompt(`Trip budget in ${m.pair.home} (leave empty to remove)`, budget ? String(budget) : '')
-    if (v === null) return
-    const n = Number(v.replace(/[$,]/g, ''))
-    onSet(n > 0 ? n : null)
-  }
+  const [asking, setAsking] = useState(false)
+  const ask = () => setAsking(true)
+  const sheet = asking && (
+    <AskSheet
+      title="Trip budget"
+      label={`Budget in ${m.pair.home}`}
+      initial={budget ? String(budget) : ''}
+      inputMode="decimal"
+      placeholder="5000"
+      hint="For the whole trip, for everyone together."
+      clearable="Remove the budget"
+      read={(t) => {
+        const n = parseAmount(t)
+        return n ? { value: n } : { error: 'That does not look like an amount. Try something like 5000.' }
+      }}
+      onSave={onSet}
+      onClose={() => setAsking(false)}
+    />
+  )
   if (!budget) {
     return (
-      <button className="btn btn-sm self-start" onClick={ask}>
-        Set a trip budget
-      </button>
+      <>
+        <button className="btn btn-sm self-start" onClick={ask}>
+          Set a trip budget
+        </button>
+        {sheet}
+      </>
     )
   }
   const pct = Math.min(100, (total / budget) * 100)
@@ -199,6 +217,7 @@ function Budget({ total, budget, left, onSet }: { total: number; budget?: number
       <p className="mt-2 text-sm text-muted">
         {over ? `${fmtHome(total - budget)} over budget` : `${fmtHome(budget - total)} left, about ${fmtHome((budget - total) / left)} a day for ${left} ${left === 1 ? 'day' : 'days'}`}
       </p>
+      {sheet}
     </section>
   )
 }
@@ -266,7 +285,8 @@ function Converter({ fx }: { fx: ReturnType<typeof useRate> }) {
   const { money: m } = useTrip()
   const [text, setText] = useState('')
   const [fromLocal, setFromLocal] = useState(true)
-  const n = Number(text.replace(/,/g, ''))
+  const [setting, setSetting] = useState(false)
+  const n = parseAmount(text) ?? 0
   const out = fromLocal ? n / fx.rate : n * fx.rate
   const L = symbol(m.pair.local)
   const H = symbol(m.pair.home)
@@ -287,16 +307,29 @@ function Converter({ fx }: { fx: ReturnType<typeof useRate> }) {
         </span>
         <button
           className="btn btn-sm"
-          onClick={() => {
-            const v = prompt(`Your rate: ${m.pair.local} per 1 ${m.pair.home} (leave empty to use the live rate)`, String(fx.rate))
-            if (v === null) return
-            const x = Number(v)
-            fx.setRate(x > 0 ? x : null)
-          }}
+          onClick={() => setSetting(true)}
         >
           Set rate
         </button>
       </div>
+      {text.trim() && !n && <p className="mt-2 text-sm text-accent">Type an amount, like 1200 or 12,50.</p>}
+      {setting && (
+        <AskSheet
+          title="Your exchange rate"
+          label={`${m.pair.local} for 1 ${m.pair.home}`}
+          initial={fx.manual !== null ? String(fx.rate) : ''}
+          inputMode="decimal"
+          placeholder={String(Math.round(fx.rate * 100) / 100)}
+          hint="Use the rate your card or the exchange booth gives you."
+          clearable="Use the live rate"
+          read={(t) => {
+            const x = parseAmount(t)
+            return x ? { value: x } : { error: 'That does not look like a rate. Try something like 97.5.' }
+          }}
+          onSave={fx.setRate}
+          onClose={() => setSetting(false)}
+        />
+      )}
     </section>
   )
 }
@@ -334,13 +367,14 @@ export function SpendSheet({ existing, rate, onClose }: { existing: Expense | nu
     setScanning(false)
   }
 
-  const value = Number(amount.replace(/,/g, ''))
+  const value = parseAmount(amount) ?? 0
+  const problem = !amount.trim() ? '' : !value ? `Type an amount, like 1200 or 12,50 (under ${MAX_AMOUNT.toLocaleString()}).` : split.length === 0 ? 'Pick at least one person to split it with.' : ''
   const ok = value > 0 && split.length > 0
 
   const save = () => {
     const ref = existing ? existing.id : newExpenseRef(trip.id).id
     saveExpense(trip.id, ref, {
-      title: title.trim() || kind(k).label,
+      title: clean(title, LIMITS.title) || kind(k).label,
       amount: value,
       currency,
       rate: existing?.rate ?? rate,
@@ -357,7 +391,7 @@ export function SpendSheet({ existing, rate, onClose }: { existing: Expense | nu
     <Sheet title={existing ? 'Edit spend' : 'Add spend'} onClose={onClose}>
       <div className="flex flex-col gap-4">
         <div className="grid grid-cols-[1fr_auto] gap-2">
-          <input className="input text-2xl" autoFocus inputMode="decimal" placeholder="0" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <input className="input text-2xl" autoFocus inputMode="decimal" placeholder="0" aria-label="Amount" aria-invalid={Boolean(problem)} value={amount} onChange={(e) => setAmount(e.target.value)} />
           <div className="flex rounded-2xl border border-line bg-surface2 p-1">
             {[...new Set([m.pair.local, m.pair.home])].map((c) => (
               <button key={c} className={`rounded-xl px-4 font-semibold transition ${currency === c ? 'bg-accent text-accent-fg' : 'text-muted'}`} onClick={() => setCurrency(c)} aria-pressed={currency === c}>
@@ -374,7 +408,7 @@ export function SpendSheet({ existing, rate, onClose }: { existing: Expense | nu
         )}
         {value > 0 && m.pair.local !== m.pair.home && <p className="-mt-2 text-sm text-muted">{currency === m.pair.home ? fmtLocal(value * (existing?.rate ?? rate)) : fmtHome(value / (existing?.rate ?? rate))}</p>}
 
-        <input className="input" placeholder="What for? (dinner, train tickets…)" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <input className="input" maxLength={LIMITS.title} placeholder="What for? (dinner, train tickets…)" value={title} onChange={(e) => setTitle(e.target.value)} />
 
         <div className="scroll-x">
           {KINDS.map((x) => (
@@ -384,7 +418,7 @@ export function SpendSheet({ existing, rate, onClose }: { existing: Expense | nu
           ))}
         </div>
 
-        <DateField label="Date" value={date} onChange={setDate} />
+        <DateField label="Date" value={date} min={addDays(trip.startDate, -365)} max={addDays(trip.endDate, 60)} onChange={setDate} />
 
         {uids.length > 1 && (
           <>
@@ -417,6 +451,7 @@ export function SpendSheet({ existing, rate, onClose }: { existing: Expense | nu
               className="btn btn-icon"
               aria-label="Delete"
               onClick={() => {
+                if (!confirm(`Delete "${existing.title}"?`)) return
                 removeExpense(trip.id, existing.id)
                 onClose()
               }}
@@ -424,6 +459,7 @@ export function SpendSheet({ existing, rate, onClose }: { existing: Expense | nu
               <Icon name="trash" className="h-5 w-5" />
             </button>
           )}
+          {problem && <p className="col-span-2 text-sm text-accent">{problem}</p>}
           <button className="btn btn-primary min-h-12 col-start-2" disabled={!ok} onClick={save}>
             Save
           </button>

@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
+import { LIMITS } from '../lib/validate'
 import { useAuth, displayName } from '../auth'
 import { useTrip } from '../trip'
 import { useSpots } from '../lib/useSpots'
@@ -197,8 +198,8 @@ function AddSpot({ onClose }: { onClose: () => void }) {
             </button>
           ))}
         </div>
-        <input className="input" placeholder="Make" value={make} onChange={(e) => setMake(e.target.value)} />
-        <input className="input" list="car-models" placeholder="Model (R34 GT-R, Cappuccino…)" value={model} onChange={(e) => setModel(e.target.value)} />
+        <input maxLength={LIMITS.short} className="input" placeholder="Make" value={make} onChange={(e) => setMake(e.target.value)} />
+        <input maxLength={LIMITS.short} className="input" list="car-models" placeholder="Model (R34 GT-R, Cappuccino…)" value={model} onChange={(e) => setModel(e.target.value)} />
         <datalist id="car-models">
           {suggestions.map((m) => (
             <option key={m} value={m}>
@@ -206,7 +207,7 @@ function AddSpot({ onClose }: { onClose: () => void }) {
             </option>
           ))}
         </datalist>
-        <input className="input" placeholder="Note (colour, mods, where…)" value={note} onChange={(e) => setNote(e.target.value)} />
+        <input maxLength={LIMITS.notes} className="input" placeholder="Note (colour, mods, where…)" value={note} onChange={(e) => setNote(e.target.value)} />
         <label className="flex items-center gap-3 rounded-2xl border border-line p-3.5">
           <input type="checkbox" className="h-5 w-5 accent-[var(--accent)]" checked={rare} onChange={(e) => setRare(e.target.checked)} />
           <span>★ Rare find</span>

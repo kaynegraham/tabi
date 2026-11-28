@@ -79,6 +79,8 @@ export default function Config() {
 
 function PluginCard({ def, status, canSave, onSaved }: { def: PluginDef; status: PluginStatus; canSave: boolean; onSaved: (p: PluginStatus[]) => void }) {
   const [values, setValues] = useState<Record<string, string>>({})
+  const limitText = values.monthlyLimit?.trim() ?? ''
+  const badLimit = limitText !== '' && !(/^\d{1,6}$/.test(limitText) && Number(limitText) >= 1 && Number(limitText) <= 100_000)
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null)
   const changed = Object.keys(values).length > 0
@@ -100,6 +102,7 @@ function PluginCard({ def, status, canSave, onSaved }: { def: PluginDef; status:
   }
 
   const save = async () => {
+    if (badLimit) return
     const data = await post({ values })
     if (data?.plugins) {
       onSaved(data.plugins)
@@ -177,6 +180,9 @@ function PluginCard({ def, status, canSave, onSaved }: { def: PluginDef; status:
                   id={id}
                   className="input"
                   type={f.secret ? 'password' : 'text'}
+                  inputMode={f.name === 'monthlyLimit' ? 'numeric' : undefined}
+                  maxLength={4000}
+                  aria-invalid={f.name === 'monthlyLimit' && badLimit}
                   autoComplete="off"
                   spellCheck={false}
                   placeholder={hint}
@@ -191,6 +197,7 @@ function PluginCard({ def, status, canSave, onSaved }: { def: PluginDef; status:
         })}
       </div>
 
+      {badLimit && <p className="mt-3 text-sm text-accent">The monthly limit must be a whole number from 1 to 100,000, or blank for no limit.</p>}
       {result && (
         <p role="status" className={`mt-3 text-sm ${result.ok ? 'text-emerald-400' : 'text-accent'}`}>
           {result.message}

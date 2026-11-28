@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { LIMITS } from '../lib/validate'
 import { useAuth } from '../auth'
 import { useTrip } from '../trip'
 import { addIdea } from '../lib/db'
@@ -93,7 +94,7 @@ export default function HereSheet({ day, onClose }: { day?: string; onClose: () 
         <div className="flex flex-col gap-4">
           <div>
             <label className="label" htmlFor="heresheet-1">Name</label>
-            <input id="heresheet-1" className="input min-h-13 text-lg font-medium" value={title} onChange={(e) => setTitle(e.target.value)} />
+            <input maxLength={LIMITS.title} id="heresheet-1" className="input min-h-13 text-lg font-medium" value={title} onChange={(e) => setTitle(e.target.value)} />
             <p className="mt-2 text-sm text-muted">
               {categoryOf(spot.category).icon} {spot.address || `${spot.lat.toFixed(5)}, ${spot.lon.toFixed(5)}`}
             </p>

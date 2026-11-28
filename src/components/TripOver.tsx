@@ -13,6 +13,7 @@ import { priority } from '../lib/constants'
 import { TEMPLATES, type Template } from '../lib/templates'
 import { toast } from '../lib/toast'
 import DateField from './DateField'
+import { checkTripDates, clean, isBlank, LIMITS, tripDateBounds } from '../lib/validate'
 import Icon from './Icon'
 import Sheet from './Sheet'
 import type { Idea, Photo } from '../types'
@@ -330,12 +331,14 @@ function NextTrip({ left, dream, onClose }: { left: Idea[]; dream?: Dream; onClo
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!name.trim()) return setError('Give the next trip a name, even a silly one. You can change it.')
+    if (isBlank(name)) return setError('Give the next trip a name, even a silly one. You can change it.')
     if (!start || !end) return setError('Pick roughly when. Dates can move later.')
+    const problem = checkTripDates(start, end)
+    if (problem) return setError(problem)
     setError('')
     setBusy(true)
     try {
-      const { id, committed } = createTrip(user!, { name: name.trim(), startDate: start, endDate: end < start ? start : end, timezone: tz }, template ?? undefined)
+      const { id, committed } = createTrip(user!, { name: clean(name, LIMITS.tripName), startDate: start, endDate: end, timezone: tz }, template ?? undefined)
       // online: wait for the server so a refusal is shown here; offline it saves locally and syncs later
       if (navigator.onLine) await Promise.race([committed, new Promise((r) => setTimeout(r, 8000))])
       committed.catch(() => {})
@@ -348,7 +351,7 @@ function NextTrip({ left, dream, onClose }: { left: Idea[]; dream?: Dream; onClo
       nav(`/t/${id}`)
     } catch (err) {
       const code = (err as { code?: string }).code
-      setError(code === 'permission-denied' ? 'Firestore refused to create the trip. Check the security rules are published.' : `Could not create the trip${code ? ` (${code})` : ''}. Try again.`)
+      setError(code === 'permission-denied' ? "That trip didn't save. Check the name and dates, then try again." : `Could not create the trip${code ? ` (${code})` : ''}. Try again.`)
       setBusy(false)
     }
   }
@@ -359,11 +362,11 @@ function NextTrip({ left, dream, onClose }: { left: Idea[]; dream?: Dream; onClo
         <p className="text-muted">Everything you did not get to comes along. Nothing here is binding, it is just somewhere to put the dreaming.</p>
         <div>
           <span className="label">What shall we call it?</span>
-          <input className="input" placeholder="e.g. Kyushu, Round Two" value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+          <input className="input" maxLength={LIMITS.tripName} placeholder="e.g. Kyushu, Round Two" value={name} onChange={(e) => setName(e.target.value)} autoFocus />
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <DateField label="Roughly from" value={start} onChange={pickStart} min={today} />
-          <DateField label="To" value={end} onChange={setEnd} min={start || today} start={start} />
+          <DateField label="Roughly from" value={start} onChange={pickStart} min={today} max={tripDateBounds().max} />
+          <DateField label="To" value={end} onChange={setEnd} min={start || today} max={tripDateBounds().max} start={start} />
         </div>
         {sleeps > 0 && (
           <p className="rounded-2xl bg-surface2 px-4 py-3 text-sm font-medium">

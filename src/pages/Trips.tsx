@@ -1,3 +1,4 @@
+import { checkTripDates, clean, isBlank, LIMITS, tripDateBounds } from '../lib/validate'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { collection, onSnapshot, query, where } from 'firebase/firestore'
@@ -168,6 +169,8 @@ function NewTripSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (t
   const [error, setError] = useState('')
   const [template, setTemplate] = useState<Template | null>(null)
   const length = startDate && endDate ? diffDays(startDate, endDate) + 1 : 0
+  const dateProblem = startDate && endDate ? checkTripDates(startDate, endDate) : ''
+  const bounds = tripDateBounds()
 
   const pickStart = (v: string) => {
     setStart(v)
@@ -184,18 +187,19 @@ function NewTripSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (t
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!name.trim()) return setError('Give the trip a name.')
-    if (!startDate || !endDate) return setError('Pick the start and end dates.')
+    if (isBlank(name)) return setError('Give the trip a name.')
+    const problem = checkTripDates(startDate, endDate)
+    if (problem) return setError(problem)
     setError('')
     setBusy(true)
     try {
       await onCreate(
-        { name: name.trim(), startDate, endDate: endDate < startDate ? startDate : endDate, timezone, homeCurrency, ...(dest ? { country: dest, currency: country(dest)?.currency } : {}) },
+        { name: clean(name, LIMITS.tripName), startDate, endDate, timezone, homeCurrency, ...(dest ? { country: dest, currency: country(dest)?.currency } : {}) },
         template ?? undefined,
       )
     } catch (err) {
       const code = (err as { code?: string }).code
-      setError(code === 'permission-denied' ? 'Firestore refused to create the trip. Check the security rules are published.' : `Could not create the trip${code ? ` (${code})` : ''}. Try again.`)
+      setError(code === 'permission-denied' ? "That trip didn't save. Check the name and dates, then try again." : `Could not create the trip${code ? ` (${code})` : ''}. Try again.`)
       setBusy(false)
     }
   }
@@ -207,7 +211,7 @@ function NewTripSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (t
           <label className="label" htmlFor="trip-name">
             Name
           </label>
-          <input id="trip-name" className="input min-h-14 text-lg font-medium" autoFocus placeholder={dest ? `${country(dest)?.name} ${new Date().getFullYear() + 1}` : 'Japan 2027'} value={name} onChange={(e) => setName(e.target.value)} />
+          <input id="trip-name" className="input min-h-14 text-lg font-medium" autoFocus maxLength={LIMITS.tripName} placeholder={dest ? `${country(dest)?.name} ${new Date().getFullYear() + 1}` : 'Japan 2027'} value={name} onChange={(e) => setName(e.target.value)} />
         </div>
 
         <div>
@@ -241,9 +245,9 @@ function NewTripSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (t
         </div>
 
         <div className="flex flex-col gap-3">
-          <DateField label="Starts" value={startDate} onChange={pickStart} />
-          <DateField label="Ends" value={endDate} min={startDate} onChange={setEnd} />
-          {length > 0 && <p className="text-sm text-muted">{length} {length === 1 ? 'day' : 'days'}</p>}
+          <DateField label="Starts" value={startDate} min={bounds.min} max={bounds.max} onChange={pickStart} />
+          <DateField label="Ends" value={endDate} min={startDate || bounds.min} max={bounds.max} onChange={setEnd} />
+          {dateProblem ? <p className="text-sm text-accent">{dateProblem}</p> : length > 0 && <p className="text-sm text-muted">{length} {length === 1 ? 'day' : 'days'}</p>}
         </div>
 
         <div>
@@ -274,7 +278,7 @@ function NewTripSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (t
         </div>
 
         {error && <p className="text-sm text-accent">{error}</p>}
-        <button className="btn btn-primary min-h-14 text-base" type="submit" disabled={busy}>
+        <button className="btn btn-primary min-h-14 text-base" type="submit" disabled={busy || Boolean(dateProblem)}>
           {busy ? 'Creating…' : 'Create trip'}
         </button>
       </form>

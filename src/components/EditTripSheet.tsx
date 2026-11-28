@@ -6,6 +6,7 @@ import { countryCode } from '../destinations'
 import { COUNTRIES, country, flag } from '../destinations/countries'
 import DateField from './DateField'
 import Sheet from './Sheet'
+import { checkTripDates, clean, isBlank, LIMITS, tripDateBounds } from '../lib/validate'
 
 export default function EditTripSheet({ onClose }: { onClose: () => void }) {
   const { trip, ideas, stops } = useTrip()
@@ -30,6 +31,9 @@ export default function EditTripSheet({ onClose }: { onClose: () => void }) {
     ? ideas.filter((i) => i.scheduledDay && (addDays(i.scheduledDay, shift) < start || addDays(i.scheduledDay, shift) > end)).length
     : outside
   const changedDates = start !== trip.startDate || end !== trip.endDate
+  // an old trip can still be renamed; the dates are only checked once they change
+  const problem = isBlank(name) ? 'Give the trip a name.' : changedDates ? checkTripDates(start, end) : ''
+  const bounds = tripDateBounds()
 
   const pickStart = (v: string) => {
     // keep the trip the same length when the start moves, which is almost always what is wanted
@@ -39,11 +43,12 @@ export default function EditTripSheet({ onClose }: { onClose: () => void }) {
   }
 
   const save = () => {
+    if (problem) return
     const changedDest = dest !== (countryCode(trip) ?? '')
     const patch = {
-      name: name.trim() || trip.name,
+      name: clean(name, LIMITS.tripName),
       startDate: start,
-      endDate: end < start ? start : end,
+      endDate: end,
       timezone,
       ...(changedDest && dest ? { country: dest, currency: country(dest)?.currency ?? trip.currency } : {}),
     }
@@ -58,10 +63,10 @@ export default function EditTripSheet({ onClose }: { onClose: () => void }) {
           <label className="label" htmlFor="edit-name">
             Name
           </label>
-          <input id="edit-name" className="input" value={name} onChange={(e) => setName(e.target.value)} />
+          <input id="edit-name" className="input" maxLength={LIMITS.tripName} value={name} onChange={(e) => setName(e.target.value)} />
         </div>
-        <DateField label="Starts" value={start} onChange={pickStart} />
-        <DateField label="Ends" value={end} min={start} onChange={setEnd} />
+        <DateField label="Starts" value={start} min={changedDates ? bounds.min : undefined} max={bounds.max} onChange={pickStart} />
+        <DateField label="Ends" value={end} min={start} max={bounds.max} onChange={setEnd} />
         <p className="-mt-2 text-sm text-muted">
           {length} {length === 1 ? 'day' : 'days'}
           {length !== oldLength ? ` (was ${oldLength})` : ''}
@@ -114,7 +119,8 @@ export default function EditTripSheet({ onClose }: { onClose: () => void }) {
           </select>
         </div>
 
-        <button className="btn btn-primary min-h-12" onClick={save}>
+        {problem && <p className="text-sm text-accent">{problem}</p>}
+        <button className="btn btn-primary min-h-12" onClick={save} disabled={Boolean(problem)}>
           Save
         </button>
       </div>

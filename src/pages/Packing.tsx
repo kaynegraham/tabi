@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { LIMITS } from '../lib/validate'
 import { useAuth } from '../auth'
 import { useTrip } from '../trip'
 import { addPackItems, editPackItem, removePackItem, tickPackItem } from '../lib/db'
@@ -77,7 +78,7 @@ export default function Packing() {
       {packing.length === 0 && <p className="px-1 text-muted">Your list is empty. Add what you need to pack, or pick from the suggestions below. You each tick your own, and anything you add is shared.</p>}
 
       <div className="flex gap-2">
-        <input className="input" placeholder="Add an item" aria-label="Add an item" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
+        <input maxLength={LIMITS.packing} className="input" placeholder="Add an item" aria-label="Add an item" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
         <select className="input w-auto" value={group} onChange={(e) => setGroup(e.target.value)} aria-label="Group">
           {[...new Set([...groups, ...starter.map((g) => g.group), 'Other'])].map((g) => (
             <option key={g}>{g}</option>
@@ -126,8 +127,8 @@ function PackEdit({ item, groups, onClose }: { item: PackItem; groups: string[];
   return (
     <Sheet title="Edit item" onClose={onClose}>
       <div className="flex flex-col gap-4">
-        <input className="input min-h-13 text-lg font-medium" autoFocus value={text} onChange={(e) => setText(e.target.value)} />
-        <input className="input" placeholder="Group" value={group} onChange={(e) => setGroup(e.target.value)} />
+        <input maxLength={LIMITS.packing} className="input min-h-13 text-lg font-medium" autoFocus value={text} onChange={(e) => setText(e.target.value)} />
+        <input maxLength={LIMITS.category} className="input" placeholder="Group" value={group} onChange={(e) => setGroup(e.target.value)} />
         <div className="scroll-x">
           {groups.map((g) => (
             <button key={g} type="button" className="chip" data-on={group === g} onClick={() => setGroup(g)}>

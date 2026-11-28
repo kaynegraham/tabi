@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { LIMITS } from '../lib/validate'
 import { useTrip } from '../trip'
 import { newTrainRef, removeTrain, saveTrain } from '../lib/db'
 import { ai, parseJson } from '../lib/ai'
@@ -178,7 +179,9 @@ export default function TrainSheet({ existing, day, onClose }: { existing: Train
     createdAt: existing?.createdAt ?? Date.now(),
   })
 
+  const outside = date && (date < trip.startDate || date > trip.endDate)
   const save = () => {
+    if (outside) return
     saveTrain(trip.id, existing?.id ?? newTrainRef(trip.id).id, draft())
     onClose()
   }
@@ -229,7 +232,7 @@ export default function TrainSheet({ existing, day, onClose }: { existing: Train
         <div className="grid grid-cols-3 gap-3">
           <div className="col-span-3 sm:col-span-1">
             <label className="label" htmlFor="trainsheet-1">Date</label>
-            <input id="trainsheet-1" className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            <input id="trainsheet-1" className="input" type="date" min={trip.startDate} max={trip.endDate} value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
           <div>
             <label className="label" htmlFor="trainsheet-2">Departs</label>
@@ -243,26 +246,26 @@ export default function TrainSheet({ existing, day, onClose }: { existing: Train
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="label" htmlFor="trainsheet-4">{kind === 'bus' ? 'Bus or operator' : 'Line or name'}</label>
-            <input id="trainsheet-4" className="input" placeholder={kind === 'bus' ? 'Willer Express' : 'Nozomi 25'} value={line} onChange={(e) => setLine(e.target.value)} />
+            <input id="trainsheet-4" className="input" maxLength={LIMITS.short} placeholder={kind === 'bus' ? 'Willer Express' : 'Nozomi 25'} value={line} onChange={(e) => setLine(e.target.value)} />
           </div>
           <div>
             <label className="label" htmlFor="trainsheet-5">Platform or bay</label>
-            <input id="trainsheet-5" className="input" value={platform} onChange={(e) => setPlatform(e.target.value)} />
+            <input id="trainsheet-5" className="input" maxLength={LIMITS.short} value={platform} onChange={(e) => setPlatform(e.target.value)} />
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="label" htmlFor="trainsheet-6">Seats</label>
-            <input id="trainsheet-6" className="input" placeholder="Car 7, 12A and 12B" value={seats} onChange={(e) => setSeats(e.target.value)} />
+            <input id="trainsheet-6" className="input" maxLength={LIMITS.short} placeholder="Car 7, 12A and 12B" value={seats} onChange={(e) => setSeats(e.target.value)} />
           </div>
           <div>
             <label className="label" htmlFor="trainsheet-7">Reservation number</label>
-            <input id="trainsheet-7" className="input" value={ref} onChange={(e) => setRef(e.target.value)} />
+            <input id="trainsheet-7" className="input" maxLength={LIMITS.bookingRef} value={ref} onChange={(e) => setRef(e.target.value)} />
           </div>
         </div>
         <div>
           <label className="label" htmlFor="trainsheet-8">Notes</label>
-          <textarea id="trainsheet-8" className="input py-3" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
+          <textarea id="trainsheet-8" className="input py-3" rows={3} maxLength={LIMITS.notes} value={notes} onChange={(e) => setNotes(e.target.value)} />
         </div>
         {from.trim() && to.trim() && (
           <div className="flex flex-wrap gap-2">
@@ -290,7 +293,9 @@ export default function TrainSheet({ existing, day, onClose }: { existing: Train
               <Icon name="trash" className="h-5 w-5" />
             </button>
           )}
-          <button className="btn btn-primary min-h-12 col-start-2" disabled={!from.trim() || !to.trim() || !date} onClick={save}>
+          {outside && <p className="col-span-2 text-sm text-accent">Pick a day within the trip.</p>}
+          {time && arrive && arrive < time && <p className="col-span-2 text-sm text-muted">Arrives the next day.</p>}
+          <button className="btn btn-primary min-h-12 col-start-2" disabled={!from.trim() || !to.trim() || !date || Boolean(outside)} onClick={save}>
             Save
           </button>
         </div>

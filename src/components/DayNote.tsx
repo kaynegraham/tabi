@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { LIMITS } from '../lib/validate'
 import { useTrip } from '../trip'
 import { saveDayNote } from '../lib/db'
 import Sheet from './Sheet'
@@ -21,7 +22,7 @@ export default function DayNote({ day, compact = false }: { day: string; compact
       {editing && (
         <Sheet title={`Note for ${fmtDay(day)}`} onClose={() => setEditing(false)}>
           <div className="flex flex-col gap-4">
-            <textarea className="input py-3" rows={6} autoFocus placeholder="Meeting point, dress code, reminders…" value={text} onChange={(e) => setText(e.target.value)} />
+            <textarea maxLength={LIMITS.dayNote} className="input py-3" rows={6} autoFocus placeholder="Meeting point, dress code, reminders…" value={text} onChange={(e) => setText(e.target.value)} />
             <button
               className="btn btn-primary min-h-12"
               onClick={() => {

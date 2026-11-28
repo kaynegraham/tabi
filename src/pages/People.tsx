@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { LIMITS } from '../lib/validate'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth'
 import { useTrip } from '../trip'
@@ -210,7 +211,7 @@ export default function People() {
               setRenaming(null)
             }}
           >
-            <input className="input" autoFocus placeholder="Name everyone sees" value={nick} onChange={(e) => setNick(e.target.value)} />
+            <input maxLength={LIMITS.nick} className="input" autoFocus placeholder="Name everyone sees" value={nick} onChange={(e) => setNick(e.target.value)} />
             <p className="text-xs text-muted">Shown across this trip: spending, the trip log, photos and People. Leave it empty to go back to their own name.</p>
             <button className="btn btn-primary min-h-12">Save</button>
           </form>

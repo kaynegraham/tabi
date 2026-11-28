@@ -13,6 +13,7 @@ export default function DatePicker({
   title,
   value,
   min,
+  max,
   start: opensOn,
   onPick,
   onClose,
@@ -20,6 +21,7 @@ export default function DatePicker({
   title: string
   value: string
   min?: string
+  max?: string
   start?: string
   onPick: (d: string) => void
   onClose: () => void
@@ -34,18 +36,25 @@ export default function DatePicker({
   const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
   const cells = [...Array(lead).fill(0), ...Array.from({ length: days }, (_, i) => i + 1)]
 
+  const monthKey = (y: number, m: number) => `${y}-${pad(m + 1)}`
+  const canStep = (n: number) => {
+    const d = new Date(Date.UTC(year, month + n, 1))
+    const key = monthKey(d.getUTCFullYear(), d.getUTCMonth())
+    return !(min && key < min.slice(0, 7)) && !(max && key > max.slice(0, 7))
+  }
   const step = (n: number) => {
+    if (!canStep(n)) return
     const d = new Date(Date.UTC(year, month + n, 1))
     setYear(d.getUTCFullYear())
     setMonth(d.getUTCMonth())
   }
-  const years = Array.from({ length: 12 }, (_, i) => new Date().getFullYear() - 1 + i)
+  const years = Array.from({ length: 12 }, (_, i) => new Date().getFullYear() - 1 + i).filter((y) => !(min && y < +min.slice(0, 4)) && !(max && y > +max.slice(0, 4)))
   if (!years.includes(year)) years.push(year)
 
   return (
     <Sheet title={title} onClose={onClose}>
       <div className="mb-4 flex items-center gap-2">
-        <button type="button" className="btn btn-icon" onClick={() => step(-1)} aria-label="Previous month">
+        <button type="button" className="btn btn-icon" onClick={() => step(-1)} disabled={!canStep(-1)} aria-label="Previous month">
           <Icon name="back" className="h-5 w-5" />
         </button>
         <select className="input min-h-11 flex-1 py-0 font-semibold" value={month} onChange={(e) => setMonth(+e.target.value)} aria-label="Month">
@@ -60,7 +69,7 @@ export default function DatePicker({
             <option key={y}>{y}</option>
           ))}
         </select>
-        <button type="button" className="btn btn-icon" onClick={() => step(1)} aria-label="Next month">
+        <button type="button" className="btn btn-icon" onClick={() => step(1)} disabled={!canStep(1)} aria-label="Next month">
           <Icon name="back" className="h-5 w-5 rotate-180" />
         </button>
       </div>
@@ -74,7 +83,7 @@ export default function DatePicker({
         {cells.map((d, i) => {
           if (!d) return <div key={i} />
           const date = iso(year, month, d)
-          const off = Boolean(min && date < min)
+          const off = Boolean((min && date < min) || (max && date > max))
           const on = date === value
           return (
             <button

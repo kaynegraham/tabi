@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { LIMITS } from '../lib/validate'
 import { useAuth, displayName } from '../auth'
 import { useTrip } from '../trip'
 import { dayOf, fmtLong } from '../lib/dates'
@@ -573,9 +574,9 @@ function AddSheet({ picked, bucket, photoIds, onClose }: { picked: { sources: So
               </button>
             ))}
           </div>
-          <input className="input mt-2" placeholder="Or make a new category" value={custom} onChange={(e) => setCustom(e.target.value)} />
+          <input maxLength={LIMITS.category} className="input mt-2" placeholder="Or make a new category" value={custom} onChange={(e) => setCustom(e.target.value)} />
         </div>
-        <input className="input" placeholder="Caption (optional)" value={caption} onChange={(e) => setCaption(e.target.value)} />
+        <input maxLength={LIMITS.caption} className="input" placeholder="Caption (optional)" value={caption} onChange={(e) => setCaption(e.target.value)} />
         <div>
           <span className="label">Place (optional)</span>
           <select className="input" value={ideaId} onChange={(e) => setIdeaId(e.target.value)}>

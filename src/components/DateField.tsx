@@ -8,6 +8,7 @@ export default function DateField({
   value,
   onChange,
   min,
+  max,
   start,
   placeholder = 'Select date',
 }: {
@@ -15,6 +16,7 @@ export default function DateField({
   value: string
   onChange: (v: string) => void
   min?: string
+  max?: string
   start?: string
   placeholder?: string
 }) {
@@ -30,7 +32,7 @@ export default function DateField({
         <Icon name="calendar" className="h-5 w-5 shrink-0 text-muted" />
         <span className={`min-w-0 flex-1 truncate text-base ${value ? 'font-medium' : 'text-muted'}`}>{value ? fmtLong(value) : placeholder}</span>
       </button>
-      {open && <DatePicker title={label} value={value} min={min} start={start} onPick={onChange} onClose={() => setOpen(false)} />}
+      {open && <DatePicker title={label} value={value} min={min} max={max} start={start} onPick={onChange} onClose={() => setOpen(false)} />}
     </div>
   )
 }

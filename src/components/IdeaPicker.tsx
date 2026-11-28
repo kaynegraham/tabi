@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { LIMITS } from '../lib/validate'
 import { useAuth } from '../auth'
 import { useTrip } from '../trip'
 import { nextOrder } from '../lib/schedule'
@@ -126,7 +127,7 @@ export default function IdeaPicker({ day, onClose }: { day: string; onClose: () 
           addTyped()
         }}
       >
-        <input className="input" autoFocus placeholder={`Type a place or plan${dayCity ? ` in ${dayCity}` : ''}`} value={text} onChange={(e) => setText(e.target.value)} />
+        <input maxLength={LIMITS.title} className="input" autoFocus placeholder={`Type a place or plan${dayCity ? ` in ${dayCity}` : ''}`} value={text} onChange={(e) => setText(e.target.value)} />
         <button className="btn btn-primary btn-icon h-12 w-12 shrink-0" disabled={!text.trim() || busy} aria-label="Add">
           <Icon name="plus" />
         </button>

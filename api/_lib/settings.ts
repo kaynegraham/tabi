@@ -72,6 +72,8 @@ export async function statuses(): Promise<PluginStatus[]> {
   )
 }
 
+export const validLimit = (v: string) => /^\d{1,6}$/.test(v.trim()) && Number(v) >= 1 && Number(v) <= 100_000
+
 export async function savePlugin(id: PluginId, values: Record<string, string | null>) {
   const def = pluginDef(id)
   if (!def) throw new Error('unknown plugin')
@@ -81,6 +83,7 @@ export async function savePlugin(id: PluginId, values: Record<string, string | n
     const v = values[f.name]
     if (v !== null && (typeof v !== 'string' || v.length > 4000)) throw new Error(`${f.label} is not valid`)
     if (v !== null && f.options && !f.options.includes(v)) throw new Error(`${f.label} must be one of ${f.options.join(', ')}`)
+    if (f.name === 'monthlyLimit' && v !== null && v.trim() !== '' && !validLimit(v)) throw new Error(`${f.label} must be a whole number from 1 to 100,000, or blank for no limit`)
     changes[`${id}.${f.name}`] = v === null || v.trim() === '' ? null : v.trim()
   }
   await patchAdminDoc('settings/plugins', changes)

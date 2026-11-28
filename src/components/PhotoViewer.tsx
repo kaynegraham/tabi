@@ -1,4 +1,5 @@
 import { outOfTrip } from '../lib/photoDates'
+import { LIMITS } from '../lib/validate'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTrip } from '../trip'
@@ -166,7 +167,7 @@ export default function PhotoViewer({ photos, index, onIndex, onClose }: { photo
               <button className="chip self-start" onClick={() => setUndated(trip.id, [p.id], !p.undated)}>
                 📅 {p.undated ? 'Restore the camera date' : 'The date is wrong, show as undated'}
               </button>
-              <input className="input" key={p.id} defaultValue={p.caption} placeholder="Caption" onBlur={(e) => e.target.value !== p.caption && editPhoto(trip.id, p.id, { caption: e.target.value.trim() })} />
+              <input maxLength={LIMITS.caption} className="input" key={p.id} defaultValue={p.caption} placeholder="Caption" onBlur={(e) => e.target.value !== p.caption && editPhoto(trip.id, p.id, { caption: e.target.value.trim() })} />
             </div>
           ) : (
             p.caption && <p className="mt-3 text-lg">{p.caption}</p>
