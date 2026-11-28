@@ -14,7 +14,7 @@ import Avatar from '../components/Avatar'
 import CalendarBanner from '../components/CalendarBanner'
 import { saveMember } from '../lib/db'
 import { useOnline } from '../lib/useOnline'
-import { tripPages } from '../lib/nav'
+import { bySection, tripPages } from '../lib/nav'
 import { isDemo } from '../lib/demo'
 
 // Pages where adding an idea makes sense. Elsewhere (packing, money, backup and so on) the button would be out of place.
@@ -65,6 +65,7 @@ function Shell() {
   const defaultCity = cityOn(today) || lastCity || stops[0]?.city || ''
 
   const page = pathname.split('/').filter(Boolean).pop() ?? 'today'
+  const wide = pages.find((t) => t.to === page)?.wide
   const pageKanji = page === 'more' ? '他' : pages.find((t) => t.to === page)?.kanji
   const planned = ideas.filter((i) => i.scheduledDay).length
   const subtitle: Record<string, string> = {
@@ -122,20 +123,25 @@ function Shell() {
           </div>
         </div>
 
-        <nav className="flex flex-col gap-1">
-          {pages.filter((t) => !t.moreOnly).map((t) => (
-            <NavLink
-              key={t.to}
-              to={t.to}
-              className={({ isActive }) =>
-                `group flex items-center gap-3 rounded-lg px-2 py-2 transition ${isActive ? 'text-fg' : 'text-muted lg:hover:text-fg'}`
-              }
-            >
-              <span className="kanji w-6 text-center text-lg leading-none text-muted group-aria-[current=page]:text-accent" aria-hidden>
-                {t.kanji}
-              </span>
-              {t.label}
-            </NavLink>
+        <nav className="flex flex-col gap-5" aria-label="Trip pages">
+          {bySection(pages.filter((t) => !t.moreOnly)).map((section) => (
+            <div key={section.id} className="flex flex-col gap-0.5">
+              <div className="kicker px-2 pb-1">{section.title}</div>
+              {section.pages.map((t) => (
+                <NavLink
+                  key={t.to}
+                  to={t.to}
+                  className={({ isActive }) =>
+                    `group flex items-center gap-3 rounded-lg px-2 py-1.5 transition ${isActive ? 'bg-surface2 text-fg' : 'text-muted lg:hover:text-fg'}`
+                  }
+                >
+                  <span className="kanji w-6 text-center text-lg leading-none text-muted group-aria-[current=page]:text-accent" aria-hidden>
+                    {t.kanji}
+                  </span>
+                  {t.label}
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
 
@@ -184,7 +190,7 @@ function Shell() {
 
         <CalendarBanner />
 
-        <main className="mx-auto w-full max-w-2xl px-5 pb-44 pt-7 lg:max-w-3xl lg:px-12 lg:pb-16 lg:pt-12">
+        <main className={`mx-auto w-full max-w-2xl px-5 pb-44 pt-7 lg:px-12 lg:pb-16 lg:pt-12 ${wide ? 'lg:max-w-6xl' : 'lg:max-w-3xl'}`}>
           <div className="mb-7 lg:mb-10">
             <h1 className="display flex items-baseline gap-3 text-[2.6rem] leading-none lg:text-6xl">
               {title}

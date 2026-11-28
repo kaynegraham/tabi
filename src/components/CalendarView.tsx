@@ -51,16 +51,19 @@ export default function CalendarView() {
   const pool = ideas.filter((i) => !i.scheduledDay && (!poolCity || i.city === poolCity)).sort((a, b) => b.createdAt - a.createdAt)
   const poolCities = [...new Set(ideas.filter((i) => !i.scheduledDay).map((i) => i.city))]
 
+  const weekdays = (
+    <div className="grid grid-cols-7 gap-1.5 px-0.5 pb-1.5 lg:gap-2" aria-hidden>
+      {WEEKDAYS.map((w) => (
+        <div key={w} className="text-center text-[11px] font-semibold tracking-wider text-muted uppercase">
+          {desktop ? w : w[0]}
+        </div>
+      ))}
+    </div>
+  )
+
   let label = ''
   const calendar = (
     <div>
-      <div className="grid grid-cols-7 gap-1.5 px-0.5 pb-1.5 lg:gap-2">
-        {WEEKDAYS.map((w) => (
-          <div key={w} className="text-center text-[11px] font-semibold tracking-wider text-muted uppercase">
-            {desktop ? w : w[0]}
-          </div>
-        ))}
-      </div>
       <div className="flex flex-col gap-1.5 lg:gap-2">
         {weeks.map((week) => {
           const firstIn = week.find((d) => inTrip.has(d))
@@ -69,7 +72,12 @@ export default function CalendarView() {
           if (m) label = m
           return (
             <div key={week[0]}>
-              {showLabel && <h2 className="display mt-3 mb-2 text-xl font-semibold first:mt-0">{m}</h2>}
+              {showLabel && (
+                <>
+                  <h2 className="display mt-4 mb-3 text-2xl font-semibold">{m}</h2>
+                  {weekdays}
+                </>
+              )}
               <div className="grid grid-cols-7 gap-1.5 lg:gap-2">
                 {week.map((d) => (
                   <Cell key={d} date={d} inTrip={inTrip.has(d)} selected={d === selected} desktop={desktop} onSelect={select} />
@@ -110,9 +118,9 @@ export default function CalendarView() {
       }}
     >
       {desktop ? (
-        <div className="grid grid-cols-[minmax(0,1fr)_23rem] items-start gap-6">
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_23rem]">
           {calendar}
-          <aside className="sticky top-6 flex max-h-[calc(100dvh-3rem)] flex-col gap-3 overflow-y-auto">
+          <aside className="flex flex-col gap-3 xl:sticky xl:top-6 xl:max-h-[calc(100dvh-3rem)] xl:overflow-y-auto">
             <div className="grid grid-cols-2 rounded-2xl border border-line bg-surface p-1">
               {(['day', 'pool'] as const).map((t) => (
                 <button key={t} className={`min-h-9 rounded-xl text-sm font-semibold transition ${tab === t ? 'bg-surface3 text-fg' : 'text-muted'}`} onClick={() => setTab(t)}>
