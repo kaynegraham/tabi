@@ -2,7 +2,7 @@
 
 Firestore's managed backups need a paid plan, so Tabi backs itself up with the Admin SDK, which works on the free plan.
 
-The backup jobs run from a **private** GitHub repo of your own, never from a public copy of Tabi: they use your secrets, and anyone can read a public repo's run logs. Create an empty private repo (for example `tabi-ops`), copy the files from [`examples/workflows/`](../examples/workflows/) into its `.github/workflows/`, and add the secrets below there. The workflows fetch Tabi's scripts from the public repo, or from the repository variable `TABI_REPO` if you run your own fork.
+The backup jobs run from a **private** GitHub repo of your own, never from a public copy of Tabi: they use your secrets, and anyone can read a public repo's run logs. Create an empty private repo (for example `tabi-ops`), copy the files from [`examples/workflows/`](../examples/workflows/) into its `.github/workflows/`, and add the secrets below there. The workflows fetch Tabi's scripts from the public repo, or from the repository variable `TABI_REPO` if you run your own fork. If that repo is private, also add a secret `TABI_REPO_TOKEN`: a fine-grained token with Repository permissions > Contents: Read on it.
 
 How it runs:
 

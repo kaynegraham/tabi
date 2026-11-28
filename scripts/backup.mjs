@@ -54,6 +54,9 @@ async function main() {
   const images = process.env.BACKUP_IMAGES !== 'false'
   const collections = await dump(getFirestore(), images)
   const docs = countDocs(collections)
+  console.log(`Project: ${account.project_id}`)
+  // an empty export is worse than none, because it gets mistaken for a backup
+  if (docs === 0) throw new Error(`No documents in project ${account.project_id}. Is FIREBASE_SERVICE_ACCOUNT the key for your live project?`)
   writeFileSync(file, JSON.stringify({ exportedAt: new Date().toISOString(), projectId: account.project_id, images, collections }))
   const counts = Object.entries(rowCounts(collections)).sort().map(([k, v]) => `${k}: ${v}`)
   writeFileSync(`${file}.counts.txt`, counts.join('\n') + '\n')
