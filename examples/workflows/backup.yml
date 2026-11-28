@@ -1,3 +1,6 @@
+# Runs from a PRIVATE repo of your own, never from a public copy of Tabi: it uses your secrets and its run logs show
+# what it did. Copy this file into <your private repo>/.github/workflows/. It checks out Tabi's code for the scripts,
+# from the repository variable TABI_REPO (default kaynegraham/tabi). See docs/BACKUPS.md.
 name: Firestore backup
 
 # Deliberately no `schedule:` here. GitHub's scheduler is best-effort and can start runs hours late.
@@ -28,6 +31,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          repository: ${{ vars.TABI_REPO || 'kaynegraham/tabi' }}
 
       - uses: actions/setup-node@v7
         with:

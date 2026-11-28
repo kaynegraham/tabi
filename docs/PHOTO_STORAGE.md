@@ -17,7 +17,7 @@ R2_BUCKET=
 # optional: R2_MAX_FILE_MB (default 2048), R2_ENDPOINT (EU jurisdiction or a test server)
 ```
 
-3. Check it and allow the app to upload. **No local setup is needed**: add the same four values as repository secrets in GitHub (Settings, Secrets and variables, Actions), then open Actions, **R2 bucket tools**, Run workflow.
+3. Check it and allow the app to upload. **No local setup is needed**: copy [`examples/workflows/r2-tools.yml`](../examples/workflows/r2-tools.yml) into a **private** repo of yours (`.github/workflows/`), add the same four values there as repository secrets (Settings, Secrets and variables, Actions), then open Actions, **R2 bucket tools**, Run workflow. Keep it out of a public repo, where the run logs are visible to anyone.
    - Choose **check** and enter your site's address (for example `https://tabi.example.com`). It tests the keys, does a real write and delete, reports how much is stored, and asks the bucket the same question a browser asks before uploading. If something is wrong it says what and how to fix it.
    - If it reports that uploads would be refused, run it again with **setup**. That adds a CORS rule for your site and a rule that clears abandoned uploads after 3 days, and keeps every other rule already on the bucket. Tick the dry run box to see the plan first.
    - If your token is not allowed to change bucket settings, setup prints the exact CORS policy to paste into Cloudflare (the bucket, Settings, CORS Policy) instead.

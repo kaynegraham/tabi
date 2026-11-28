@@ -16,7 +16,9 @@ async function dispatch(request: Request) {
   const token = process.env.BACKUP_DISPATCH_TOKEN
   if (!token) return Response.json({ error: 'BACKUP_DISPATCH_TOKEN is not set' }, { status: 503 })
 
-  const repo = process.env.BACKUP_REPO ?? `${process.env.VERCEL_GIT_REPO_OWNER}/${process.env.VERCEL_GIT_REPO_SLUG}`
+  // the private repo that holds the backup workflow; never the public app repo, whose run logs anyone can read
+  const repo = process.env.BACKUP_REPO
+  if (!repo) return Response.json({ error: 'BACKUP_REPO is not set' }, { status: 503 })
   const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/backup.yml/dispatches`, {
     method: 'POST',
     headers: {

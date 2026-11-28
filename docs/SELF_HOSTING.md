@@ -35,7 +35,7 @@ It walks you through the Firebase console one step at a time. In short, it asks 
 
 The script then writes `.env` (readable only by you, and ignored by git) and publishes the security rules to your project.
 
-If publishing the rules fails, copy the contents of `firestore.rules` into Firestore Database > **Rules** and press **Publish**.
+If publishing the rules fails, copy the contents of `firestore.rules` into Firestore Database > **Rules** and press **Publish**. To publish them from GitHub Actions instead, use [`examples/workflows/deploy-firestore-rules.yml`](../examples/workflows/deploy-firestore-rules.yml) from a private repo.
 
 ## 3. Start it
 
