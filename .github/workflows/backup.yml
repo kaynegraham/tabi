@@ -27,9 +27,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -84,7 +84,7 @@ jobs:
           echo "days=$days" >> "$GITHUB_OUTPUT"
           echo "daily=$daily" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.enc.outputs.name }}
           path: ${{ steps.enc.outputs.name }}
@@ -105,7 +105,7 @@ jobs:
 
       - name: Check out the photo backup repo
         if: steps.photocfg.outputs.on == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: ${{ vars.PHOTO_BACKUP_REPO }}
           token: ${{ secrets.PHOTO_BACKUP_TOKEN }}
