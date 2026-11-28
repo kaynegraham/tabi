@@ -1,0 +1,21 @@
+name: Idea
+description: A feature, a destination pack or an improvement
+labels: [idea]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like Tabi to do?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: How it helps on a trip
+      description: The situation you were in when you wanted it.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Helping out
+      options:
+        - label: I could help build or test this
