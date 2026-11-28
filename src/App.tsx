@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { Analytics } from '@vercel/analytics/react'
 import { AuthProvider } from './auth'
 import RequireAuth from './components/RequireAuth'
 const Trips = lazy(() => import('./pages/Trips'))
@@ -116,6 +117,7 @@ export default function App() {
       </Suspense>
       <OnlineBanner />
       <Toaster />
+      <Analytics />
     </AuthProvider>
   )
 }
