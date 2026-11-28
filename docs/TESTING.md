@@ -17,7 +17,8 @@ Tick each one as it works. Note anything odd with the page name and what you tap
 - [ ] Ideas: add, edit, vote, filter by city and category, search
 - [ ] Days: drag ideas into days, reorder, auto-fill, the calendar view
 - [ ] Today: day count, what is next, nearby ideas, log a spend, "I am here"
-- [ ] Map: pins, stays, routes, satellite, offline download
+- [ ] Map: pins, stays, routes; switch Paper or Ink, Street, Satellite and 3D; offline download
+- [ ] Light and dark: switch your phone's appearance, and use the moon button on the trips screen
 - [ ] Route: add a stop with a stay, add a flight, transfers show in date order
 - [ ] Transport: add a train or bus, scan or paste a ticket (needs the AI plugin)
 
