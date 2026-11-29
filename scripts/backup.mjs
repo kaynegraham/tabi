@@ -2,6 +2,7 @@
 // Usage: FIREBASE_SERVICE_ACCOUNT='<service account json>' node scripts/backup.mjs backup.json
 import { writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
+import { failQuietly, maskProject, readServiceAccount } from './serviceAccount.mjs'
 
 export const countDocs = (collections) =>
   Object.values(collections).reduce((n, docs) => n + Object.values(docs).reduce((m, d) => m + 1 + countDocs(d.collections), 0), 0)
@@ -43,9 +44,7 @@ export async function dump(parent, images = true) {
 
 async function main() {
   const file = process.argv[2] ?? 'backup.json'
-  const raw = process.env.FIREBASE_SERVICE_ACCOUNT
-  if (!raw) throw new Error('FIREBASE_SERVICE_ACCOUNT is not set')
-  const account = JSON.parse(raw)
+  const account = readServiceAccount()
 
   const { initializeApp, cert } = await import('firebase-admin/app')
   const { getFirestore } = await import('firebase-admin/firestore')
@@ -54,9 +53,9 @@ async function main() {
   const images = process.env.BACKUP_IMAGES !== 'false'
   const collections = await dump(getFirestore(), images)
   const docs = countDocs(collections)
-  console.log(`Project: ${account.project_id}`)
+  console.log(`Project: ${maskProject(account.project_id)}`)
   // an empty export is worse than none, because it gets mistaken for a backup
-  if (docs === 0) throw new Error(`No documents in project ${account.project_id}. Is FIREBASE_SERVICE_ACCOUNT the key for your live project?`)
+  if (docs === 0) throw new Error(`No documents in project ${maskProject(account.project_id)}. Is FIREBASE_SERVICE_ACCOUNT the key for your live project?`)
   writeFileSync(file, JSON.stringify({ exportedAt: new Date().toISOString(), projectId: account.project_id, images, collections }))
   const counts = Object.entries(rowCounts(collections)).sort().map(([k, v]) => `${k}: ${v}`)
   writeFileSync(`${file}.counts.txt`, counts.join('\n') + '\n')
@@ -65,8 +64,5 @@ async function main() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main().catch((e) => {
-    console.error(e)
-    process.exit(1)
-  })
+  main().catch(failQuietly)
 }

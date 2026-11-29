@@ -8,6 +8,7 @@
 // Needs FIREBASE_SERVICE_ACCOUNT (JSON). The account needs to be allowed to create rulesets and update the release
 // (the "Firebase Rules Admin" role). If it is refused, publish by hand: Firebase console, Firestore, Rules, paste, Publish.
 import { readFileSync } from 'node:fs'
+import { maskProject, readServiceAccount } from './serviceAccount.mjs'
 
 const dry = process.argv.includes('--dry-run')
 const base = process.env.RULES_API ?? 'https://firebaserules.googleapis.com/v1'
@@ -18,11 +19,9 @@ const fail = (m) => {
 
 let sa
 try {
-  let raw = (process.env.FIREBASE_SERVICE_ACCOUNT ?? '').trim()
-  if (!raw && process.env.FIREBASE_SERVICE_ACCOUNT_FILE) raw = readFileSync(process.env.FIREBASE_SERVICE_ACCOUNT_FILE, 'utf8')
-  sa = JSON.parse(raw.startsWith('{') ? raw : Buffer.from(raw, 'base64').toString('utf8'))
-} catch {
-  if (!process.env.RULES_TOKEN) fail('FIREBASE_SERVICE_ACCOUNT is not set to the service account JSON.')
+  sa = readServiceAccount({ required: !process.env.RULES_TOKEN })
+} catch (e) {
+  fail(e.message)
 }
 const project = process.env.RULES_PROJECT ?? sa?.project_id
 if (!project) fail('Could not tell which Firebase project to publish to.')
@@ -32,7 +31,7 @@ const token =
   (await (async () => {
     const { GoogleAuth } = await import('google-auth-library')
     return new GoogleAuth({ credentials: sa, scopes: ['https://www.googleapis.com/auth/cloud-platform'] }).getAccessToken()
-  })())
+  })().catch(() => fail('Google did not accept the service account. Check FIREBASE_SERVICE_ACCOUNT is the whole, current key file.')))
 
 async function api(method, path, body) {
   const res = await fetch(`${base}${path}`, { method, headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
@@ -48,7 +47,7 @@ async function api(method, path, body) {
 
 const content = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8')
 const releaseName = `projects/${project}/releases/cloud.firestore`
-console.log(`Project: ${project}`)
+console.log(`Project: ${maskProject(project)}`)
 
 try {
   // what is live now

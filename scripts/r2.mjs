@@ -17,6 +17,7 @@
 import { AbortMultipartUploadCommand, DeleteObjectCommand, DeleteObjectsCommand, PutObjectCommand } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { GetBucketCorsCommand, GetBucketLifecycleConfigurationCommand, ListMultipartUploadsCommand, ListObjectsV2Command, PutBucketCorsCommand, PutBucketLifecycleConfigurationCommand, S3Client } from '@aws-sdk/client-s3'
+import { readServiceAccount } from './serviceAccount.mjs'
 
 try {
   process.loadEnvFile('.env')
@@ -171,10 +172,15 @@ async function setup(origins, dry) {
 }
 
 async function orphans(clear) {
-  if (!process.env.FIREBASE_SERVICE_ACCOUNT) need('FIREBASE_SERVICE_ACCOUNT is not set.')
   const { initializeApp, cert } = await import('firebase-admin/app')
   const { getFirestore } = await import('firebase-admin/firestore')
-  initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) })
+  let account
+  try {
+    account = readServiceAccount()
+  } catch (e) {
+    need(e.message)
+  }
+  initializeApp({ credential: cert(account) })
   const db = getFirestore()
   const dayAgo = Date.now() - 24 * 3600_000
 

@@ -1,6 +1,7 @@
 // Writes a backup made by backup.mjs back into Firestore. Existing documents with the same path are overwritten.
 // Usage: FIREBASE_SERVICE_ACCOUNT='<json>' node scripts/restore.mjs backup.json --yes
 import { readFileSync } from 'node:fs'
+import { readServiceAccount } from './serviceAccount.mjs'
 
 const file = process.argv[2]
 if (!file || !process.argv.includes('--yes')) {
@@ -10,7 +11,7 @@ if (!file || !process.argv.includes('--yes')) {
 
 const { initializeApp, cert } = await import('firebase-admin/app')
 const { getFirestore } = await import('firebase-admin/firestore')
-initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT ?? '{}')) })
+initializeApp({ credential: cert(readServiceAccount()) })
 const db = getFirestore()
 const writer = db.bulkWriter()
 

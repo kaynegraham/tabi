@@ -21,7 +21,8 @@ const meta = (html: string, names: string[]) => {
     const re = new RegExp(`<meta[^>]+(?:property|name)=["']${name}["'][^>]*>`, 'i')
     const tag = html.match(re)?.[0]
     const content = tag?.match(/content=["']([^"']*)["']/i)?.[1]
-    if (content) return content.replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').trim()
+    // &amp; goes last, so "&amp;quot;" stays the text &quot; instead of becoming a quote mark
+    if (content) return content.replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim()
   }
   return ''
 }
