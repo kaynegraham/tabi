@@ -16,10 +16,15 @@ Tick each item as it works. If something looks wrong, note the page and what you
 - [ ] The password box has a Show button, and a password shorter than 6 characters is refused.
 - [ ] Sign out and sign in again, then try Google sign-in.
 - [ ] Sign in with an emailed link, opening it on a second device. Tabi asks you to confirm your email.
-- [ ] New trip: pick a destination (try Japan, then France), dates and a home currency. The time zone fills in by itself.
+- [ ] New trip: type "chi" in Where to? and press Enter, then add Japan. The name, dates, time zone and currencies fill in, and China is the main country.
 - [ ] Short and long trips: a one-day trip and a long one (a month or more) both look right.
 - [ ] New trip date checks: an end date before the start can't be picked, and Create stays greyed out with a reason.
 - [ ] Edit the trip name, dates and destination. A name of only spaces can't be saved.
+
+**Profiles**
+- [ ] Account > Your profile: change your name, home city and travel style, then save.
+- [ ] Tick Share on a detail, follow someone from a trip's People page, and check they can see that detail but not the others.
+- [ ] Write a private note about someone. They cannot see it.
 
 **Planning**
 - [ ] Ideas:
@@ -56,7 +61,8 @@ Tick each item as it works. If something looks wrong, note the page and what you
   - The tips starter pack matches the country.
 - [ ] Handy info shows the right country facts, and the Japan trip shows the Japan toolkit.
 - [ ] Phrases appear for the Japan trip only. Show a phrase and play it.
-- [ ] Photos: add photos, open one and play the slideshow. Full-size uploads only work if the photo plugin is on.
+- [ ] Photos: add photos with "Sort for me" and they land in the right categories. "Sort my photos" sorts the rest and leaves categories you picked by hand.
+- [ ] Open a photo and play the slideshow. Full-size uploads only work if the photo plugin is on.
 - [ ] People:
   - An invite link opens and joins on a second account.
   - Give someone a nickname, then leave a trip.

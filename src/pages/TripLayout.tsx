@@ -174,11 +174,12 @@ function Shell() {
           <Link to="/" className="btn btn-icon btn-ghost btn-sm" aria-label="All trips">
             <Icon name="back" className="h-5 w-5" />
           </Link>
-          <button className="min-w-0 flex-1 text-left" onClick={() => setEditing(true)} aria-label="Edit trip details">
+          <button className="min-w-0 flex-1 text-left" onClick={() => setEditing(true)}>
             <div className="truncate text-[15px] leading-tight font-medium">{trip.name}</div>
             <div className="flex items-center gap-1 text-xs text-muted">
               {fmtRange(trip.startDate, trip.endDate)}
               <Icon name="edit" className="h-3 w-3" />
+              <span className="sr-only">, edit trip details</span>
             </div>
           </button>
           {!guest && (

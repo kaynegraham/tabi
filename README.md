@@ -13,8 +13,9 @@ It started as the planner for a Japan trip, so Japan gets the most extras (phras
 - **Today.** Day 5 of 10, what is next, travel time to it, weather, and the ideas you have not scheduled that are close by.
 - **Map and route.** Ideas, stays and your path between them; flights, stays and transfers in date order.
 - **Money.** Log spends in any currency, split them, and see who owes who in your home currency. A converter with live rates.
-- **Trip log, photos and recap.** A few lines a day, a shared photo bank, and a recap you can share at the end.
-- **Handy info for the country.** Local time against home, sunrise and sunset, emergency numbers, plugs, driving side, tipping.
+- **Trip log, photos and recap.** A few lines a day, a shared photo bank that sorts itself into food, cars, sights, people and more (on your phone, nothing is uploaded to do it), and a recap you can share at the end.
+- **One country or several.** Pick where you are going and Tabi fills in the currency, time zone and trip name. Handy info covers each country: local time against home, sunrise and sunset, emergency numbers, plugs, driving side, tipping.
+- **Profiles and following.** Your travel style is on your profile, and the details that help a group plan (food preferences, allergies, birthday, an emergency contact) are shared only with people you follow.
 - **Destination packs.** Country-specific extras that switch on automatically. Japan is the first: phrases you can show or play, the Japanese address of your hotel for a taxi driver, a quake feed, tax-free shopping and more.
 - **Optional plugins.** An AI helper (Ask Tabi, Lens to translate menus and signs, ticket and receipt reading), live flight status, full-size photo storage, Google Calendar and Drive. Each is switched on from a settings page.
 - **Offline first.** Everything you have opened is kept on the phone. Changes made with no signal sync when you are back online.

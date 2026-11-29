@@ -20,7 +20,7 @@ flowchart LR
 
 | Path | What it holds | Who can read and write |
 | --- | --- | --- |
-| `trips/{tripId}` | name, dates, time zone, destination country, currencies, `ownerId`, `memberIds`, `inviteCode` | members; anyone with the invite can add only themselves |
+| `trips/{tripId}` | name, dates, time zone, destination countries (`country` is the main one, `countries` all of them), currencies, `ownerId`, `memberIds`, `inviteCode` | members; anyone with the invite can add only themselves |
 | `trips/{tripId}/ideas, stops, flights, trains, expenses, journal, photos, spots, packing, tips, phrases` | the trip's content | members (field and size limits on every write) |
 | `trips/{tripId}/members/{uid}` | display name, nickname, shared location | members; your own entry, or only a nickname on someone else's |
 | `invites/{code}` | maps an invite code to a trip | get by code only; created by the trip owner |
@@ -51,6 +51,14 @@ The demo never touches Firebase. "Try the demo" starts a second Firestore instan
 The rules refuse anonymous tokens entirely, and so do the `/api` routes, since Tabi never signs anyone in anonymously.
 
 The button shows by default; `DEMO_BUTTON=false` hides it. `DEMO_MODE=true` makes a copy demo-only.
+
+## Profiles
+
+`profiles/{uid}` is the public card (name, home city, travel style), readable by anyone signed in. `profiles/{uid}/shared/details` holds only the details its owner chose to share, and the rules let someone read it only if the owner follows them (`users/{owner}/following/{viewer}` exists). The full copy, including unshared details, lives in `users/{uid}`, which only its owner can read, along with `following` and private `notes` about other people.
+
+## Photo sorting
+
+`src/lib/photoSort.ts` runs two small models in the browser with MediaPipe: EfficientNet-Lite0 (ImageNet classes) for what the scene is, and EfficientDet-Lite0 (COCO) to find people and vehicles. Their labels are mapped onto Tabi's photo categories. The runtime is served from `/mediapipe` and the models from `/models`, fetched only when photos are first sorted and then cached by the service worker. Photos keep `autoCategory` and `autoScore`; a category picked by hand sets `categoryByHand`, and the sorter leaves those alone.
 
 ## Plugins
 

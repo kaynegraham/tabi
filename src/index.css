@@ -316,11 +316,7 @@ summary,
   }
 }
 
-/* Demo guests only look: add and edit controls are hidden while an anonymous guest is signed in. */
+/* In the demo, controls that need a real account (inviting, sharing a link, leaving a trip) are hidden. */
 html[data-guest] .guest-hide {
   display: none !important;
-}
-
-html[data-guest] .guest-inert {
-  pointer-events: none;
 }

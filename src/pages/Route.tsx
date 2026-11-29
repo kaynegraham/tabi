@@ -138,7 +138,7 @@ function StopCard({ stop: s, n, onEdit, onDiscover, onJapanese }: { stop: Stop; 
         </span>
         <span className="flex gap-2">
           {onJapanese && (
-            <button className="btn btn-sm px-2.5 text-[13px]" onClick={onJapanese} aria-label={`${card?.label ?? 'Show'}: the hotel`}>
+            <button className="btn btn-sm px-2.5 text-[13px]" onClick={onJapanese} aria-label={`${card?.short ?? 'Show'}: ${(card?.label ?? 'show').toLowerCase()} for the hotel`}>
               {card?.short}
             </button>
           )}

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useTrip } from '../trip'
-import { addDays, diffDays } from '../lib/dates'
+import { addDays, diffDays, fmtLong } from '../lib/dates'
 import { itemsOn } from '../lib/schedule'
 import { category } from '../lib/constants'
 import { weatherIcon } from '../lib/weather'
@@ -180,19 +180,26 @@ function Cell({ date, inTrip, selected, desktop, onSelect }: { date: string; inT
   return (
     <div
       ref={setNodeRef}
-      role="button"
-      tabIndex={0}
       onClick={() => onSelect(date)}
-      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelect(date))}
       className={`relative flex min-h-14 cursor-pointer flex-col overflow-hidden rounded-2xl border bg-surface p-1.5 text-left transition active:scale-[0.97] lg:min-h-[7.5rem] lg:p-2 ${
         selected ? 'border-accent ring-2 ring-accent/30' : isOver ? 'border-accent bg-surface2' : 'border-line lg:hover:border-surface3'
       }`}
     >
       <span className="absolute inset-x-0 top-0 h-1" style={{ background: cityColor(city, city ? 1 : 0.2) }} />
       <div className="mt-0.5 flex items-start justify-between gap-1">
-        <span className={`flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-sm font-bold ${isToday ? 'bg-fg text-bg' : ''}`}>
+        {/* the whole day can be clicked; this button is how a keyboard or screen reader picks it */}
+        <button
+          type="button"
+          className={`flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-sm font-bold ${isToday ? 'bg-fg text-bg' : ''}`}
+          aria-pressed={selected}
+          aria-label={`${fmtLong(date)}${city ? `, ${city}` : ''}, ${items.length} ${items.length === 1 ? 'plan' : 'plans'}`}
+          onClick={(e) => {
+            e.stopPropagation()
+            onSelect(date)
+          }}
+        >
           {+date.slice(8, 10)}
-        </span>
+        </button>
         {desktop ? (
           <span className="flex items-center gap-1 text-[11px] text-muted">
             {w && <span title={`${w.hi}° / ${w.lo}°`}>{weatherIcon(w.code)}</span>}
@@ -259,7 +266,7 @@ function Chip({ idea }: { idea: Idea }) {
       ref={setNodeRef}
       {...attributes}
       {...listeners}
-      className={`flex cursor-grab items-center gap-1 truncate rounded-md bg-surface2 px-1.5 py-0.5 text-[11px] font-medium active:cursor-grabbing ${isDragging ? 'opacity-30' : ''} ${idea.done ? 'line-through opacity-60' : ''}`}
+      className={`flex cursor-grab items-center gap-1 truncate rounded-md bg-surface2 px-1.5 py-0.5 text-[11px] font-medium active:cursor-grabbing ${isDragging ? 'opacity-30' : ''} ${idea.done ? 'text-muted line-through' : ''}`}
       title={idea.title}
     >
       <span>{category(idea.category).icon}</span>

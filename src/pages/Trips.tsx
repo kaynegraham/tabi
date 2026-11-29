@@ -72,9 +72,11 @@ export default function Trips() {
           <button className="btn btn-icon btn-sm" onClick={toggleTheme} aria-label="Toggle theme">
             <Icon name="moon" className="h-4 w-4" />
           </button>
-          <button className="btn btn-sm gap-2 pl-1.5" onClick={() => setAccount(true)} aria-label="Account">
-            <Avatar name={name} size={26} />
-            <span className="hidden sm:inline">Account</span>
+          <button className="btn btn-sm gap-2 pl-1.5" onClick={() => setAccount(true)}>
+            <span aria-hidden>
+              <Avatar name={name} size={26} />
+            </span>
+            <span className="sr-only sm:not-sr-only">Account</span>
           </button>
         </div>
       </header>
