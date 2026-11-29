@@ -208,6 +208,17 @@ export function editPhoto(tripId: string, id: string, patch: Partial<Photo>) {
   fire(updateDoc(doc(db, 'trips', tripId, 'photos', id), patch))
 }
 // Moves photos into categories. Batched, so hundreds go in a few writes.
+// Takes a wrong location off photos, or marks it as checked so Tabi stops asking.
+export function clearPhotoPlaces(tripId: string, ids: string[]) {
+  const batch = writeBatch(db)
+  for (const id of ids) batch.update(doc(db, 'trips', tripId, 'photos', id), { lat: deleteField(), lon: deleteField(), locSource: deleteField(), placeChecked: true })
+  fire(batch.commit())
+}
+export function keepPhotoPlaces(tripId: string, ids: string[]) {
+  const batch = writeBatch(db)
+  for (const id of ids) batch.update(doc(db, 'trips', tripId, 'photos', id), { placeChecked: true })
+  fire(batch.commit())
+}
 export function setCategories(tripId: string, moves: [string, string][]) {
   for (let i = 0; i < moves.length; i += 400) {
     const batch = writeBatch(db)

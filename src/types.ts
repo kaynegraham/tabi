@@ -171,6 +171,13 @@ export interface Photo {
   lat?: number
   lon?: number
   locSource?: 'photo' | 'device' | 'idea'
+  // someone looked at a location Tabi thought was wrong and kept it
+  placeChecked?: boolean
+  // not stored: the camera wrote a 0, 0 location, which the app treats as no location
+  noFix?: boolean
+  // set by the on-device sorter: how good the photo looks (0 to 1) and a tiny fingerprint for spotting near-duplicates
+  quality?: number
+  look?: string
   place?: string
   ideaId?: string
   camera?: string

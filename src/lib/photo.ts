@@ -1,3 +1,4 @@
+import { realGps } from './photoPlace'
 import exifr from 'exifr'
 import { isHeic, isRaw, isVideo } from '../../api/_lib/formats'
 import { readVideoMeta } from './videoMeta'
@@ -66,8 +67,8 @@ export async function processPhoto(file: File): Promise<Processed> {
     h: full.h,
     bytes: Math.round(full.url.length * 0.75),
     takenAt: meta.DateTimeOriginal instanceof Date ? meta.DateTimeOriginal.getTime() : file.lastModified || Date.now(),
-    lat: typeof meta.latitude === 'number' ? meta.latitude : undefined,
-    lon: typeof meta.longitude === 'number' ? meta.longitude : undefined,
+    lat: realGps(meta.latitude, meta.longitude) ? meta.latitude : undefined,
+    lon: realGps(meta.latitude, meta.longitude) ? meta.longitude : undefined,
     camera,
   }
 }
@@ -225,8 +226,8 @@ export async function prepareForBucket(file: Blob, name: string, fallbackTime = 
     w: 0,
     h: 0,
     takenAt: when ? when.getTime() : fallbackTime,
-    lat: typeof meta.latitude === 'number' ? meta.latitude : undefined,
-    lon: typeof meta.longitude === 'number' ? meta.longitude : undefined,
+    lat: realGps(meta.latitude, meta.longitude) ? meta.latitude : undefined,
+    lon: realGps(meta.latitude, meta.longitude) ? meta.longitude : undefined,
     camera,
   }
   const o = typeof meta.Orientation === 'number' && meta.Orientation >= 1 && meta.Orientation <= 8 ? meta.Orientation : 1

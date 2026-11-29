@@ -10,6 +10,88 @@ export interface Guess {
   score: number
 }
 
+export interface Rated extends Guess {
+  // how good the photo looks, 0 to 1: sharp, well exposed, colourful, with a clear subject
+  quality: number
+  // a 64-bit average hash as hex, for spotting near-duplicate shots
+  look: string
+}
+
+const clamp = (n: number) => Math.max(0, Math.min(1, n))
+
+// Measures the picture itself on a small copy: edge detail for sharpness, brightness and clipped pixels for exposure,
+// and the Hasler and Süsstrunk colourfulness measure.
+function measure(img: HTMLImageElement) {
+  const side = 256
+  const k = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight))
+  const w = Math.max(8, Math.round(img.naturalWidth * k))
+  const h = Math.max(8, Math.round(img.naturalHeight * k))
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  const ctx = c.getContext('2d', { willReadFrequently: true })!
+  ctx.drawImage(img, 0, 0, w, h)
+  const d = ctx.getImageData(0, 0, w, h).data
+  const grey = new Float32Array(w * h)
+  let sum = 0
+  let clipped = 0
+  let rgS = 0, rgQ = 0, ybS = 0, ybQ = 0
+  for (let i = 0, j = 0; i < d.length; i += 4, j++) {
+    const R = d[i], G = d[i + 1], B = d[i + 2]
+    const y = 0.299 * R + 0.587 * G + 0.114 * B
+    grey[j] = y
+    sum += y
+    if (y < 8 || y > 248) clipped++
+    const rg = R - G
+    const yb = 0.5 * (R + G) - B
+    rgS += rg; rgQ += rg * rg; ybS += yb; ybQ += yb * yb
+  }
+  const n = w * h
+  // variance of the Laplacian: blurry photos have little edge detail
+  let lapS = 0, lapQ = 0
+  for (let y = 1; y < h - 1; y++)
+    for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x
+      const l = grey[i - w] + grey[i + w] + grey[i - 1] + grey[i + 1] - 4 * grey[i]
+      lapS += l
+      lapQ += l * l
+    }
+  const m = (w - 2) * (h - 2)
+  const lapVar = lapQ / m - (lapS / m) ** 2
+  const sharp = clamp((Math.log10(lapVar + 1) - 1.5) / 1.5)
+  const mean = sum / n
+  const exposure = clamp(1 - Math.abs(mean - 120) / 120) * (1 - Math.min(1, (clipped / n) * 2))
+  const sd = (s1: number, s2: number) => Math.sqrt(Math.max(0, s2 / n - (s1 / n) ** 2))
+  const colour = clamp((Math.hypot(sd(rgS, rgQ), sd(ybS, ybQ)) + 0.3 * Math.hypot(rgS / n, ybS / n)) / 80)
+
+  // average hash: an 8 by 8 greyscale copy, each pixel brighter or darker than the mean
+  const t = document.createElement('canvas')
+  t.width = 8
+  t.height = 8
+  const tc = t.getContext('2d', { willReadFrequently: true })!
+  tc.drawImage(img, 0, 0, 8, 8)
+  const s8 = tc.getImageData(0, 0, 8, 8).data
+  const g8 = Array.from({ length: 64 }, (_, i) => 0.299 * s8[i * 4] + 0.587 * s8[i * 4 + 1] + 0.114 * s8[i * 4 + 2])
+  const avg = g8.reduce((a, b) => a + b, 0) / 64
+  let look = ''
+  for (let i = 0; i < 64; i += 4) look += ((g8[i] > avg ? 8 : 0) | (g8[i + 1] > avg ? 4 : 0) | (g8[i + 2] > avg ? 2 : 0) | (g8[i + 3] > avg ? 1 : 0)).toString(16)
+  return { sharp, exposure, colour, look }
+}
+
+// How many of the 64 bits differ between two looks; under about 8 is the same shot
+export function lookDistance(a?: string, b?: string) {
+  if (!a || !b || a.length !== b.length) return 64
+  let n = 0
+  for (let i = 0; i < a.length; i++) {
+    let x = parseInt(a[i], 16) ^ parseInt(b[i], 16)
+    while (x) {
+      n += x & 1
+      x >>= 1
+    }
+  }
+  return n
+}
+
 // Words from the ImageNet labels, grouped by the Tabi category they point to. Earlier groups win a tie.
 const WORDS: Record<string, string[]> = {
   Cars: ['sports car', 'license plate', 'convertible', 'racer', 'car wheel', 'grille', 'limousine', 'jeep', 'pickup', 'cab', 'beach wagon', 'minivan', 'model t', 'go-kart', 'police van', 'tow truck', 'ambulance', 'fire engine', 'disc brake', 'moped', 'motor scooter', 'crash helmet', 'car mirror', 'parking meter'],
@@ -73,7 +155,7 @@ function image(src: string) {
 
 // What is in one photo. The scene model goes first; a person or vehicle that fills a fair part of the picture wins
 // unless the scene is clearly something else (a plate of food with someone's hand in it is still food).
-export async function guess(src: string): Promise<Guess> {
+export async function guess(src: string): Promise<Rated> {
   const { classifier, objects } = await load()
   const img = await image(src)
   const scene = categoryFor(classifier.classify(img).classifications[0]?.categories ?? [])
@@ -86,15 +168,19 @@ export async function guess(src: string): Promise<Guess> {
     share.set(cat, { share: cur.share + (d.boundingBox.width * d.boundingBox.height) / area, score: Math.max(cur.score, d.categories[0].score) })
   }
   const [cat, best] = [...share.entries()].sort((a, b) => b[1].share - a[1].share)[0] ?? []
-  if (cat && best.share > 0.08 && !(scene.score >= 0.6 && scene.category !== cat)) return { category: cat, score: Math.round(best.score * 100) / 100 }
-  return scene
+  const picked: Guess = cat && best.share > 0.08 && !(scene.score >= 0.6 && scene.category !== cat) ? { category: cat, score: Math.round(best.score * 100) / 100 } : scene
+  const m = measure(img)
+  // a clear subject (a person or car filling the frame, or a confident scene) makes a better post
+  const subject = clamp(Math.max(best ? best.score * Math.min(1, best.share * 4) : 0, scene.score))
+  const quality = Math.round((0.45 * m.sharp + 0.25 * m.exposure + 0.2 * m.colour + 0.1 * subject) * 100) / 100
+  return { ...picked, quality, look: m.look }
 }
 
 // Loads the models ahead of a batch, so a failed download is reported once rather than for every photo.
 export const prepare = () => load().then(() => undefined)
 
 // Sorts a list one photo at a time, giving the page a moment between photos so scrolling stays smooth.
-export async function sortAll<T extends { id: string; thumb: string }>(photos: T[], onEach: (p: T, g: Guess, done: number) => void) {
+export async function sortAll<T extends { id: string; thumb: string }>(photos: T[], onEach: (p: T, g: Rated, done: number) => void) {
   let done = 0
   for (const p of photos) {
     if (!p.thumb) continue
