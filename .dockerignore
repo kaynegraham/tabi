@@ -15,3 +15,5 @@ service-account*.json
 RELEASE_AUDIT.md
 tests
 docs
+tabi-backup-key*.txt
+*.pem

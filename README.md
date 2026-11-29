@@ -46,6 +46,7 @@ The setup script walks you through the Firebase console and writes `.env`. Full 
 ## Docs
 
 - [Self-hosting](docs/SELF_HOSTING.md): Docker, Vercel or plain Node, from zero
+- [Putting Tabi on a domain](docs/REVERSE_PROXY.md): Nginx Proxy Manager, Caddy, nginx or Cloudflare Tunnel
 - [Architecture](docs/ARCHITECTURE.md): data model, sharing, offline sync, demo mode, plugins and destination packs
 - [Full-size photo storage](docs/PHOTO_STORAGE.md) and [backups](docs/BACKUPS.md)
 - [Contributing](CONTRIBUTING.md), including running everything locally with the Firebase emulators
