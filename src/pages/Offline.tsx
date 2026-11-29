@@ -13,6 +13,8 @@ export default function Offline() {
   const { ideas, stopsFull, cities, pack: destinationPack } = useTrip()
   const online = useOnline()
   const [points, setPoints] = useState<Coords[]>([])
+  // still looking up hotels and cities; the pinned ideas are counted straight away
+  const [looking, setLooking] = useState(true)
   const [detail, setDetail] = useState<Detail>('standard')
   const [pack, setPack] = useState(readPack)
   const [progress, setProgress] = useState<Progress | null>(null)
@@ -24,16 +26,19 @@ export default function Offline() {
     let alive = true
     ;(async () => {
       const pts: Coords[] = ideas.filter((i) => i.lat !== undefined && i.lon !== undefined).map((i) => ({ lat: i.lat!, lon: i.lon! }))
-      for (const c of cities) {
-        const at = await geocodeCity(c).catch(() => null)
-        if (at) pts.push(at)
+      setPoints([...pts])
+      setLooking(true)
+      // a lookup that hangs (no signal, a slow server) must not leave the page stuck
+      const within = <T,>(p: Promise<T>) => Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), 8000))]).catch(() => null)
+      const found = await Promise.all([
+        ...cities.map((c) => within(geocodeCity(c))),
+        ...stopsFull.filter((s) => s.accommodation).map((s) => within(findStay(s.accommodation!, s.address, s.city))),
+      ])
+      for (const at of found) if (at) pts.push(at)
+      if (alive) {
+        setPoints(pts)
+        setLooking(false)
       }
-      for (const s of stopsFull) {
-        if (!s.accommodation) continue
-        const at = await findStay(s.accommodation, s.address, s.city).catch(() => null)
-        if (at) pts.push(at)
-      }
-      if (alive) setPoints(pts)
     })()
     return () => {
       alive = false
@@ -130,7 +135,7 @@ export default function Offline() {
                 className={`rounded-2xl border p-3.5 text-left transition ${detail === d ? 'border-accent bg-accent/10' : 'border-line bg-surface'}`}
               >
                 <span className="block font-semibold capitalize">{d}</span>
-                <span className="block text-xs text-muted">{points.length ? `about ${mb(n * AVG_TILE_BYTES)}` : 'working it out…'}</span>
+                <span className="block text-xs text-muted">{points.length ? `about ${mb(n * AVG_TILE_BYTES)}` : looking ? 'working it out…' : 'nothing to save yet'}</span>
                 <span className="block text-xs text-muted">{d === 'standard' ? 'Streets and stations' : 'Closer street detail'}</span>
               </button>
             )
@@ -157,6 +162,7 @@ export default function Offline() {
           </button>
         )}
         {!online && <p className="mt-2 text-sm text-muted">Connect to the internet to download.</p>}
+        {online && !looking && points.length === 0 && <p className="mt-2 text-sm text-muted">Nothing to save yet. Add a stay on the Route page, or an idea with a place, and the map around it can be downloaded.</p>}
         {storage && storage.quota > 0 && (
           <p className="mt-3 text-xs text-muted">
             Using {mb(storage.used)} of about {mb(storage.quota)} available on this device.
