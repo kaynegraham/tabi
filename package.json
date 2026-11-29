@@ -56,7 +56,16 @@
     "vitest": "^5.1.2"
   },
   "overrides": {
-    "@grpc/grpc-js": "^1.14.6"
+    "glob": "^14.0.6",
+    "gaxios": {
+      "uuid": "^11.1.1"
+    },
+    "@google-cloud/pubsub": {
+      "@opentelemetry/core": "^2.8.0"
+    },
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "^1.14.7"
+    }
   },
   "description": "Phone-first, offline-capable shared trip planner",
   "license": "MIT",
