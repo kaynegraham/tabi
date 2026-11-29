@@ -253,7 +253,7 @@ export function removeSpot(tripId: string, id: string) {
 
 // Saves new trip details. With a shift, everything planned on a date moves by that many days, so changing the
 // start date does not leave the plan behind.
-export function updateTrip(tripId: string, patch: Partial<Pick<Trip, 'name' | 'startDate' | 'endDate' | 'timezone' | 'country' | 'currency'>>, shift?: { days: number; ideas: Idea[]; stops: Stop[] }) {
+export function updateTrip(tripId: string, patch: Partial<Pick<Trip, 'name' | 'startDate' | 'endDate' | 'timezone' | 'country' | 'countries' | 'currency'>>, shift?: { days: number; ideas: Idea[]; stops: Stop[] }) {
   const batch = writeBatch(db)
   batch.update(doc(db, 'trips', tripId), patch)
   if (shift && shift.days !== 0) {

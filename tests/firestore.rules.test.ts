@@ -114,6 +114,8 @@ describe('signed-in users', () => {
     await assertFails(updateDoc(doc(alice, 'trips', 'alice-trip'), { startDate: '1/4/2027' }))
     await assertFails(updateDoc(doc(alice, 'trips', 'alice-trip'), { budgetAud: -5 }))
     await assertSucceeds(updateDoc(doc(alice, 'trips', 'alice-trip'), { budgetAud: 5000, endDate: '2027-04-01' }))
+    await assertSucceeds(updateDoc(doc(alice, 'trips', 'alice-trip'), { country: 'CN', countries: ['CN', 'JP'] }))
+    await assertFails(updateDoc(doc(alice, 'trips', 'alice-trip'), { countries: Array.from({ length: 16 }, () => 'JP') }))
     const spend = { title: 'Ramen', amount: 1200, currency: 'JPY', paidBy: 'alice', split: ['alice'], date: '2027-04-02', createdAt: 1 }
     await assertSucceeds(setDoc(doc(alice, 'trips', 'alice-trip', 'expenses', 'e1'), spend))
     await assertFails(setDoc(doc(alice, 'trips', 'alice-trip', 'expenses', 'e2'), { ...spend, amount: -1 }))

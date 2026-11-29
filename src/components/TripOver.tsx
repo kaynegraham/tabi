@@ -13,6 +13,7 @@ import { priority } from '../lib/constants'
 import { TEMPLATES, type Template } from '../lib/templates'
 import { toast } from '../lib/toast'
 import DateField from './DateField'
+import TimezoneField from './TimezonePicker'
 import { checkTripDates, clean, isBlank, LIMITS, tripDateBounds } from '../lib/validate'
 import Icon from './Icon'
 import Sheet from './Sheet'
@@ -309,7 +310,6 @@ function NextTrip({ left, dream, onClose }: { left: Idea[]; dream?: Dream; onClo
   const [tz, setTz] = useState(dream?.timezone ?? trip.timezone)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const zones = (Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.('timeZone') ?? [trip.timezone]
   const sleeps = start ? diffDays(today, start) : 0
 
   // A rough budget from what this trip actually cost, and what to put away each month to afford it.
@@ -398,14 +398,7 @@ function NextTrip({ left, dream, onClose }: { left: Idea[]; dream?: Dream; onClo
           </div>
           {template && <p className="mt-2 text-xs text-muted">{template.blurb}</p>}
         </div>
-        <div>
-          <span className="label">Time zone of the destination</span>
-          <select className="input" value={tz} onChange={(e) => setTz(e.target.value)}>
-            {zones.map((z) => (
-              <option key={z}>{z}</option>
-            ))}
-          </select>
-        </div>
+        <TimezoneField label="Time zone of the destination" value={tz} onChange={setTz} />
         {left.length > 0 && (
           <label className="flex min-h-11 items-center gap-3">
             <input type="checkbox" className="h-5 w-5 accent-[var(--accent)]" checked={bring} onChange={(e) => setBring(e.target.checked)} />

@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { useTrip } from '../trip'
 import { addDays, diffDays } from '../lib/dates'
 import { updateTrip } from '../lib/db'
-import { countryCode } from '../destinations'
-import { COUNTRIES, country, flag } from '../destinations/countries'
+import { countryCodes } from '../destinations'
+import { country } from '../destinations/countries'
+import CountryField from './CountryPicker'
+import TimezoneField from './TimezonePicker'
 import DateField from './DateField'
 import Sheet from './Sheet'
 import { checkTripDates, clean, isBlank, LIMITS, longTripNote, tripDateBounds } from '../lib/validate'
@@ -14,14 +16,14 @@ export default function EditTripSheet({ onClose }: { onClose: () => void }) {
   const [start, setStart] = useState(trip.startDate)
   const [end, setEnd] = useState(trip.endDate)
   const [timezone, setTimezone] = useState(trip.timezone)
-  const [dest, setDest] = useState(countryCode(trip) ?? '')
-  const pickDest = (code: string) => {
-    setDest(code)
-    const c = country(code)
-    if (c?.zones[0] && !c.zones.includes(timezone)) setTimezone(c.zones[0])
+  const [dests, setDests] = useState(countryCodes(trip))
+  const pickDests = (codes: string[]) => {
+    setDests(codes)
+    const zones = codes.flatMap((c) => country(c)?.zones ?? [])
+    const main = country(codes[0])
+    if (main?.zones[0] && !zones.includes(timezone)) setTimezone(main.zones[0])
   }
   const [move, setMove] = useState(true)
-  const zones = (Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.('timeZone') ?? [trip.timezone]
 
   const oldLength = diffDays(trip.startDate, trip.endDate) + 1
   const length = diffDays(start, end) + 1
@@ -44,13 +46,13 @@ export default function EditTripSheet({ onClose }: { onClose: () => void }) {
 
   const save = () => {
     if (problem) return
-    const changedDest = dest !== (countryCode(trip) ?? '')
+    const changedDest = dests.join() !== countryCodes(trip).join()
     const patch = {
       name: clean(name, LIMITS.tripName),
       startDate: start,
       endDate: end,
       timezone,
-      ...(changedDest && dest ? { country: dest, currency: country(dest)?.currency ?? trip.currency } : {}),
+      ...(changedDest && dests.length ? { country: dests[0], countries: dests, currency: country(dests[0])?.currency ?? trip.currency } : {}),
     }
     updateTrip(trip.id, patch, move && shift !== 0 ? { days: shift, ideas, stops } : undefined)
     onClose()
@@ -90,35 +92,8 @@ export default function EditTripSheet({ onClose }: { onClose: () => void }) {
           </p>
         )}
 
-        <div>
-          <label className="label" htmlFor="edit-dest">
-            Destination
-          </label>
-          <select id="edit-dest" className="input" value={dest} onChange={(e) => pickDest(e.target.value)}>
-            <option value="">Somewhere else, or several countries</option>
-            {[...COUNTRIES]
-              .sort((a, b) => a.name.localeCompare(b.name))
-              .map((c) => (
-                <option key={c.code} value={c.code}>
-                  {flag(c.code)} {c.name}
-                </option>
-              ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="label" htmlFor="edit-tz">
-            Timezone
-          </label>
-          <select id="edit-tz" className="input" value={timezone} onChange={(e) => setTimezone(e.target.value)}>
-            {!zones.includes(timezone) && <option>{timezone}</option>}
-            {zones.map((z) => (
-              <option key={z} value={z}>
-                {z.replace(/_/g, ' ')}
-              </option>
-            ))}
-          </select>
-        </div>
+        <CountryField label="Destination" value={dests} onChange={pickDests} />
+        <TimezoneField label="Time zone" value={timezone} onChange={setTimezone} suggested={dests.flatMap((c) => country(c)?.zones ?? [])} />
 
         {problem && <p className="text-sm text-accent">{problem}</p>}
         <button className="btn btn-primary min-h-12" onClick={save} disabled={Boolean(problem)}>

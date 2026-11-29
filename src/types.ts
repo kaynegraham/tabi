@@ -13,6 +13,8 @@ export interface Trip {
   coverUrl?: string
   // destination country (ISO code), the currency spent there and the one the group thinks in at home
   country?: string
+  // every country on the trip, main one first; `country` is always the first of these
+  countries?: string[]
   currency?: string
   homeCurrency?: string
   // the budget, in the home currency (named before other currencies existed)

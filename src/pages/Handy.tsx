@@ -5,7 +5,7 @@ import { searchAround, type Around } from '../lib/places'
 import { sunTimes, type Sun } from '../lib/sun'
 import { useRate } from '../lib/fx'
 import { fmtDay } from '../lib/dates'
-import { flag } from '../destinations/countries'
+import { flag, type Country } from '../destinations/countries'
 import type { NearbyKind } from '../destinations/types'
 import Icon from '../components/Icon'
 
@@ -65,18 +65,34 @@ export default function Handy() {
 }
 
 function Facts() {
-  const { country, money } = useTrip()
-  const fx = useRate(money.pair)
-  if (!country) {
+  const { countries } = useTrip()
+  if (!countries.length) {
     return (
       <section className="card p-4 text-sm text-muted">
         Tabi does not have country facts for this trip yet. Set the destination when you edit the trip, or check plugs, emergency numbers and tipping locally.
       </section>
     )
   }
+  return (
+    <>
+      {countries.map((c, i) => (
+        <CountryFacts key={c.code} country={c} main={i === 0} />
+      ))}
+    </>
+  )
+}
+
+function CountryFacts({ country, main }: { country: Country; main: boolean }) {
+  const { money } = useTrip()
+  const fx = useRate(money.pair)
+  const cash = main
+    ? money.pair.local === money.pair.home
+      ? money.pair.local
+      : `${money.pair.local}${fx.known ? ` · ${money.local(fx.rate)} per ${money.home(1)}` : ''}`
+    : country.currency
   const rows: [string, string, string][] = [
     ['🚨', 'Emergency', country.emergency],
-    ['💱', 'Money', money.pair.local === money.pair.home ? money.pair.local : `${money.pair.local}${fx.known ? ` · ${money.local(fx.rate)} per ${money.home(1)}` : ''}`],
+    ['💱', 'Money', cash],
     ['🔌', 'Plugs', `Type ${country.plugs} · ${country.volts}V`],
     ['🚗', 'Driving', `On the ${country.drive}`],
     ['🗣️', 'Language', country.language],
@@ -84,7 +100,9 @@ function Facts() {
   ]
   return (
     <section className="card p-4">
-      <h2 className="mb-3 font-semibold">Good to know in {country.name}</h2>
+      <h2 className="mb-3 font-semibold">
+        <span aria-hidden>{flag(country.code)}</span> Good to know in {country.name}
+      </h2>
       <dl className="grid gap-2 sm:grid-cols-2">
         {rows.map(([icon, label, value]) => (
           <div key={label} className="rounded-2xl bg-surface2 px-3 py-2">
@@ -108,7 +126,6 @@ function Facts() {
   )
 }
 
-// Phones switch time zone on landing, so the home zone is remembered from a time the device was not in the trip's zone.
 function homeZone(tripZone: string): string | null {
   const device = Intl.DateTimeFormat().resolvedOptions().timeZone
   try {

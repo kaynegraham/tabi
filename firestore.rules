@@ -138,6 +138,7 @@ service cloud.firestore {
           && optStr('shareToken', 64)
           && optStr('lastTrain', 200)
           && optStr('country', 2)
+          && optList('countries', 15)
           && optStr('currency', 3)
           && optStr('homeCurrency', 3)
           && optAmount('budgetAud')

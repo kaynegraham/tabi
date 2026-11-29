@@ -107,14 +107,20 @@ export const countryForZone = (zone?: string) => (zone ? byZone.get(zone) : unde
 export const flag = (code: string) =>
   /^[A-Z]{2}$/i.test(code) ? String.fromCodePoint(...[...code.toUpperCase()].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65)) : '🌍'
 
-// The traveller's own country, from the browser language (en-AU gives AU), for a sensible home currency.
+// The traveller's own country. The device's time zone says where they live far more reliably than the browser
+// language (plenty of Australians have their browser set to en-GB or en-US), so it goes first.
 export function homeCountry(): Country | undefined {
-  for (const tag of typeof navigator === 'undefined' ? [] : navigator.languages ?? [navigator.language]) {
+  const zone = typeof Intl === 'undefined' ? '' : Intl.DateTimeFormat().resolvedOptions().timeZone
+  const fromZone = country(countryForZone(zone))
+  if (fromZone) return fromZone
+  for (const tag of typeof navigator === 'undefined' ? [] : (navigator.languages ?? [navigator.language])) {
     const region = tag.split('-')[1]
     if (region && byCode.has(region.toUpperCase())) return byCode.get(region.toUpperCase())
   }
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
-  return country(countryForZone(zone))
+  return undefined
 }
+
+// Countries people pick most, shown first in the picker before anything is typed.
+export const POPULAR = ['JP', 'US', 'GB', 'FR', 'IT', 'TH', 'ID', 'NZ', 'KR', 'SG', 'VN', 'CN', 'ES', 'DE']
 
 export const CURRENCIES = [...new Set(['AUD', 'USD', 'EUR', 'GBP', 'NZD', 'CAD', 'JPY', ...COUNTRIES.map((x) => x.currency)])].sort()

@@ -1,4 +1,3 @@
-import { checkTripDates, clean, isBlank, LIMITS, longTripNote, tripDateBounds } from '../lib/validate'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { collection, onSnapshot, query, where } from 'firebase/firestore'
@@ -16,10 +15,13 @@ import { deleteAccount } from '../lib/account'
 import Season, { currentSeason, seasonOn, setSeason } from '../components/Season'
 import { toast } from '../lib/toast'
 import { toggleTheme } from '../lib/theme'
-import { COUNTRIES, CURRENCIES, country, flag, homeCountry } from '../destinations/countries'
+import { CURRENCIES, country, flag } from '../destinations/countries'
 import { countryCode } from '../destinations'
 
-const COUNTRIES_BY_NAME = [...COUNTRIES].sort((a, b) => a.name.localeCompare(b.name))
+import { checkTripDates, clean, isBlank, LIMITS, longTripNote, tripDateBounds } from '../lib/validate'
+import { guessHomeCurrency, rememberHomeCurrency, suggestedStart, suggestName } from '../lib/tripDefaults'
+import CountryField from '../components/CountryPicker'
+import TimezoneField from '../components/TimezonePicker'
 import type { Trip } from '../types'
 
 function status(t: Trip) {
@@ -139,7 +141,7 @@ export default function Trips() {
 
       <Season />
       {account && <AccountSheet trips={trips ?? []} onClose={() => setAccount(false)} />}
-      {creating && <NewTripSheet onClose={() => setCreating(false)} onCreate={async (t, template) => {
+      {creating && <NewTripSheet recent={[...(trips ?? [])].sort((a, b) => b.startDate.localeCompare(a.startDate))} onClose={() => setCreating(false)} onCreate={async (t, template) => {
           const { id, committed } = createTrip(user!, t, template)
           // online: wait for the server so a refusal is shown here; offline it saves locally and syncs later
           if (navigator.onLine) await Promise.race([committed, new Promise((r) => setTimeout(r, 8000))])
@@ -151,20 +153,38 @@ export default function Trips() {
   )
 }
 
-function NewTripSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (t: Parameters<typeof createTrip>[1], template?: Template) => Promise<void> }) {
-  const [name, setName] = useState('')
+function NewTripSheet({ recent, onClose, onCreate }: { recent: Trip[]; onClose: () => void; onCreate: (t: Parameters<typeof createTrip>[1], template?: Template) => Promise<void> }) {
+  const here = Intl.DateTimeFormat().resolvedOptions().timeZone
+  const today = todayIn(here)
+  const [name, setNameRaw] = useState('')
+  // once the name is typed by hand Tabi stops suggesting one
+  const [nameTyped, setNameTyped] = useState(false)
+  const setName = (v: string) => {
+    setNameRaw(v)
+    setNameTyped(Boolean(v.trim()))
+  }
   const [startDate, setStart] = useState('')
   const [endDate, setEnd] = useState('')
-  const here = Intl.DateTimeFormat().resolvedOptions().timeZone
   const [timezone, setTz] = useState(here)
-  const [dest, setDest] = useState('')
-  const [homeCurrency, setHome] = useState(() => homeCountry()?.currency ?? 'AUD')
-  const pickDest = (code: string) => {
-    setDest(code)
-    const c = country(code)
-    if (c?.zones[0]) setTz(c.zones[0])
+  const [dests, setDests] = useState<string[]>([])
+  const dest = dests[0] ?? ''
+  const [homeCurrency, setHome] = useState(() => guessHomeCurrency(recent))
+  const zoneSuggestions = dests.flatMap((c) => country(c)?.zones ?? [])
+
+  // Picking where to go fills in what Tabi can work out, and never overwrites something already chosen.
+  const pickDests = (codes: string[], days = template?.days ?? 10) => {
+    setDests(codes)
+    const zones = codes.flatMap((c) => country(c)?.zones ?? [])
+    const main = country(codes[0])
+    if (main?.zones[0] && !zones.includes(timezone)) setTz(main.zones[0])
+    let start = startDate
+    if (codes.length && !startDate && !endDate) {
+      start = suggestedStart(today)
+      setStart(start)
+      setEnd(addDays(start, days - 1))
+    }
+    if (!nameTyped) setNameRaw(suggestName(codes, start, today))
   }
-  const zones = (Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.('timeZone') ?? [here]
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [template, setTemplate] = useState<Template | null>(null)
@@ -175,14 +195,15 @@ function NewTripSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (t
 
   const pickStart = (v: string) => {
     setStart(v)
+    if (!nameTyped && dests.length) setNameRaw(suggestName(dests, v, today))
     if (template) setEnd(addDays(v, template.days - 1))
     else if (!endDate || endDate < v) setEnd(v)
   }
 
   const pickTemplate = (t: Template | null) => {
     setTemplate(t)
-    if (t?.country) pickDest(t.country)
-    if (t && !name.trim()) setName(t.name)
+    if (t?.country && !dests.includes(t.country)) pickDests([t.country, ...dests], t.days)
+    if (t && !nameTyped) setNameRaw(t.name)
     if (t && startDate) setEnd(addDays(startDate, t.days - 1))
   }
 
@@ -193,9 +214,10 @@ function NewTripSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (t
     if (problem) return setError(problem)
     setError('')
     setBusy(true)
+    rememberHomeCurrency(homeCurrency)
     try {
       await onCreate(
-        { name: clean(name, LIMITS.tripName), startDate, endDate, timezone, homeCurrency, ...(dest ? { country: dest, currency: country(dest)?.currency } : {}) },
+        { name: clean(name, LIMITS.tripName), startDate, endDate, timezone, homeCurrency, ...(dest ? { country: dest, countries: dests, currency: country(dest)?.currency } : {}) },
         template ?? undefined,
       )
     } catch (err) {
@@ -215,20 +237,12 @@ function NewTripSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (t
           <input id="trip-name" className="input min-h-14 text-lg font-medium" autoFocus maxLength={LIMITS.tripName} placeholder={dest ? `${country(dest)?.name} ${new Date().getFullYear() + 1}` : 'Japan 2027'} value={name} onChange={(e) => setName(e.target.value)} />
         </div>
 
-        <div>
-          <label className="label" htmlFor="trip-dest">
-            Where to?
-          </label>
-          <select id="trip-dest" className="input min-h-14" value={dest} onChange={(e) => pickDest(e.target.value)}>
-            <option value="">Somewhere else, or several countries</option>
-            {COUNTRIES_BY_NAME.map((c) => (
-              <option key={c.code} value={c.code}>
-                {flag(c.code)} {c.name}
-              </option>
-            ))}
-          </select>
-          <p className="mt-2 text-xs text-muted">Sets the local currency and time, and switches on extras for the country, like phrases and handy info.</p>
-        </div>
+        <CountryField
+          label="Where to?"
+          value={dests}
+          onChange={pickDests}
+          hint="Pick one or several. Tabi fills in the currency, time zone and name, and switches on extras like phrases and handy info."
+        />
 
         <div>
           <span className="label">Start from</span>
@@ -236,7 +250,7 @@ function NewTripSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (t
             <button type="button" className="chip" data-on={!template} onClick={() => pickTemplate(null)}>
               Blank
             </button>
-            {TEMPLATES.filter((t) => !dest || t.country === dest).map((t) => (
+            {TEMPLATES.filter((t) => !dests.length || dests.includes(t.country ?? '')).map((t) => (
               <button type="button" key={t.id} className="chip" data-on={template?.id === t.id} onClick={() => pickTemplate(t)}>
                 {t.emoji} {t.name}
               </button>
@@ -251,20 +265,7 @@ function NewTripSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (t
           {dateProblem ? <p className="text-sm text-accent">{dateProblem}</p> : longNote ? <p className="text-sm text-muted">{longNote}</p> : length > 0 && <p className="text-sm text-muted">{length} {length === 1 ? 'day' : 'days'}</p>}
         </div>
 
-        <div>
-          <label className="label" htmlFor="trip-tz">
-            Timezone
-          </label>
-          <select id="trip-tz" className="input min-h-14" value={timezone} onChange={(e) => setTz(e.target.value)}>
-            {!zones.includes(timezone) && <option>{timezone}</option>}
-            {zones.map((z) => (
-              <option key={z} value={z}>
-                {z.replace(/_/g, ' ')}
-              </option>
-            ))}
-          </select>
-          <p className="mt-2 text-xs text-muted">Used to work out what "today" is while you are travelling.</p>
-        </div>
+        <TimezoneField label="Time zone" value={timezone} onChange={setTz} suggested={zoneSuggestions} hint={'Used to work out what "today" is while you are travelling.'} />
 
         <div>
           <label className="label" htmlFor="trip-home">

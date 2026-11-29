@@ -43,6 +43,8 @@ interface TripState {
   weatherOn: (day: string) => Weather | undefined
   // where the trip goes: the country (when known), its pack of extras, and the two currencies money is shown in
   country?: Country
+  // every country on the trip, main one first
+  countries: Country[]
   countryCode?: string
   pack: DestinationPack | null
   money: Money

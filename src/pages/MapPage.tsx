@@ -485,8 +485,8 @@ export default function MapPage() {
             <button className="btn btn-primary shadow-2xl" onClick={() => setPreview(true)}>
               ▶ Preview trip
             </button>
-            <button className="btn shadow-2xl" onClick={() => setHere(true)} aria-label="I am here: drop a pin where I am">
-              📍 I am here
+            <button className="btn border-fg/15 bg-surface font-semibold shadow-2xl" onClick={() => setHere(true)} aria-label="I am here: drop a pin where I am">
+              <Icon name="pin" className="h-4 w-4 text-accent" /> I am here
             </button>
           </div>
         )}
