@@ -41,12 +41,22 @@ step(4, 'Register the web app', [
   'Firebase shows a firebaseConfig block. Copy it, from "const firebaseConfig = {" down to the closing "};".',
 ])
 
-console.log(`\nPaste the firebaseConfig block, then press Enter on an empty line:`)
+console.log(`\nPaste the firebaseConfig block. Tabi stops reading at its closing brace, so there is nothing else to press:`)
+// Reads until the braces balance, so one paste is enough. A pasted line arrives whole, so editing keys cannot eat it.
 let snippet = ''
+let depth = 0
+let opened = false
 for (;;) {
   const line = await readLine('')
-  if (!line.trim() && snippet.includes('}')) break
   snippet += line + '\n'
+  for (const ch of line.replace(/(["'`])(?:\\.|(?!\1).)*\1/g, '')) {
+    if (ch === '{') {
+      depth++
+      opened = true
+    } else if (ch === '}') depth--
+  }
+  // also finish on an empty line, for anyone who pastes only the inside of the block
+  if ((opened && depth <= 0) || (!line.trim() && /apiKey/.test(snippet))) break
 }
 const pick = (key) => snippet.match(new RegExp(`${key}\\s*:\\s*["'\`]([^"'\`]+)["'\`]`))?.[1] ?? ''
 const web = { apiKey: pick('apiKey'), authDomain: pick('authDomain'), projectId: pick('projectId'), appId: pick('appId') }
