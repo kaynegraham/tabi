@@ -295,7 +295,7 @@ async function run(e: Entry) {
       w: prep.w,
       h: prep.h,
       bytes: s.size,
-      category: b.category,
+      ...(b.category === 'Auto' ? { category: 'Photos', autoSort: true } : { category: b.category }),
       caption: b.caption,
       takenAt: prep.takenAt,
       day,

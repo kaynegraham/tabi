@@ -16,6 +16,26 @@ const envScript = (vars: Record<string, string>): Plugin => {
   return { name: 'tabi-env', configureServer: serve, configurePreviewServer: serve }
 }
 
+// The on-device photo sorter's WebAssembly runtime ships inside @mediapipe/tasks-vision. It is served from /mediapipe
+// (copied into the build, and straight from node_modules in development) so nothing loads from another site.
+const MEDIAPIPE = ['vision_wasm_internal.js', 'vision_wasm_internal.wasm']
+const mediapipe = (): Plugin => ({
+  name: 'tabi-mediapipe',
+  configureServer(server) {
+    server.middlewares.use('/mediapipe', async (req, res, next) => {
+      const name = (req.url ?? '').replace(/^\//, '').split('?')[0]
+      if (!MEDIAPIPE.includes(name)) return next()
+      const { readFile } = await import('node:fs/promises')
+      res.setHeader('content-type', name.endsWith('.wasm') ? 'application/wasm' : 'text/javascript')
+      res.end(await readFile(`node_modules/@mediapipe/tasks-vision/wasm/${name}`))
+    })
+  },
+  async generateBundle() {
+    const { readFile } = await import('node:fs/promises')
+    for (const name of MEDIAPIPE) this.emitFile({ type: 'asset', fileName: `mediapipe/${name}`, source: await readFile(`node_modules/@mediapipe/tasks-vision/wasm/${name}`) })
+  },
+})
+
 export default defineConfig(({ mode }) => {
   const vars = loadEnv(mode, process.cwd(), '')
   const appUrl = vars.APP_URL || vars.VITE_APP_URL || 'https://tabi.com.au'
@@ -26,6 +46,7 @@ export default defineConfig(({ mode }) => {
   server: { proxy: { '^/api/(?!_lib/)': vars.API_ORIGIN || 'http://localhost:3000' } },
   plugins: [
     envScript(vars),
+    mediapipe(),
     { name: 'app-url', transformIndexHtml: (html: string) => html.replaceAll('__APP_URL__', appUrl.replace(/\/$/, '')) },
     react(),
     tailwindcss(),
@@ -59,12 +80,18 @@ export default defineConfig(({ mode }) => {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}', 'assets/*-latin-wght-normal-*.woff2'],
         // The HEIC decoder is 3 MB and only needed when a HEIC photo is added in a browser that cannot show it, so it
         // is fetched on first use (and then kept) instead of being downloaded by everyone at install.
-        globIgnores: ['**/heic-to-*.js'],
+        globIgnores: ['**/heic-to-*.js', 'mediapipe/**'],
         runtimeCaching: [
           {
             urlPattern: ({ url }: { url: URL }) => url.pathname === '/env.js',
             handler: 'NetworkFirst',
             options: { cacheName: 'tabi-env', networkTimeoutSeconds: 3, cacheableResponse: { statuses: [200] } },
+          },
+          {
+            // the photo sorter's runtime and models, about 15 MB, fetched the first time photos are sorted and then kept
+            urlPattern: ({ url }: { url: URL }) => url.pathname.startsWith('/mediapipe/') || url.pathname.startsWith('/models/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'tabi-photo-sorter', expiration: { maxEntries: 8 }, cacheableResponse: { statuses: [200] } },
           },
           {
             urlPattern: /\/assets\/heic-to-.*\.js$/,

@@ -156,6 +156,12 @@ export interface Photo {
   videoKey?: string
   name?: string
   category: string
+  // set on the device by the photo sorter: what it guessed and how sure it was. categoryByHand means someone picked
+  // the category themselves, so the sorter leaves it alone; autoSort means the photo is waiting to be sorted.
+  autoCategory?: string
+  autoScore?: number
+  autoSort?: boolean
+  categoryByHand?: boolean
   caption: string
   fav?: boolean
   // when it was taken, from the photo itself where possible

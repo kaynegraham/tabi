@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { LIMITS } from '../lib/validate'
+import { usePhotoSorter } from '../lib/usePhotoSorter'
 import { useAuth, displayName } from '../auth'
 import { useTrip } from '../trip'
 import { dayOf, fmtLong } from '../lib/dates'
@@ -62,6 +63,8 @@ async function filesFromDrop(dt: DataTransfer): Promise<File[]> {
 export default function Photos() {
   const { trip } = useTrip()
   const { photos, ready } = usePhotos(trip.id)
+  const { user: me } = useAuth()
+  const sorter = usePhotoSorter(trip.id, photos, me!.uid)
   const [filter, setFilter] = useState('')
   const [by, setBy] = useState<'day' | 'all' | 'map'>('day')
   const [tools, setTools] = useState(false)
@@ -209,6 +212,15 @@ export default function Photos() {
             </button>
             <button className="btn min-h-11" onClick={() => setShow(true)} aria-label="Play a slideshow">
               ▶ Play
+            </button>
+            <button
+              className="btn min-h-11"
+              disabled={sorter.progress !== null}
+              onClick={() => {
+                if (confirm('Sort the photos into Food, Cars, Sights, People and so on? Tabi looks at each one on this device, and nothing is uploaded. Categories someone picked by hand stay as they are. The first time downloads about 15 MB.')) sorter.sortEverything()
+              }}
+            >
+              ✨ {sorter.progress ? `Sorting ${sorter.progress.done} of ${sorter.progress.total}` : 'Sort my photos'}
             </button>
           </>
         )}
@@ -480,7 +492,7 @@ function AddSheet({ picked, bucket, photoIds, onClose }: { picked: { sources: So
   const files = bucket ? picked.sources : picked.files
   const { user } = useAuth()
   const { trip, ideas, cityOn } = useTrip()
-  const [category, setCategory] = useState('Food')
+  const [category, setCategory] = useState('Auto')
   const [custom, setCustom] = useState('')
   const [caption, setCaption] = useState('')
   const [ideaId, setIdeaId] = useState('')
@@ -537,7 +549,7 @@ function AddSheet({ picked, bucket, photoIds, onClose }: { picked: { sources: So
           w: m.w,
           h: m.h,
           bytes: m.bytes,
-          category: cat,
+          ...(cat === 'Auto' ? { category: 'Photos', autoSort: true } : { category: cat }),
           caption: caption.trim(),
           takenAt: m.takenAt,
           day,
@@ -568,6 +580,9 @@ function AddSheet({ picked, bucket, photoIds, onClose }: { picked: { sources: So
         <div>
           <span className="label">Category</span>
           <div className="flex flex-wrap gap-2">
+            <button className="chip" data-on={!custom.trim() && category === 'Auto'} onClick={() => (setCustom(''), setCategory('Auto'))}>
+              ✨ Sort for me
+            </button>
             {PHOTO_CATEGORIES.map((c) => (
               <button key={c.value} className="chip" data-on={!custom.trim() && category === c.value} onClick={() => (setCustom(''), setCategory(c.value))}>
                 {c.icon} {c.value}
@@ -575,6 +590,7 @@ function AddSheet({ picked, bucket, photoIds, onClose }: { picked: { sources: So
             ))}
           </div>
           <input maxLength={LIMITS.category} className="input mt-2" placeholder="Or make a new category" value={custom} onChange={(e) => setCustom(e.target.value)} />
+          {cat === 'Auto' && <p className="mt-2 text-xs text-muted">Tabi looks at each photo on this device and puts it in Food, Cars, Sights, People and so on. Nothing is uploaded to do it. Change any of them later.</p>}
         </div>
         <input maxLength={LIMITS.caption} className="input" placeholder="Caption (optional)" value={caption} onChange={(e) => setCaption(e.target.value)} />
         <div>

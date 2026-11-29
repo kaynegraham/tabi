@@ -159,7 +159,7 @@ export default function PhotoViewer({ photos, index, onIndex, onClose }: { photo
             <div className="mt-3 flex flex-col gap-3">
               <div className="flex flex-wrap gap-2">
                 {[...new Set([...PHOTO_CATEGORIES.map((c) => c.value), p.category])].map((c) => (
-                  <button key={c} className="chip" data-on={p.category === c} onClick={() => editPhoto(trip.id, p.id, { category: c })}>
+                  <button key={c} className="chip" data-on={p.category === c} onClick={() => editPhoto(trip.id, p.id, { category: c, categoryByHand: true })}>
                     {photoIcon(c)} {c}
                   </button>
                 ))}
