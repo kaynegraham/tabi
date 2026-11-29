@@ -26,10 +26,14 @@ export default function DatePicker({
   onPick: (d: string) => void
   onClose: () => void
 }) {
-  const start = value || min || opensOn || todayIn(Intl.DateTimeFormat().resolvedOptions().timeZone)
+  const today = todayIn(Intl.DateTimeFormat().resolvedOptions().timeZone)
+  // a value outside the allowed range is treated as not picked, so the calendar never opens on a year it cannot show
+  const inRange = (d: string) => Boolean(d) && !(min && d < min) && !(max && d > max)
+  const picked = inRange(value) ? value : ''
+  const clamp = (d: string) => (min && d < min ? min : max && d > max ? max : d)
+  const start = picked || clamp(opensOn || today)
   const [year, setYear] = useState(+start.slice(0, 4))
   const [month, setMonth] = useState(+start.slice(5, 7) - 1)
-  const today = todayIn(Intl.DateTimeFormat().resolvedOptions().timeZone)
 
   const first = new Date(Date.UTC(year, month, 1)).getUTCDay()
   const lead = (first + 6) % 7
@@ -50,6 +54,13 @@ export default function DatePicker({
   }
   const years = Array.from({ length: 12 }, (_, i) => new Date().getFullYear() - 1 + i).filter((y) => !(min && y < +min.slice(0, 4)) && !(max && y > +max.slice(0, 4)))
   if (!years.includes(year)) years.push(year)
+  const pickYear = (y: number) => {
+    setYear(y)
+    // keep the month inside the range when the year changes
+    const key = monthKey(y, month)
+    if (min && key < min.slice(0, 7)) setMonth(+min.slice(5, 7) - 1)
+    if (max && key > max.slice(0, 7)) setMonth(+max.slice(5, 7) - 1)
+  }
 
   return (
     <Sheet title={title} onClose={onClose}>
@@ -59,12 +70,12 @@ export default function DatePicker({
         </button>
         <select className="input min-h-11 flex-1 py-0 font-semibold" value={month} onChange={(e) => setMonth(+e.target.value)} aria-label="Month">
           {MONTHS.map((m, i) => (
-            <option key={m} value={i}>
+            <option key={m} value={i} disabled={Boolean((min && monthKey(year, i) < min.slice(0, 7)) || (max && monthKey(year, i) > max.slice(0, 7)))}>
               {m}
             </option>
           ))}
         </select>
-        <select className="input min-h-11 w-28 py-0 font-semibold" value={year} onChange={(e) => setYear(+e.target.value)} aria-label="Year">
+        <select className="input min-h-11 w-28 py-0 font-semibold" value={year} onChange={(e) => pickYear(+e.target.value)} aria-label="Year">
           {years.sort().map((y) => (
             <option key={y}>{y}</option>
           ))}
@@ -84,7 +95,7 @@ export default function DatePicker({
           if (!d) return <div key={i} />
           const date = iso(year, month, d)
           const off = Boolean((min && date < min) || (max && date > max))
-          const on = date === value
+          const on = date === picked
           return (
             <button
               key={i}
@@ -106,7 +117,7 @@ export default function DatePicker({
           )
         })}
       </div>
-      {value && <p className="mt-4 text-center text-sm text-muted">{fmtLong(value)}</p>}
+      {picked && <p className="mt-4 text-center text-sm text-muted">{fmtLong(picked)}</p>}
     </Sheet>
   )
 }

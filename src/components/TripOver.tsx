@@ -333,7 +333,7 @@ function NextTrip({ left, dream, onClose }: { left: Idea[]; dream?: Dream; onClo
     e.preventDefault()
     if (isBlank(name)) return setError('Give the next trip a name, even a silly one. You can change it.')
     if (!start || !end) return setError('Pick roughly when. Dates can move later.')
-    const problem = checkTripDates(start, end)
+    const problem = checkTripDates(start, end, undefined, { isNew: true })
     if (problem) return setError(problem)
     setError('')
     setBusy(true)

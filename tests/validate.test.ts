@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkArrival, checkTripDates, clean, normalizeUrl, parseAmount, parseTime } from '../src/lib/validate'
+import { checkArrival, checkTripDates, clean, longTripNote, normalizeUrl, parseAmount, parseTime, tripDateBounds } from '../src/lib/validate'
 
 describe('parseAmount', () => {
   it('reads the ways people type money', () => {
@@ -34,6 +34,16 @@ describe('checkTripDates', () => {
     expect(checkTripDates('2040-01-01', '2040-01-05', today)).toMatch(/ten years/)
     expect(checkTripDates('2027-02-30', '2027-03-02', today)).toMatch(/look right/)
     expect(checkTripDates('', '2027-03-02', today)).toMatch(/Pick/)
+  })
+  it('lets a new trip start at most 30 days ago, but an old trip can still be edited', () => {
+    expect(checkTripDates('2026-11-01', '2026-11-20', today, { isNew: true })).toBe('')
+    expect(checkTripDates('2025-11-29', '2025-12-05', today, { isNew: true })).toMatch(/30 days ago/)
+    expect(checkTripDates('2026-03-01', '2026-03-10', today)).toBe('')
+    expect(tripDateBounds(today, { isNew: true }).min).toBe('2026-10-29')
+  })
+  it('notes very long trips without blocking them', () => {
+    expect(longTripNote('2026-11-29', '2027-11-09')).toMatch(/346 days/)
+    expect(longTripNote('2027-04-01', '2027-04-10')).toBe('')
   })
 })
 

@@ -72,22 +72,34 @@ const DAY = 86_400_000
 const toTime = (d: string) => Date.parse(`${d}T00:00:00Z`)
 export const isDate = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(toTime(d)) && new Date(toTime(d)).toISOString().startsWith(d)
 
-// Why a trip's dates cannot be saved, or '' when they are fine.
-export function checkTripDates(start: string, end: string, today = new Date().toISOString().slice(0, 10)): string {
+export const MAX_DAYS_BACK = 30
+const shiftDays = (d: string, n: number) => new Date(toTime(d) + n * DAY).toISOString().slice(0, 10)
+const todayUtc = () => new Date().toISOString().slice(0, 10)
+
+// Why a trip's dates cannot be saved, or '' when they are fine. A new trip can start up to 30 days ago (it may already
+// be under way); an existing one only has to have ended within the last year, so old trips can still be edited.
+export function checkTripDates(start: string, end: string, today = todayUtc(), opts: { isNew?: boolean } = {}): string {
   if (!start || !end) return 'Pick a start and an end date.'
   if (!isDate(start) || !isDate(end)) return 'Those dates do not look right.'
   if (end < start) return 'The trip ends before it starts.'
   const days = (toTime(end) - toTime(start)) / DAY + 1
   if (days > MAX_TRIP_DAYS) return `Trips can be up to ${MAX_TRIP_DAYS} days. Split a longer one into two trips.`
+  if (opts.isNew && start < shiftDays(today, -MAX_DAYS_BACK)) return `A new trip can start up to ${MAX_DAYS_BACK} days ago. Pick a later start.`
   if (toTime(end) < toTime(today) - 365 * DAY) return 'That trip ended more than a year ago.'
   if (toTime(start) > toTime(today) + 10 * 365 * DAY) return 'That is more than ten years away.'
   return ''
 }
 
-// Earliest and latest dates the trip date pickers offer.
-export function tripDateBounds(today = new Date().toISOString().slice(0, 10)) {
-  const shift = (years: number) => new Date(toTime(today) + years * 365 * DAY).toISOString().slice(0, 10)
-  return { min: shift(-1), max: shift(10) }
+// A gentle note for very long trips, which are allowed but often a mistyped year.
+export function longTripNote(start: string, end: string): string {
+  if (!isDate(start) || !isDate(end) || end < start) return ''
+  const days = (toTime(end) - toTime(start)) / DAY + 1
+  return days > 90 ? `That's a long one: ${days} days. Check the end date if that's not right.` : ''
+}
+
+// Earliest and latest dates the trip date pickers offer. New trips start no more than 30 days back.
+export function tripDateBounds(today = todayUtc(), opts: { isNew?: boolean } = {}) {
+  return { min: shiftDays(today, opts.isNew ? -MAX_DAYS_BACK : -365), max: shiftDays(today, 10 * 365) }
 }
 
 // Why an arrival cannot come before its departure, or ''. Times are HH:MM and optional.

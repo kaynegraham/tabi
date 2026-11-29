@@ -6,7 +6,7 @@ import { countryCode } from '../destinations'
 import { COUNTRIES, country, flag } from '../destinations/countries'
 import DateField from './DateField'
 import Sheet from './Sheet'
-import { checkTripDates, clean, isBlank, LIMITS, tripDateBounds } from '../lib/validate'
+import { checkTripDates, clean, isBlank, LIMITS, longTripNote, tripDateBounds } from '../lib/validate'
 
 export default function EditTripSheet({ onClose }: { onClose: () => void }) {
   const { trip, ideas, stops } = useTrip()
@@ -71,6 +71,7 @@ export default function EditTripSheet({ onClose }: { onClose: () => void }) {
           {length} {length === 1 ? 'day' : 'days'}
           {length !== oldLength ? ` (was ${oldLength})` : ''}
         </p>
+        {changedDates && longTripNote(start, end) && <p className="-mt-2 text-sm text-muted">{longTripNote(start, end)}</p>}
 
         {changedDates && shift !== 0 && (ideas.some((i) => i.scheduledDay) || stops.length > 0) && (
           <label className="flex items-start gap-3 rounded-2xl border border-line p-3.5 text-sm">

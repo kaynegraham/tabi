@@ -1,4 +1,4 @@
-import { checkTripDates, clean, isBlank, LIMITS, tripDateBounds } from '../lib/validate'
+import { checkTripDates, clean, isBlank, LIMITS, longTripNote, tripDateBounds } from '../lib/validate'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { collection, onSnapshot, query, where } from 'firebase/firestore'
@@ -169,8 +169,9 @@ function NewTripSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (t
   const [error, setError] = useState('')
   const [template, setTemplate] = useState<Template | null>(null)
   const length = startDate && endDate ? diffDays(startDate, endDate) + 1 : 0
-  const dateProblem = startDate && endDate ? checkTripDates(startDate, endDate) : ''
-  const bounds = tripDateBounds()
+  const dateProblem = startDate && endDate ? checkTripDates(startDate, endDate, undefined, { isNew: true }) : ''
+  const longNote = dateProblem ? '' : longTripNote(startDate, endDate)
+  const bounds = tripDateBounds(undefined, { isNew: true })
 
   const pickStart = (v: string) => {
     setStart(v)
@@ -188,7 +189,7 @@ function NewTripSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (t
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (isBlank(name)) return setError('Give the trip a name.')
-    const problem = checkTripDates(startDate, endDate)
+    const problem = checkTripDates(startDate, endDate, undefined, { isNew: true })
     if (problem) return setError(problem)
     setError('')
     setBusy(true)
@@ -247,7 +248,7 @@ function NewTripSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (t
         <div className="flex flex-col gap-3">
           <DateField label="Starts" value={startDate} min={bounds.min} max={bounds.max} onChange={pickStart} />
           <DateField label="Ends" value={endDate} min={startDate || bounds.min} max={bounds.max} onChange={setEnd} />
-          {dateProblem ? <p className="text-sm text-accent">{dateProblem}</p> : length > 0 && <p className="text-sm text-muted">{length} {length === 1 ? 'day' : 'days'}</p>}
+          {dateProblem ? <p className="text-sm text-accent">{dateProblem}</p> : longNote ? <p className="text-sm text-muted">{longNote}</p> : length > 0 && <p className="text-sm text-muted">{length} {length === 1 ? 'day' : 'days'}</p>}
         </div>
 
         <div>
