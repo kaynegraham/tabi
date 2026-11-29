@@ -12,6 +12,12 @@ registerSW({ immediate: true })
 
 applySavedTheme()
 
+// a screen's code from before the latest deploy is gone: reload to get the new version rather than fail
+window.addEventListener('vite:preloadError', (e) => {
+  e.preventDefault()
+  import('./lib/reloadOnce').then((m) => m.reloadOnce())
+})
+
 // Page counts only, from Vercel Web Analytics (no cookies). Trip, share and invite codes are taken out of the address
 // before anything is sent.
 if (analytics) {

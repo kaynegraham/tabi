@@ -33,6 +33,13 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
+  // the demo has its own flag, so signing in never makes the demo button say it is opening
+  const [opening, setOpening] = useState(false)
+  const openDemo = async () => {
+    setOpening(true)
+    await signInDemo().catch(() => {})
+    setOpening(false)
+  }
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -147,14 +154,10 @@ export default function Login() {
             <div className="mb-8 flex flex-col gap-3">
               <button
                 className="btn btn-white min-h-14 w-full text-base"
-                disabled={busy}
-                onClick={async () => {
-                  setBusy(true)
-                  await signInDemo().catch(() => {})
-                  setBusy(false)
-                }}
+                disabled={busy || opening}
+                onClick={openDemo}
               >
-                {busy ? 'Opening the demo…' : 'Try the demo'}
+                {opening ? 'Opening the demo…' : 'Try the demo'}
               </button>
               <p className="text-sm text-muted">
                 Play with three example trips, no sign-up. Nothing is saved: it all disappears when you leave. Tabi is free and open source:{' '}
@@ -234,8 +237,8 @@ export default function Login() {
                 </button>
               </div>
             )}
-            <button className="btn btn-primary min-h-13 text-base" type="submit" disabled={busy}>
-              {mode === 'link' ? 'Email me a sign-in link' : creating ? 'Create account' : 'Sign in'}
+            <button className="btn btn-primary min-h-13 text-base" type="submit" disabled={busy || opening}>
+              {busy ? (mode === 'link' ? 'Sending…' : creating ? 'Creating your account…' : 'Signing in…') : mode === 'link' ? 'Email me a sign-in link' : creating ? 'Create account' : 'Sign in'}
             </button>
           </form>
 
@@ -266,14 +269,10 @@ export default function Login() {
           {demoButton && (
             <button
               className="btn mt-6 w-full"
-              disabled={busy}
-              onClick={async () => {
-                setBusy(true)
-                await signInDemo().catch(() => {})
-                setBusy(false)
-              }}
+              disabled={busy || opening}
+              onClick={openDemo}
             >
-              {busy ? 'Opening the demo…' : 'Just looking? Try the demo'}
+              {opening ? 'Opening the demo…' : 'Just looking? Try the demo'}
             </button>
           )}
           {demoButton && <p className="mt-2 text-center text-xs text-muted">No sign-up. Nothing is saved.</p>}

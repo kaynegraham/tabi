@@ -47,7 +47,7 @@ docker compose up -d --build
 
 Open <http://localhost:3000>. The container reads `.env` on start, so after changing a value run `docker compose up -d` again. There's no need to rebuild.
 
-To serve it on a domain, put it behind whatever reverse proxy you already use (Caddy, Traefik, nginx, Cloudflare Tunnel) and point it at port 3000. Tabi needs HTTPS for sign-in, the camera and installing to the home screen.
+To serve it on a domain, put it behind whatever reverse proxy you already use and point it at port 3000. Tabi needs HTTPS for sign-in, the camera and installing to the home screen. [Putting Tabi on a domain](REVERSE_PROXY.md) has step-by-step setups for Nginx Proxy Manager, Caddy, nginx and Cloudflare Tunnel.
 
 To run it without Compose:
 
