@@ -79,13 +79,51 @@ service cloud.firestore {
       return !data().keys().hasAny([k]) || (data()[k] is list && data()[k].size() <= max);
     }
 
+    // Your own account: only you can read it. It holds the full profile, including details you have not shared.
     match /users/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow delete: if canWrite() && request.auth.uid == uid;
       allow create, update: if canWrite() && request.auth.uid == uid
-        && data().keys().hasOnly(['name', 'email'])
+        && data().keys().hasOnly(['name', 'email', 'profile'])
         && optStr('name', 200)
-        && optStr('email', 320);
+        && optStr('email', 320)
+        && (!data().keys().hasAny(['profile']) || (data().profile is map && data().profile.keys().hasOnly(['details', 'share'])));
+
+      // the people you follow, and your private notes about people; nobody else can read either
+      match /following/{other} {
+        allow read, delete: if canWrite() && request.auth.uid == uid;
+        allow create, update: if canWrite() && request.auth.uid == uid && other != uid
+          && data().keys().hasOnly(['name', 'since']) && str('name', 100) && num('since');
+      }
+      match /notes/{other} {
+        allow read, delete: if canWrite() && request.auth.uid == uid;
+        allow create, update: if canWrite() && request.auth.uid == uid
+          && data().keys().hasOnly(['text', 'updatedAt']) && str('text', 2000);
+      }
+    }
+
+    // A profile card anyone signed in can see, and the details its owner shares only with the people they follow.
+    match /profiles/{uid} {
+      allow read: if canWrite();
+      allow delete: if canWrite() && request.auth.uid == uid;
+      allow create, update: if canWrite() && request.auth.uid == uid
+        && data().keys().hasOnly(['name', 'homeCity', 'style', 'updatedAt'])
+        && optStr('name', 100)
+        && optStr('homeCity', 120)
+        && optList('style', 12);
+
+      match /shared/{part} {
+        allow read: if canWrite() && (request.auth.uid == uid
+          || exists(/databases/$(database)/documents/users/$(uid)/following/$(request.auth.uid)));
+        allow delete: if canWrite() && request.auth.uid == uid;
+        allow create, update: if canWrite() && request.auth.uid == uid && part == 'details'
+          && data().keys().hasOnly(['diet', 'allergies', 'birthday', 'emergency', 'homeCurrency'])
+          && optStr('diet', 200)
+          && optStr('allergies', 200)
+          && optStr('birthday', 5)
+          && optStr('emergency', 200)
+          && optStr('homeCurrency', 3);
+      }
     }
 
     // An invite lets someone holding the link find the trip id. Reads are get-only, so codes cannot be listed.

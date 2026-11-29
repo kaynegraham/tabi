@@ -4,6 +4,9 @@ Disallow: /t/
 Disallow: /s/
 Disallow: /join/
 Disallow: /config
+Disallow: /me
+Disallow: /u/
+Disallow: /auth/
 Disallow: /api/
 
 Sitemap: https://tabi.com.au/sitemap.xml

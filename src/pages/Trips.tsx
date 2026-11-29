@@ -333,6 +333,9 @@ function AccountSheet({ trips, onClose }: { trips: Trip[]; onClose: () => void }
           />
         </label>
       )}
+      <Link className="btn btn-primary mt-5 w-full" to="/me">
+        <Icon name="user" className="h-4 w-4" /> Your profile
+      </Link>
       {!user!.isAnonymous && (
         <Link className="btn mt-3 w-full" to="/config">
           <Icon name="sparkle" className="h-4 w-4" /> Plugins and settings

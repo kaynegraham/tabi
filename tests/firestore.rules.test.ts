@@ -166,6 +166,34 @@ describe('signed-in users', () => {
   })
 })
 
+describe('profiles and following', () => {
+  it('anyone signed in sees the card, only you can change it', async () => {
+    await assertSucceeds(setDoc(doc(user('alice'), 'profiles', 'alice'), { name: 'Alice', homeCity: 'Perth', style: ['Foodie'] }))
+    await assertSucceeds(getDoc(doc(user('bob'), 'profiles', 'alice')))
+    await assertFails(getDoc(doc(nobody(), 'profiles', 'alice')))
+    await assertFails(setDoc(doc(user('bob'), 'profiles', 'alice'), { name: 'Not Alice' }))
+    await assertFails(setDoc(doc(user('alice'), 'profiles', 'alice'), { name: 'Alice', secret: 'x' }))
+  })
+
+  it('shared details are only for the people you follow', async () => {
+    const alice = user('alice')
+    await assertSucceeds(setDoc(doc(alice, 'profiles', 'alice', 'shared', 'details'), { diet: 'Vegetarian', allergies: 'Peanuts' }))
+    await assertFails(getDoc(doc(user('bob'), 'profiles', 'alice', 'shared', 'details')))
+    await assertSucceeds(setDoc(doc(alice, 'users', 'alice', 'following', 'bob'), { name: 'Bob', since: 1 }))
+    await assertSucceeds(getDoc(doc(user('bob'), 'profiles', 'alice', 'shared', 'details')))
+    await assertFails(getDoc(doc(user('carol'), 'profiles', 'alice', 'shared', 'details')))
+    await assertFails(setDoc(doc(alice, 'profiles', 'alice', 'shared', 'other'), { diet: 'x' }))
+  })
+
+  it('who you follow and your notes stay private', async () => {
+    await assertSucceeds(setDoc(doc(user('alice'), 'users', 'alice', 'notes', 'bob'), { text: 'Hates early starts', updatedAt: 1 }))
+    await assertFails(getDoc(doc(user('bob'), 'users', 'alice', 'notes', 'bob')))
+    await assertFails(getDocs(collection(user('bob'), 'users', 'alice', 'following')))
+    await assertFails(setDoc(doc(user('bob'), 'users', 'alice', 'following', 'bob'), { name: 'Bob', since: 1 }))
+    await assertFails(setDoc(doc(user('alice'), 'users', 'alice', 'following', 'alice'), { name: 'Me', since: 1 }))
+  })
+})
+
 describe('settings and everything else', () => {
   it('keeps plugin keys away from every client', async () => {
     await assertFails(getDoc(doc(user('alice'), 'settings', 'plugins')))

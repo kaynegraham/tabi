@@ -71,7 +71,7 @@
       ]
     },
     {
-      "source": "/(t|join|s|config|auth)/(.*)",
+      "source": "/(t|join|s|config|auth|u)/(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",

@@ -35,6 +35,8 @@ const More = lazy(() => import('./pages/More'))
 const Config = lazy(() => import('./pages/Config'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 const AuthAction = lazy(() => import('./pages/AuthAction'))
+const Profile = lazy(() => import('./pages/Profile'))
+const PersonPage = lazy(() => import('./pages/Profile').then((m) => ({ default: m.PersonPage })))
 import Toaster from './components/Toaster'
 import OnlineBanner from './components/OnlineBanner'
 import DemoBanner from './components/DemoBanner'
@@ -84,6 +86,8 @@ function PrivateRoutes() {
               <Route path="more" element={<More />} />
             </Route>
             <Route path="/config" element={<Config />} />
+            <Route path="/me" element={<Profile />} />
+            <Route path="/u/:uid" element={<PersonPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
   )

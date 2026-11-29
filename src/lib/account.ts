@@ -1,4 +1,4 @@
-import { doc } from 'firebase/firestore'
+import { collection, doc, getDocs } from 'firebase/firestore'
 import { deleteDoc } from './writes'
 import { deleteUser } from 'firebase/auth'
 import { auth } from '../firebase'
@@ -14,6 +14,12 @@ export async function deleteAccount(uid: string, trips: Trip[]) {
       await deleteDoc(doc(db, 'trips', t.id, 'members', uid)).catch(() => {})
       await leaveTrip(t.id, uid)
     }
+  }
+  await deleteDoc(doc(db, 'profiles', uid, 'shared', 'details')).catch(() => {})
+  await deleteDoc(doc(db, 'profiles', uid)).catch(() => {})
+  for (const sub of ['following', 'notes']) {
+    const docs = (await getDocs(collection(db, 'users', uid, sub)).catch(() => null))?.docs ?? []
+    for (const d of docs) await deleteDoc(d.ref).catch(() => {})
   }
   await deleteDoc(doc(db, 'users', uid)).catch(() => {})
   await deleteUser(auth.currentUser!)

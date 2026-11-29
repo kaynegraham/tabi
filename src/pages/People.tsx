@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth'
 import { useTrip } from '../trip'
 import InviteSheet from '../components/InviteSheet'
+import PersonCard from '../components/PersonCard'
 import Avatar from '../components/Avatar'
 import Icon from '../components/Icon'
 import { deleteTrip, leaveTrip, publishShare, renameMember, revokeShare } from '../lib/db'
@@ -68,6 +69,7 @@ export default function People() {
     }
   }
   const [inviting, setInviting] = useState(false)
+  const [viewing, setViewing] = useState<{ id: string; name: string } | null>(null)
   const waiting = members.filter((m) => !m.saved && m.name === 'Someone').length
 
   return (
@@ -78,7 +80,13 @@ export default function People() {
             <Avatar name={m.name} size={44} />
             <div className="min-w-0 flex-1">
               <div className="truncate font-semibold">
-                {m.name}
+                {m.id !== user!.uid && !m.id.startsWith('demo-') ? (
+                  <button className="text-left underline-offset-2 lg:hover:underline" onClick={() => setViewing(m)}>
+                    {m.name}
+                  </button>
+                ) : (
+                  m.name
+                )}
                 {m.id === user!.uid && <span className="ml-2 text-sm font-normal text-muted">You</span>}
               </div>
               <div className="text-sm text-muted">{m.id === trip.ownerId ? 'Organiser' : 'Member'}</div>
@@ -215,6 +223,11 @@ export default function People() {
             <p className="text-xs text-muted">Shown across this trip: spending, the trip log, photos and People. Leave it empty to go back to their own name.</p>
             <button className="btn btn-primary min-h-12">Save</button>
           </form>
+        </Sheet>
+      )}
+      {viewing && (
+        <Sheet title={viewing.name} onClose={() => setViewing(null)}>
+          <PersonCard uid={viewing.id} fallbackName={viewing.name} />
         </Sheet>
       )}
       {inviting && <InviteSheet onClose={() => setInviting(false)} />}
