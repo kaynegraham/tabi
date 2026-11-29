@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react'
+import { reloadOnce, STALE_CODE } from '../lib/reloadOnce'
 
 interface State {
   error: Error | null
@@ -14,13 +15,15 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, St
 
   componentDidCatch(error: Error) {
     console.error(error)
+    // old code after a deploy: fetch the new version straight away instead of showing an error
+    if (STALE_CODE.test(error.message)) reloadOnce()
   }
 
   render() {
     const { error } = this.state
     if (!error) return this.props.children
     // a new version was deployed while this tab was open, so an old screen file is gone
-    const stale = /dynamically imported module|Importing a module script failed|Failed to fetch/i.test(error.message)
+    const stale = STALE_CODE.test(error.message)
     return (
       <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 px-6">
         <h1 className="display text-3xl font-semibold">{stale ? 'Tabi has been updated' : 'Something went wrong'}</h1>
