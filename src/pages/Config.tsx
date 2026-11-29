@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { sendEmailVerification } from 'firebase/auth'
+import { sendVerification } from '../lib/authEmail'
 import { auth } from '../firebase'
 import { apiFetch } from '../lib/api'
 import { toast } from '../lib/toast'
@@ -50,7 +50,7 @@ export default function Config() {
         <button
           className="btn btn-sm mt-3"
           onClick={() =>
-            sendEmailVerification(auth.currentUser!)
+            sendVerification(auth.currentUser!)
               .then(() => toast(`Verification email sent to ${auth.currentUser!.email}`))
               .catch(() => toast('Could not send the email. Try again in a minute.', 'error'))
           }

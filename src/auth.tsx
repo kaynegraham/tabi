@@ -3,21 +3,18 @@ import {
   GoogleAuthProvider,
   isSignInWithEmailLink,
   onAuthStateChanged,
-  sendSignInLinkToEmail,
   signInWithEmailLink,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
-  sendPasswordResetEmail,
   updateProfile,
-  sendEmailVerification,
   signInWithPopup,
   signInWithRedirect,
   signOut as fbSignOut,
   type User,
 } from 'firebase/auth'
 import { auth } from './firebase'
-import { appUrl } from './config'
 import { DEMO_UID, isDemo } from './lib/demo'
+import { sendReset, sendSignInLink, sendVerification } from './lib/authEmail'
 
 interface AuthState {
   user: User | null
@@ -135,7 +132,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setError('')
     try {
       // always come back to the main address, so www and bare domains do not split the saved email
-      await sendSignInLinkToEmail(auth, email, { url: `${appUrl.replace(/\/$/, '')}${window.location.pathname}`, handleCodeInApp: true })
+      await sendSignInLink(email)
       localStorage.setItem(EMAIL_KEY, email)
     } catch (e) {
       setError(friendly(e))
@@ -157,7 +154,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     run(async () => {
       const cred = await createUserWithEmailAndPassword(auth, email, password)
       if (name) await updateProfile(cred.user, { displayName: name })
-      await sendEmailVerification(cred.user).catch(() => {})
+      await sendVerification(cred.user).catch(() => {})
       setUser({ ...cred.user, displayName: name || cred.user.displayName } as User)
     })
   const signInDemo = () =>
@@ -170,7 +167,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // leaving the demo reloads the page, which drops everything it held
   const signOut = () => (isDemo() ? Promise.resolve(window.location.assign('/')) : fbSignOut(auth))
   const signIn = (email: string, password: string) => run(() => signInWithEmailAndPassword(auth, email, password))
-  const resetPassword = (email: string) => run(() => sendPasswordResetEmail(auth, email))
+  const resetPassword = (email: string) => run(() => sendReset(email))
 
   return (
     <Ctx.Provider value={{ user, ready, error, pendingLink, finishLink, signInGoogle, signInDemo, sendLink, signUp, signIn, resetPassword, signOut }}>

@@ -28,12 +28,12 @@ export function serviceAccount(): ServiceAccount | null {
 }
 
 let token: { value: string; until: number } | null = null
-async function accessToken(): Promise<string> {
+export async function accessToken(): Promise<string> {
   if (token && token.until > Date.now() + 60_000) return token.value
   const sa = serviceAccount()
   if (!sa) throw new Error('no service account')
   const now = Math.floor(Date.now() / 1000)
-  const assertion = await new SignJWT({ scope: 'https://www.googleapis.com/auth/datastore' })
+  const assertion = await new SignJWT({ scope: 'https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/identitytoolkit' })
     .setProtectedHeader({ alg: 'RS256', typ: 'JWT' })
     .setIssuer(sa.client_email)
     .setAudience('https://oauth2.googleapis.com/token')

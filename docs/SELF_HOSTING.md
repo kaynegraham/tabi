@@ -95,6 +95,16 @@ Keys saved on that page are stored in a part of Firestore that the security rule
 
 Each plugin has an on/off switch, and the paid ones have an optional monthly limit per person, which is worth setting on a copy other people sign up to. More detail: [Google Calendar and Drive](GOOGLE.md), [full-size photos](PHOTO_STORAGE.md), and [backups](BACKUPS.md).
 
+## Sign-in emails
+
+Out of the box, Firebase sends its own plain emails for confirming an address, resetting a password and sign-in links. To send them in Tabi's style from your own address:
+
+1. Create a free [Resend](https://resend.com) account, add your domain and add the DNS records it gives you. Wait until it shows as verified.
+2. Create an API key and set `RESEND_API_KEY`, plus `EMAIL_FROM` (for example `Tabi <hello@your-domain.com>`) and optionally `EMAIL_REPLY_TO`. The service account must be set too.
+3. In Firebase, open Authentication > Templates. For each template press the pencil, then **Customise action URL**, and enter `https://your-domain/auth/action`. Links then open Tabi's own page for confirming an email or choosing a new password, even for any email Firebase still sends.
+
+If Resend is not set up or refuses an email, Tabi quietly falls back to Firebase's email, so nobody is left waiting.
+
 ## Keeping costs at zero
 
 - The Spark plan has daily free limits (50,000 database reads, 20,000 writes). If you hit them, Tabi stops saving until the next day; it never bills you.

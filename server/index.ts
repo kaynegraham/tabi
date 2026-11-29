@@ -6,6 +6,7 @@ import { extname, join, normalize, sep } from 'node:path'
 import { Readable } from 'node:stream'
 import vercel from '../vercel.json' with { type: 'json' }
 import * as ai from '../api/ai.ts'
+import * as authEmail from '../api/auth-email.ts'
 import * as config from '../api/config.ts'
 import * as discover from '../api/discover.ts'
 import * as env from '../api/env.ts'
@@ -19,6 +20,7 @@ type Module = Partial<Record<'GET' | 'POST' | 'PUT' | 'DELETE', Handler>>
 
 const routes: Record<string, Module> = {
   '/api/ai': ai,
+  '/api/auth-email': authEmail,
   '/api/config': config,
   '/api/discover': discover,
   '/api/env': env,

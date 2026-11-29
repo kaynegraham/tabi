@@ -34,6 +34,7 @@ const MapPage = lazy(() => import('./pages/MapPage'))
 const More = lazy(() => import('./pages/More'))
 const Config = lazy(() => import('./pages/Config'))
 const NotFound = lazy(() => import('./pages/NotFound'))
+const AuthAction = lazy(() => import('./pages/AuthAction'))
 import Toaster from './components/Toaster'
 import OnlineBanner from './components/OnlineBanner'
 import DemoBanner from './components/DemoBanner'
@@ -99,6 +100,7 @@ export default function App() {
             <Route path="/s/:token" element={<SharedTrip />} />
             <Route path="/privacy" element={<Legal kind="privacy" />} />
             <Route path="/terms" element={<Legal kind="terms" />} />
+            <Route path="/auth/action" element={<AuthAction />} />
             <Route
               path="*"
               element={
