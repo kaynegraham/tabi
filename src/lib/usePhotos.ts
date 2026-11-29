@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { collection, onSnapshot } from 'firebase/firestore'
 import { db } from '../store'
 import type { Photo } from '../types'
+import { realGps } from './photoPlace'
 
 // Photos carry their image data, so they are only listened to on the screens that show them.
 export function usePhotos(tripId: string, enabled = true) {
@@ -17,7 +18,11 @@ export function usePhotos(tripId: string, enabled = true) {
       (snap) => {
         for (const c of snap.docChanges()) {
           if (c.type === 'removed') known.current.delete(c.doc.id)
-          else known.current.set(c.doc.id, { id: c.doc.id, ...c.doc.data() } as Photo)
+          else {
+            const p = { id: c.doc.id, ...c.doc.data() } as Photo
+            // a 0, 0 location is a camera with no GPS fix: keep it out of maps and distances, but remember it was there
+            known.current.set(c.doc.id, p.lat !== undefined && !realGps(p.lat, p.lon) ? { ...p, lat: undefined, lon: undefined, noFix: true } : p)
+          }
         }
         setPhotos([...known.current.values()].sort((a, b) => b.takenAt - a.takenAt))
         setReady(true)

@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTrip } from '../trip'
 import { fmtLong, fmtRange } from '../lib/dates'
-import { statsOf, topPicks } from '../lib/bestOf'
+import { PICK_FILTERS, statsOf, topPicks } from '../lib/bestOf'
+import { usePhotoSorter } from '../lib/usePhotoSorter'
+import { useAuth } from '../auth'
 import { sharePoster } from '../lib/poster'
 import { setFavs } from '../lib/db'
 import { toast } from '../lib/toast'
@@ -23,7 +25,13 @@ export default function BestOf({ photos, onClose }: { photos: Photo[]; onClose: 
   const [play, setPlay] = useState(false)
   const [making, setMaking] = useState(false)
 
-  const picks = useMemo(() => topPicks(photos, n, seed, skip), [photos, n, seed, skip])
+  const { user } = useAuth()
+  const sorter = usePhotoSorter(trip.id, photos, user!.uid)
+  const [only, setOnly] = useState('')
+  const filter = PICK_FILTERS.find((f) => f.id === only)
+  const pool = useMemo(() => (filter ? photos.filter((p) => filter.categories.includes(p.category)) : photos), [photos, filter])
+  const unrated = photos.filter((p) => !p.video && p.thumb && p.quality === undefined).length
+  const picks = useMemo(() => topPicks(pool, n, seed, skip), [pool, n, seed, skip])
   const stats = useMemo(() => statsOf(photos), [photos])
 
   const poster = async () => {
@@ -64,6 +72,32 @@ export default function BestOf({ photos, onClose }: { photos: Photo[]; onClose: 
           <p className="mt-2 text-sm opacity-70">
             Busiest day: {fmtLong(stats.busiest.day)}, {stats.busiest.count.toLocaleString()} photos.{stats.device ? ` Most shots: ${stats.device}.` : ''}
           </p>
+        )}
+
+        <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="What the picks are of">
+          {[{ id: '', label: 'Everything', categories: [] as string[] }, ...PICK_FILTERS].map((f) => {
+            const count = f.id ? photos.filter((p) => f.categories.includes(p.category)).length : photos.length
+            if (f.id && !count) return null
+            return (
+              <button key={f.id} className={`min-h-10 shrink-0 rounded-full px-4 text-sm font-semibold ${only === f.id ? 'bg-white text-black' : 'bg-white/10'}`} aria-pressed={only === f.id} onClick={() => (setOnly(f.id), setSkip(new Set()))}>
+                {f.label} <span className="opacity-60">{count.toLocaleString()}</span>
+              </button>
+            )
+          })}
+        </div>
+        {unrated > 0 && (
+          <div className="mt-3 flex items-center gap-3 rounded-2xl bg-white/10 p-3 text-sm">
+            <span className="min-w-0 flex-1">
+              {sorter.progress
+                ? `Rating photos: ${sorter.progress.done.toLocaleString()} of ${sorter.progress.total.toLocaleString()}`
+                : `${unrated.toLocaleString()} ${unrated === 1 ? 'photo has' : 'photos have'} not been rated yet. Rating them on this device finds the sharpest, best lit shots and the right category, and skips near-duplicates.`}
+            </span>
+            {!sorter.progress && (
+              <button className="btn btn-sm shrink-0 bg-white text-black" onClick={sorter.rateMissing}>
+                Rate them
+              </button>
+            )}
+          </div>
         )}
 
         <div className="mt-4 flex flex-wrap items-center gap-2">

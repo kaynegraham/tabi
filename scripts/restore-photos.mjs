@@ -2,6 +2,7 @@
 // Usage: FIREBASE_SERVICE_ACCOUNT='<json>' node scripts/restore-photos.mjs <photo backup folder> --yes
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { readServiceAccount } from './serviceAccount.mjs'
 
 const dataUrl = (file) => `data:image/jpeg;base64,${readFileSync(file).toString('base64')}`
 const subdirs = (dir) => (existsSync(dir) ? readdirSync(dir) : [])
@@ -44,6 +45,6 @@ if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).
   }
   const { initializeApp, cert } = await import('firebase-admin/app')
   const { getFirestore } = await import('firebase-admin/firestore')
-  initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT ?? '{}')) })
+  initializeApp({ credential: cert(readServiceAccount()) })
   console.log(`Restored ${await restorePhotos(getFirestore(), root)} photo records`)
 }

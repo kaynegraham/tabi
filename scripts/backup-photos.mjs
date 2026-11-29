@@ -5,6 +5,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { failQuietly, readServiceAccount } from './serviceAccount.mjs'
 
 const decode = (url) => Buffer.from(String(url).replace(/^data:[^;]+;base64,/, ''), 'base64')
 
@@ -51,18 +52,14 @@ export async function backupPhotos(db, out) {
 async function main() {
   const out = process.argv[2]
   if (!out) throw new Error('Usage: node scripts/backup-photos.mjs <output folder>')
-  const raw = process.env.FIREBASE_SERVICE_ACCOUNT
-  if (!raw) throw new Error('FIREBASE_SERVICE_ACCOUNT is not set')
+  const account = readServiceAccount()
   const { initializeApp, cert } = await import('firebase-admin/app')
   const { getFirestore } = await import('firebase-admin/firestore')
-  initializeApp({ credential: cert(JSON.parse(raw)) })
+  initializeApp({ credential: cert(account) })
   const { added, total } = await backupPhotos(getFirestore(), out)
   console.log(`Photos in the database: ${total}. New files saved: ${added}.`)
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main().catch((e) => {
-    console.error(e)
-    process.exit(1)
-  })
+  main().catch(failQuietly)
 }

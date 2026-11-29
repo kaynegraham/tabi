@@ -21,6 +21,7 @@ import Sheet from '../components/Sheet'
 const PhotoTools = lazy(() => import('../components/PhotoTools'))
 const Slideshow = lazy(() => import('../components/Slideshow'))
 const BestOf = lazy(() => import('../components/BestOf'))
+import PlaceCheck from '../components/PlaceCheck'
 import PhotoTile from '../components/PhotoTile'
 const PhotoCleanup = lazy(() => import('../components/PhotoCleanup'))
 import { topPicks } from '../lib/bestOf'
@@ -244,6 +245,8 @@ export default function Photos() {
           {bytesLabel(stored.bytes)} stored for this trip · {stored.files.toLocaleString()} files (originals and viewing copies)
         </p>
       )}
+
+      <PlaceCheck photos={photos} />
 
       {photos.length >= 6 && (
         <button className="card flex min-h-14 items-center gap-3 p-3 text-left" onClick={() => setBest(true)}>
