@@ -17,6 +17,9 @@ export function publicEnv() {
     demo: /^(1|true|yes)$/i.test(pick('DEMO_MODE', 'VITE_DEMO_MODE')),
     demoAllowSignIn: /^(1|true|yes)$/i.test(pick('DEMO_ALLOW_SIGNIN')),
     demoButton: !/^(0|false|no)$/i.test(pick('DEMO_BUTTON')),
+    // Firebase sends only 5 sign-in link emails a day on the free plan, so the option shows only when asked for, or
+    // when this copy sends its own emails
+    emailLink: /^(1|true|yes)$/i.test(pick('EMAIL_LINK_SIGNIN')) || Boolean(pick('RESEND_API_KEY')),
     contactEmail: pick('CONTACT_EMAIL', 'VITE_CONTACT_EMAIL'),
     operatorName: pick('OPERATOR_NAME', 'VITE_OPERATOR_NAME'),
     appUrl: pick('APP_URL', 'VITE_APP_URL'),

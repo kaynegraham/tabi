@@ -4,7 +4,7 @@ import Icon, { type IconName } from '../components/Icon'
 import Logo, { TabiGlyph } from '../components/Logo'
 import { Link } from 'react-router-dom'
 import Season from '../components/Season'
-import { demoAllowSignIn, demoButton, demoMode, repoUrl } from '../config'
+import { demoAllowSignIn, demoButton, demoMode, repoUrl, emailLink } from '../config'
 
 const features: { icon: IconName; title: string; text: string }[] = [
   { icon: 'ideas', title: 'One shared pool of ideas', text: 'Drop in anything you might do, the moment you spot it. Works with no signal.' },
@@ -184,7 +184,7 @@ export default function Login() {
             <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
           </div>
 
-          <div className="mb-4 grid grid-cols-2 rounded-2xl border border-line bg-surface p-1">
+          {emailLink && <div className="mb-4 grid grid-cols-2 rounded-2xl border border-line bg-surface p-1">
             {(['password', 'link'] as const).map((m) => (
               <button
                 key={m}
@@ -198,7 +198,7 @@ export default function Login() {
                 {m === 'password' ? 'Password' : 'Email link'}
               </button>
             ))}
-          </div>
+          </div>}
 
           <form onSubmit={submit} className="flex flex-col gap-3">
             {mode === 'password' && creating && (

@@ -105,6 +105,10 @@ Out of the box, Firebase sends its own plain emails for confirming an address, r
 
 If Resend is not set up or refuses an email, Tabi quietly falls back to Firebase's email, so nobody is left waiting.
 
+**Sign-in by email link.** Firebase sends only 5 sign-in link emails a day on the free Spark plan, so the "Email link" option on the sign-in page is hidden unless you set `EMAIL_LINK_SIGNIN=true` or send your own emails through Resend. Password and Google sign-in are not limited this way.
+
+**Styled emails without Resend.** Templates for Firebase's own emails are in [email-templates](email-templates/README.md). If your project will not let you edit them, that page has the request to send Firebase Support.
+
 ## Keeping costs at zero
 
 - The Spark plan has daily free limits (50,000 database reads, 20,000 writes). If you hit them, Tabi stops saving until the next day; it never bills you.

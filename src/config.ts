@@ -6,6 +6,7 @@ interface RuntimeEnv {
   demo?: boolean
   demoAllowSignIn?: boolean
   demoButton?: boolean
+  emailLink?: boolean
   contactEmail?: string
   operatorName?: string
   appUrl?: string
@@ -42,6 +43,8 @@ export const googleClientId = env(rt.googleClientId) ?? env(import.meta.env.VITE
 export const demoMode = rt.demo ?? flag(import.meta.env.VITE_DEMO_MODE)
 export const demoAllowSignIn = rt.demoAllowSignIn ?? false
 // "Try the demo" next to sign-up. On unless DEMO_BUTTON=false.
+// "Email link" sign-in. Off unless EMAIL_LINK_SIGNIN=true or the copy sends its own emails (see .env.example).
+export const emailLink = rt.emailLink ?? flag(import.meta.env.VITE_EMAIL_LINK_SIGNIN)
 export const demoButton = !demoMode && (rt.demoButton ?? !/^(0|false|no)$/i.test(String(import.meta.env.VITE_DEMO_BUTTON ?? '')))
 
 // Shown on the privacy and terms pages of your own copy.
