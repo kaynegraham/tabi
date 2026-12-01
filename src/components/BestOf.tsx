@@ -16,7 +16,7 @@ import type { Photo } from '../types'
 const SIZES = [6, 9, 12, 15] as const
 
 // The trip's top picks, chosen for you: hearted photos first, then the best of each day. Swap any you do not like, then make a poster.
-export default function BestOf({ photos, onClose }: { photos: Photo[]; onClose: () => void }) {
+export default function BestOf({ photos, start = '', onClose }: { photos: Photo[]; start?: string; onClose: () => void }) {
   const { trip } = useTrip()
   const [n, setN] = useState<number>(9)
   const [seed, setSeed] = useState(0)

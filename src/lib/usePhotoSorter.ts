@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { editPhoto } from './db'
 import { prepare, sortAll } from './photoSort'
+import { needsScan, sortPatch } from './photoSubjects'
 import { toast } from './toast'
 import type { Photo } from '../types'
 
@@ -17,6 +18,7 @@ export function usePhotoSorter(tripId: string, photos: Photo[], uid: string) {
       if (busy.on || !list.length) return
       busy.on = true
       setProgress({ done: 0, total: list.length })
+      const started = Date.now()
       try {
         await prepare()
         const sorted = await sortAll(list, (p, g, done) => {
@@ -26,10 +28,11 @@ export function usePhotoSorter(tripId: string, photos: Photo[], uid: string) {
         })
         if (announce) toast(`Sorted ${sorted} ${sorted === 1 ? 'photo' : 'photos'}`)
       } catch {
-        toast('Could not load the photo sorter. Check your connection, then try again.', 'error')
+        toast('Could not load the photo scanner. Check your connection, then try again.', 'error')
       }
       busy.on = false
       setProgress(null)
+      setRounds((n) => n + 1)
     },
     [tripId],
   )
@@ -37,7 +40,7 @@ export function usePhotoSorter(tripId: string, photos: Photo[], uid: string) {
   useEffect(() => {
     const waiting = photos.filter((p) => p.autoSort && p.uploaderId === uid && p.thumb)
     if (waiting.length) run(waiting, false)
-  }, [photos, uid, run])
+  }, [photos, uid, run, rounds])
 
   const sortEverything = () => run(photos.filter((p) => !p.video && p.category !== 'RAW' && p.category !== 'Videos' && p.thumb), true)
   // only the photos not rated yet, for picking the best ones

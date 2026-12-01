@@ -183,6 +183,7 @@ export const prepare = () => load().then(() => undefined)
 export async function sortAll<T extends { id: string; thumb: string }>(photos: T[], onEach: (p: T, g: Rated, done: number) => void) {
   let done = 0
   for (const p of photos) {
+    if (stopped()) break
     if (!p.thumb) continue
     try {
       onEach(p, await guess(p.thumb), ++done)
