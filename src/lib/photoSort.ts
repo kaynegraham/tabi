@@ -180,7 +180,7 @@ export async function guess(src: string): Promise<Rated> {
 export const prepare = () => load().then(() => undefined)
 
 // Sorts a list one photo at a time, giving the page a moment between photos so scrolling stays smooth.
-export async function sortAll<T extends { id: string; thumb: string }>(photos: T[], onEach: (p: T, g: Rated, done: number) => void, stopped: () => boolean = () => false) {
+export async function sortAll<T extends { id: string; thumb: string }>(photos: T[], onEach: (p: T, g: Rated, done: number) => void) {
   let done = 0
   for (const p of photos) {
     if (stopped()) break

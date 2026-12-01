@@ -254,69 +254,15 @@ export default function Photos() {
 
       <PlaceCheck photos={photos} />
 
-      {photos.length > 0 && sorter.unscanned > 0 && (
-        <section className="card flex flex-col gap-3 p-4">
-          <div className="flex items-start gap-3">
-            <span className="text-2xl" aria-hidden>
-              ✨
-            </span>
-            <div className="min-w-0 flex-1">
-              <div className="font-semibold">
-                {sorter.progress
-                  ? `Scanning ${sorter.progress.done.toLocaleString()} of ${sorter.progress.total.toLocaleString()}${sorter.progress.minutesLeft ? `, about ${sorter.progress.minutesLeft} min left` : ''}`
-                  : `Find the people, cars and places in ${sorter.unscanned === photos.length ? 'your' : 'the other'} ${sorter.unscanned.toLocaleString()} ${sorter.unscanned === 1 ? 'photo' : 'photos'}`}
-              </div>
-              <p className="text-sm text-muted">
-                {sorter.progress
-                  ? 'Keep this page open. If you leave, start again later and it carries on where it stopped.'
-                  : 'Tabi looks at each photo on this device, so nothing is uploaded, and also picks out the sharpest, best lit shots. Your albums stay as they are. The first time downloads about 15 MB.'}
-              </p>
-            </div>
-          </div>
-          {sorter.progress ? (
-            <div className="flex items-center gap-3">
-              <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface3" role="progressbar" aria-valuemin={0} aria-valuemax={sorter.progress.total} aria-valuenow={sorter.progress.done}>
-                <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${(sorter.progress.done / sorter.progress.total) * 100}%` }} />
-              </div>
-              <button className="btn btn-sm" onClick={sorter.stop}>
-                Pause
-              </button>
-            </div>
-          ) : (
-            <button className="btn btn-primary self-start" onClick={sorter.scan}>
-              Start
-            </button>
-          )}
-        </section>
-      )}
-
-      {photos.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2">
-            <span className="kicker shrink-0">What's in it</span>
-            <span className="flex-1" />
-            <button className="btn btn-sm" aria-pressed={bestFirst} data-on={bestFirst} onClick={() => setBestFirst(!bestFirst)}>
-              ★ Best first
-            </button>
-            <button className="btn btn-sm btn-primary" onClick={() => setBest(true)}>
-              Make a post
-            </button>
-          </div>
-          <div className="scroll-x" role="group" aria-label="What is in the photos">
-            <button className="chip" data-on={!subject} onClick={() => setSubject('')}>
-              Everything
-            </button>
-            {SUBJECTS.map((x) => {
-              const n = inAlbum.filter((p) => matchesSubject(p, x.id)).length
-              if (!n && subject !== x.id) return null
-              return (
-                <button key={x.id} className="chip" data-on={subject === x.id} aria-pressed={subject === x.id} onClick={() => setSubject(subject === x.id ? '' : x.id)}>
-                  {x.icon} {x.label} {n.toLocaleString()}
-                </button>
-              )
-            })}
-          </div>
-        </div>
+saw      {photos.length >= 6 && (
+        <button className="card flex min-h-14 items-center gap-3 p-3 text-left" onClick={() => setBest(true)}>
+          <span className="text-2xl">★</span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Best of the trip</span>
+            <span className="block text-sm text-muted">Top picks, chosen for you, and a poster to share</span>
+          </span>
+          <Icon name="arrow" className="h-5 w-5 text-muted" />
+        </button>
       )}
 
       {cats.length > 0 && (
