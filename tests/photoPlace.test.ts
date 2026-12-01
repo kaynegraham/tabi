@@ -35,3 +35,15 @@ describe('lookDistance', () => {
     expect(lookDistance(undefined, 'ff')).toBe(64)
   })
 })
+
+describe('sortPatch', () => {
+  const g = { category: 'Cars', score: 0.9, quality: 0.8, look: 'ff00ff00ff00ff00' }
+  it('keeps albums named by camera or by hand, and fills in default ones', async () => {
+    const { sortPatch } = await import('../src/lib/photoSubjects')
+    expect(sortPatch(photo('a', 1, 1, { category: 'SONY ILCE-6700' }), g).category).toBeUndefined()
+    expect(sortPatch(photo('b', 1, 1, { category: 'Cars', categoryByHand: true }), g).category).toBeUndefined()
+    expect(sortPatch(photo('c', 1, 1, { category: 'Photos' }), g).category).toBe('Cars')
+    expect(sortPatch(photo('d', 1, 1, { category: 'Food', autoSort: true }), g).category).toBe('Cars')
+    expect(sortPatch(photo('a', 1, 1, { category: 'SONY ILCE-6700' }), g)).toMatchObject({ autoCategory: 'Cars', quality: 0.8 })
+  })
+})

@@ -1,6 +1,8 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { LIMITS } from '../lib/validate'
 import { usePhotoSorter } from '../lib/usePhotoSorter'
+import { matchesSubject, SUBJECTS } from '../lib/photoSubjects'
+import { lookDistance } from '../lib/photoSort'
 import { useAuth, displayName } from '../auth'
 import { useTrip } from '../trip'
 import { dayOf, fmtLong } from '../lib/dates'
@@ -67,6 +69,9 @@ export default function Photos() {
   const { user: me } = useAuth()
   const sorter = usePhotoSorter(trip.id, photos, me!.uid)
   const [filter, setFilter] = useState('')
+  // what is in the photo (people, cars, places...), separate from the album filter so the two combine
+  const [subject, setSubject] = useState('')
+  const [bestFirst, setBestFirst] = useState(false)
   const [by, setBy] = useState<'day' | 'all' | 'map'>('day')
   const [tools, setTools] = useState(false)
   const [more, setMore] = useState(false)
@@ -131,10 +136,20 @@ export default function Photos() {
     return [...counts]
   }, [photos])
   const favs = photos.filter((p) => p.fav).length
-  const shown = filter === FAV ? photos.filter((p) => p.fav) : filter ? photos.filter((p) => p.category === filter) : photos
+  const inAlbum = filter === FAV ? photos.filter((p) => p.fav) : filter ? photos.filter((p) => p.category === filter) : photos
+  const filtered = subject ? inAlbum.filter((p) => matchesSubject(p, subject)) : inAlbum
+  // best first: highest rated at the top, with near-duplicates of a photo already shown moved to the end
+  const shown = useMemo(() => {
+    if (!bestFirst) return filtered
+    const ranked = [...filtered].sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || (b.quality ?? -1) - (a.quality ?? -1))
+    const kept: Photo[] = []
+    const later: Photo[] = []
+    for (const p of ranked) (kept.some((q) => lookDistance(q.look, p.look) <= 6 || Math.abs(q.takenAt - p.takenAt) < 3000) ? later : kept).push(p)
+    return [...kept, ...later]
+  }, [filtered, bestFirst])
   // Newest day first, with the photos whose camera date was wrong gathered at the end instead of under a date they never had
   const groups: { key: string; day: string; list: Photo[] }[] =
-    by === 'day'
+    by === 'day' && !bestFirst
       ? [
           ...[...new Set(shown.filter((p) => !unmarked(p, trip)).map((p) => p.day))].sort().reverse().map((d) => ({ key: d, day: d, list: shown.filter((p) => !unmarked(p, trip) && p.day === d) })),
           ...(shown.some((p) => unmarked(p, trip)) ? [{ key: 'undated', day: '', list: shown.filter((p) => unmarked(p, trip)) }] : []),
@@ -214,15 +229,6 @@ export default function Photos() {
             <button className="btn min-h-11" onClick={() => setShow(true)} aria-label="Play a slideshow">
               ▶ Play
             </button>
-            <button
-              className="btn min-h-11"
-              disabled={sorter.progress !== null}
-              onClick={() => {
-                if (confirm('Sort the photos into Food, Cars, Sights, People and so on? Tabi looks at each one on this device, and nothing is uploaded. Categories someone picked by hand stay as they are. The first time downloads about 15 MB.')) sorter.sortEverything()
-              }}
-            >
-              ✨ {sorter.progress ? `Sorting ${sorter.progress.done} of ${sorter.progress.total}` : 'Sort my photos'}
-            </button>
           </>
         )}
         <button className="btn btn-icon min-h-11 min-w-11" onClick={() => setMore(true)} aria-label="More">
@@ -248,19 +254,74 @@ export default function Photos() {
 
       <PlaceCheck photos={photos} />
 
-      {photos.length >= 6 && (
-        <button className="card flex min-h-14 items-center gap-3 p-3 text-left" onClick={() => setBest(true)}>
-          <span className="text-2xl">★</span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-semibold">Best of the trip</span>
-            <span className="block text-sm text-muted">Top picks, chosen for you, and a poster to share</span>
-          </span>
-          <Icon name="arrow" className="h-5 w-5 text-muted" />
-        </button>
+      {photos.length > 0 && sorter.unscanned > 0 && (
+        <section className="card flex flex-col gap-3 p-4">
+          <div className="flex items-start gap-3">
+            <span className="text-2xl" aria-hidden>
+              ✨
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="font-semibold">
+                {sorter.progress
+                  ? `Scanning ${sorter.progress.done.toLocaleString()} of ${sorter.progress.total.toLocaleString()}${sorter.progress.minutesLeft ? `, about ${sorter.progress.minutesLeft} min left` : ''}`
+                  : `Find the people, cars and places in ${sorter.unscanned === photos.length ? 'your' : 'the other'} ${sorter.unscanned.toLocaleString()} ${sorter.unscanned === 1 ? 'photo' : 'photos'}`}
+              </div>
+              <p className="text-sm text-muted">
+                {sorter.progress
+                  ? 'Keep this page open. If you leave, start again later and it carries on where it stopped.'
+                  : 'Tabi looks at each photo on this device, so nothing is uploaded, and also picks out the sharpest, best lit shots. Your albums stay as they are. The first time downloads about 15 MB.'}
+              </p>
+            </div>
+          </div>
+          {sorter.progress ? (
+            <div className="flex items-center gap-3">
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface3" role="progressbar" aria-valuemin={0} aria-valuemax={sorter.progress.total} aria-valuenow={sorter.progress.done}>
+                <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${(sorter.progress.done / sorter.progress.total) * 100}%` }} />
+              </div>
+              <button className="btn btn-sm" onClick={sorter.stop}>
+                Pause
+              </button>
+            </div>
+          ) : (
+            <button className="btn btn-primary self-start" onClick={sorter.scan}>
+              Start
+            </button>
+          )}
+        </section>
+      )}
+
+      {photos.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <span className="kicker shrink-0">What's in it</span>
+            <span className="flex-1" />
+            <button className="btn btn-sm" aria-pressed={bestFirst} data-on={bestFirst} onClick={() => setBestFirst(!bestFirst)}>
+              ★ Best first
+            </button>
+            <button className="btn btn-sm btn-primary" onClick={() => setBest(true)}>
+              Make a post
+            </button>
+          </div>
+          <div className="scroll-x" role="group" aria-label="What is in the photos">
+            <button className="chip" data-on={!subject} onClick={() => setSubject('')}>
+              Everything
+            </button>
+            {SUBJECTS.map((x) => {
+              const n = inAlbum.filter((p) => matchesSubject(p, x.id)).length
+              if (!n && subject !== x.id) return null
+              return (
+                <button key={x.id} className="chip" data-on={subject === x.id} aria-pressed={subject === x.id} onClick={() => setSubject(subject === x.id ? '' : x.id)}>
+                  {x.icon} {x.label} {n.toLocaleString()}
+                </button>
+              )
+            })}
+          </div>
+        </div>
       )}
 
       {cats.length > 0 && (
-        <div className="scroll-x">
+        <div className="scroll-x" role="group" aria-label="Albums">
+          <span className="kicker shrink-0 self-center pr-1">Albums</span>
           <button className="chip" data-on={!filter} onClick={() => setFilter('')}>
             All {photos.length}
           </button>
@@ -381,7 +442,7 @@ export default function Photos() {
       )}
       {best && (
         <Suspense fallback={null}>
-          <BestOf photos={photos} onClose={() => setBest(false)} />
+          <BestOf photos={inAlbum} start={subject} onClose={() => setBest(false)} />
         </Suspense>
       )}
       {show && (
